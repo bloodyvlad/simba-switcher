@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "acf",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/acf.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "808ca9213e6c36765f55bedfa639ec105c9025d9a8718e76122d7bbc6b267eb7",
+    "size": 31150
+  },
+  {
+    "id": "ak",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ak/ak_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "dab7a9d5902cd253a5bf404c075ee83f8df4b20701317222c61331d257e95807",
+    "size": 336249
+  },
+  {
+    "id": "am",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/am.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "c6d3a4c2eb95062e21d27bcc6bcbe0ee8625c95584c6fe62c81ded34952fa6ff",
+    "size": 1318096
+  },
+  {
+    "id": "ar",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/ar/ar.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ar",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "2a3e5367f61c1583734db9d66734f5603e6be5c2d227cf5c5cd7e4ca586e34fe",
+    "size": 7217161
+  },
+  {
+    "id": "ar-Latn",
+    "source": "WM Keyboard · ELNER-DZ",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ar/ar_rom.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY 4.0",
+    "sha256": "f65b9ddc8cfae4c228460a8dc02a55212d43ea8fa5a95ded892e0200e2d4abcb",
+    "size": 867223
+  },
+  {
+    "id": "as",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/as_IN/as_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/as_IN",
+    "license": "GPL-3.0",
+    "sha256": "38d4ca36134a63b57766febc15f12e257eb5c0c33fbaac68e9c3312f8bf843fd",
+    "size": 1912331
+  },
+  {
+    "id": "az",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/az.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "7bc8be81fc23314b1311349f345c1a6e2412e05344174a53cae4edfa331d609a",
+    "size": 977507
+  },
+  {
+    "id": "be",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/be_BY/be-official.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/be_BY",
+    "license": "CC BY-SA 4.0 OR LGPL-3.0",
+    "sha256": "86237db80ddf5dc68d4319abed4de709a2096835042b332cf323207c13e869cd",
+    "size": 10607006
+  },
+  {
+    "id": "bg",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/bg/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/bg",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "44408b1ee50301e8f9a133b0ec92565bb8be49818c444d91821876d447f58906",
+    "size": 1566242
+  },
+  {
+    "id": "bn",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/bn_BD/bn_BD.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/bn_BD",
+    "license": "GPL-2.0",
+    "sha256": "cfc78b361861a726d22f0654d7c4e0b47f843c4a9e8b605c4c99e91ea683e116",
+    "size": 2237684
+  },
+  {
+    "id": "bn-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/bn/bn_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "32450ff402e06a1172db135ecff3f769e501340056f31411c848a1104341aecc",
+    "size": 439995
+  },
+  {
+    "id": "bo",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/bo.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "5da1d1b877acfc2d941ace94948756ad2c6e56c231dfeb79f9d0aaf32ed8386f",
+    "size": 155149
+  },
+  {
+    "id": "brx",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/brx/brx_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "MIT",
+    "sha256": "639df1d2c7371d9bd8ca9996b6ad5a4c65af23ba666a3d6313c373260c9bbc90",
+    "size": 127775
+  },
+  {
+    "id": "chr",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/chr.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "1e160a55e587ce4ff093b7319fff06821a71997f458c38a89090360842c8003a",
+    "size": 193095
+  },
+  {
+    "id": "ckb",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/ckb/dictionaries/ckb.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ckb",
+    "license": "CC BY-SA 4.0",
+    "sha256": "74c1ae8253874861d78d68f4a2ce187cac1c6f7c6d14e5345df7eda419af5c8c",
+    "size": 713467
+  },
+  {
+    "id": "cs",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/cs/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/cs",
+    "license": "GPL-2.0",
+    "sha256": "bbc0a495671c29337279182799e171c173a21ae8968c89dd0fb7c713b40c7832",
+    "size": 3648134
+  },
+  {
+    "id": "cv",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/cv.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "54f8b5ad2519a73443f0791488c58b210616f42d3d0060eba571b61eaf0d5274",
+    "size": 152096
+  },
+  {
+    "id": "cy",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/cy/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/cy",
+    "license": "LGPL-3.0",
+    "sha256": "ef8f01db311cf17c617377d22b11f6752b01c65f5457820cc04d877bba6b92ff",
+    "size": 888651
+  },
+  {
+    "id": "da",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/da/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/da",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "9a12345e1881c96f18cc460dbd062e47509571d5f2a2a9bf041da169856dc19e",
+    "size": 3719300
+  },
+  {
+    "id": "de",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/de/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/de",
+    "license": "GPL-2.0 OR GPL-3.0",
+    "sha256": "b5c781a0cf6f285fb6b9b8ab02fbea104b987104a1efdda8a835837e89e3ec77",
+    "size": 1118194
+  },
+  {
+    "id": "doi",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/doi/doi_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "MIT",
+    "sha256": "840f019d9ec08990d256e510d8c42a6ad948b0d1e327018d373cf48a648c0b32",
+    "size": 22511
+  },
+  {
+    "id": "dv",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/dv/dv_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "e1ac038effbbc738c16f3c4f60cb49afa6e1e9ec52edf9b6b67d44d37c1b4741",
+    "size": 1326779
+  },
+  {
+    "id": "dz",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/dz/dz_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ff686349e23e02ae2a1e403d4bdf6745c8dca75cade3f2ce86e863e0138452dc",
+    "size": 53114
+  },
+  {
+    "id": "el",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/el/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/el",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "f08daefb302600beb1b345e4fd77f4ecf6617aa080a72efe6ae7eec0ad5b2ac7",
+    "size": 19421967
+  },
+  {
+    "id": "en",
+    "source": "SCOWL · US 2026.02.25",
+    "format": "words",
+    "url": "https://raw.githubusercontent.com/en-wl/wordlist-diff/rel-2026.02.25/en_US.txt",
+    "homepage": "https://github.com/en-wl/wordlist-diff/tree/rel-2026.02.25",
+    "license": "SCOWLv2 · Kevin Atkinson",
+    "sha256": "4ff7e0b6d86763e1e042ffd746e94cdf4432618702deac303a1669e2a838db04",
+    "size": 1033485
+  },
+  {
+    "id": "es",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/es/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/es",
+    "license": "GPL-3.0 OR LGPL-3.0 OR MPL-1.1",
+    "sha256": "907f786a8ceb3456722b20ad91dd4dbe99c5c16e45015ea63155e36f26b06d2c",
+    "size": 706202
+  },
+  {
+    "id": "et",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/et.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "eb4377a2a65243f873a6da02c17f9322df3dd2dae2f2d1df8b134e96853e11e0",
+    "size": 2008885
+  },
+  {
+    "id": "fa",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fa/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fa",
+    "license": "Apache-2.0",
+    "sha256": "314f31e059994f26e8016c834b14dfd10f74834b3f623a6040265b8f2a9dddab",
+    "size": 2575990
+  },
+  {
+    "id": "fi",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/fi.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "3c75825b26c724383daa912b84d6c3a22aed615af6bbf8458572a013ec00c257",
+    "size": 1862396
+  },
+  {
+    "id": "fo",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fo/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fo",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "3b62983af6b5c093e2ec020ff35869cc3068167e7cc7f8cc9585456a6b1368db",
+    "size": 1716099
+  },
+  {
+    "id": "fr",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fr/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/fr",
+    "license": "MPL-2.0",
+    "sha256": "984e933237bc1224a48f42828233be9b03228260ef67aa8e2bdddcd03a26230d",
+    "size": 1229133
+  },
+  {
+    "id": "ga",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ga/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ga",
+    "license": "GPL-2.0",
+    "sha256": "3ca59ca30da8875020f83697d9f817d44b4efa02d78fe9fb52a2c5a86527349d",
+    "size": 1582329
+  },
+  {
+    "id": "gcf",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/gcf/gcf_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY 2.0 FR",
+    "sha256": "b113a6368e752417e6589a2e1baba393b7a8e4c4539ea0a93ae64972568be3b8",
+    "size": 4308
+  },
+  {
+    "id": "gn",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/gn.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "297145e9d2f6da298b0e7c14986082fbd82324fab9f8b03a483246479a0abe3a",
+    "size": 95454
+  },
+  {
+    "id": "gu",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/gu_IN/gu_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/gu_IN",
+    "license": "GPL",
+    "sha256": "6039093a92e927a1ff08b756bd5cb5a8ad50700254f6d07bb81d7f2ac50ac364",
+    "size": 3792870
+  },
+  {
+    "id": "gu-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/gu/gu_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "dbb839e2ca61335b9421333ecf9981d7624fa4c8f69a2d180d3a39efcb6ab42f",
+    "size": 3179852
+  },
+  {
+    "id": "ha",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ha.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "7c407951bba98ae48c83eda67e40790b76653ddbe860eb8c03335cb5bb49c9f6",
+    "size": 203394
+  },
+  {
+    "id": "haw",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/haw.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "fb7652fd29cbe113947689392e5376f13a08626511b36782c03f300609467838",
+    "size": 115298
+  },
+  {
+    "id": "he",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/he/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/he",
+    "license": "AGPL-3.0",
+    "sha256": "9bd95042a927e13ab422231e355caa8a7018456e7c49b889f2e6c62ddb5a0552",
+    "size": 5688111
+  },
+  {
+    "id": "hi",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/hi_IN/hi_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/hi_IN",
+    "license": "GPL-2.0-or-later",
+    "sha256": "1e01f962a02638ef73e3f8de3c44bfd854f7059d31c9fa96cff0b73a2840f9d9",
+    "size": 5004835
+  },
+  {
+    "id": "hi-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/hi/hi_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "de63dd158bad86e5a72a981e7eaffce471723f05f618df3e1fcb4fa6c217f4d7",
+    "size": 3484829
+  },
+  {
+    "id": "hr",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hr/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hr",
+    "license": "LGPL-2.1 OR SISSL",
+    "sha256": "fb436f3a758cd4faf9ef4cd5c2e6e2a1e3abe535ee183095a2f59fd18dad0731",
+    "size": 732589
+  },
+  {
+    "id": "ht",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ht.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "29f74e12f5c2ef49ca455d5e28d576b55ac2f6d3fbe1ed9eeb625a22aa7c3c9d",
+    "size": 76472
+  },
+  {
+    "id": "hu",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hu/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hu",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "3ac7aa0a100cabadddb4ace6c72ea3dcd6a5535aef63c8bf94f14073a71decd5",
+    "size": 3153800
+  },
+  {
+    "id": "hy",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hy/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/hy",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "53530792b4937e4b8cd387e28ff45884e42742c8218d8ba4510804efcfb81084",
+    "size": 2210856
+  },
+  {
+    "id": "ig",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ig/ig_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8187194b90ae76188b81551aea9839d401c67ea3c5d59832b17e4791ea3ef705",
+    "size": 340990
+  },
+  {
+    "id": "inh",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/inh/inh_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "bf4033ee7bbf5fe7c236bdbbe398335355e43352101595818eaa87f5805ea583",
+    "size": 184176
+  },
+  {
+    "id": "is",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/is/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/is",
+    "license": "CC-BY-SA-3.0",
+    "sha256": "8447594fd7eb1d6d43725c4ca49b00d3f00c4c4f3ac2f2b6dfe3f56eb211d280",
+    "size": 2454138
+  },
+  {
+    "id": "it",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/it/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/it",
+    "license": "GPL-3.0",
+    "sha256": "b1348fbdb6f441ea9dd7e33b2cfcb96ead39ccd5e48bf894972774cd5aa86abb",
+    "size": 1295754
+  },
+  {
+    "id": "iu",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/iu.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "e92caaaa713a556cccbf346d4765af7c4b0659fe16166248a81dd2544804ed96",
+    "size": 1460070
+  },
+  {
+    "id": "ja",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ja.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "0d1134c15bbc279a8ac781ff456f2c054e2c4c1cff44958460d52decf3371255",
+    "size": 305742
+  },
+  {
+    "id": "ka",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ka/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ka",
+    "license": "MIT",
+    "sha256": "5963f268e996f1e27e17163873b4d32f41fae2a1e5bef0117126caefe62f5857",
+    "size": 3884579
+  },
+  {
+    "id": "kab",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/kab.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "607b30306f80e965448e861a70ebc99accf55afed1dc7138d16e6e5f59f8e791",
+    "size": 34260
+  },
+  {
+    "id": "kk",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/kk.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "deb54380b6af0540f22b14db6976f272fab72fe5e0c29dd4b1a2a918eae343bf",
+    "size": 475665
+  },
+  {
+    "id": "km",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/km.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "4499cac7a77994d8f7fd4340fc5bfcaecb45293f7e2f850dd57f4ca6893902b7",
+    "size": 529864
+  },
+  {
+    "id": "kn",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/kn.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "bf30c7093f14ff84127fc4884e815a3acbb31437ca1fe413a9c33eed8c125b37",
+    "size": 356666
+  },
+  {
+    "id": "kn-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/kn/kn_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "bb2df437bd388f69219f9ab1eaaf8f9279f1cf1142a322c7e54201713ce122ca",
+    "size": 8786632
+  },
+  {
+    "id": "ko",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ko/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ko",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "ea275b5fe256925a95f9192a173f7c3d3c2480fa748371c64b89d7e0cc531b1d",
+    "size": 2864525
+  },
+  {
+    "id": "kok",
+    "source": "WM Keyboard · Goan Konkani",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/gom/gom_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "5927d265e9552e9854efcb89ecd111b4837090f325cb7633abba3e68abd55e96",
+    "size": 1106180
+  },
+  {
+    "id": "ks-Deva",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ks/ks_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "MIT",
+    "sha256": "605209858a3606755ac306eec35fa606c713ff4ea5da6a87baf1ab7a24355817",
+    "size": 3475
+  },
+  {
+    "id": "ku",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ku.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "2ec0d042a62719518d26f4e44e173ab7d8dba11defbec51006a15c9f01ad4e37",
+    "size": 459831
+  },
+  {
+    "id": "ky",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ky.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "2410b1bfb8e9f44cba59557a0d516c3864b2212ef3485ac8d3851388c7458d25",
+    "size": 3590933
+  },
+  {
+    "id": "lo",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/lo_LA/lo_LA.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/lo_LA",
+    "license": "LGPL",
+    "sha256": "766af9e9e114e70702bb9c1491b9057f7ae9f9eaa9745288d4a93aa702e7e018",
+    "size": 671495
+  },
+  {
+    "id": "lt",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/lt/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/lt",
+    "license": "BSD-3-Clause",
+    "sha256": "a751750b040623cf408cf1a3b6f6336141b55ac9519e54068dbeaa52eb395ccd",
+    "size": 1181184
+  },
+  {
+    "id": "lut",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-lut/d45d8affd474e5fea15c527d6e3d00da446b3e5e/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-lut/tree/d45d8affd474e5fea15c527d6e3d00da446b3e5e",
+    "license": "LGPL-3.0",
+    "sha256": "e8fdd21a61a6d8d5f5a18d36ad911a262c2ad80b3312d2cee03b1a0bca40b7ea",
+    "size": 28741
+  },
+  {
+    "id": "lv",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/lv/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/lv",
+    "license": "LGPL-2.1",
+    "sha256": "bf7d054e28bc5e44df19410f3ed9d5fd8d6a4d8c051676650388c4e8d65c3148",
+    "size": 1844831
+  },
+  {
+    "id": "mai",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/mai/mai_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "MIT",
+    "sha256": "e555c64d64f168fdfd5539400fa5694a65582e4097639a6a4f7173af61be15d4",
+    "size": 737980
+  },
+  {
+    "id": "mi",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/mi.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "76405a95b85874a8c3ec9f5fff3bc4c8a8e7642fcf02881ea6251c502af08e92",
+    "size": 136329
+  },
+  {
+    "id": "mk",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/mk/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/mk",
+    "license": "GPL-3.0",
+    "sha256": "5008053d3b4e4be163c32b23a9d0551ae7aefceaa7d0760c07f2ebc10af7afb5",
+    "size": 2279845
+  },
+  {
+    "id": "ml",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ml.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "953bb1e6203a0a22e910cba71bfa744db262c2f62ab989844744cb8c2251393a",
+    "size": 387875
+  },
+  {
+    "id": "ml-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ml/ml_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8fa369e3bf5695344a979645d421f5515105c2a1b09de30244ee5b738619cbb6",
+    "size": 1167850
+  },
+  {
+    "id": "mn",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/mn/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/mn",
+    "license": "LPPL-1.3c",
+    "sha256": "0fe948e7d1824596fd9e6b4f7ee319c4fc2d8cc3e7fb7fea4961bf33e82adfd3",
+    "size": 17417591
+  },
+  {
+    "id": "mni-Mtei",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/mni/mni_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "4345e5b233e4e072382bf75cbc9d273f2bbe035f92e10ddd86faaa080f495895",
+    "size": 275608
+  },
+  {
+    "id": "mr",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/mr_IN/mr_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/mr_IN",
+    "license": "GPL-2.0",
+    "sha256": "fe1112d88208b928dc2cca76f18bc3161b99c67b483778ed67fe5877461eb25a",
+    "size": 1036511
+  },
+  {
+    "id": "mr-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/mr/mr_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ae5683dc48961b5a5b71dda45cb03443fff7b8f7e81765382e399b9d8e254224",
+    "size": 4260495
+  },
+  {
+    "id": "mt",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/mt.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "48dad01a2cc21eb3dbf32ae12687c6fb170e718bb04c9c4f35d1d2e27e04b81b",
+    "size": 514163
+  },
+  {
+    "id": "mus",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/mus/mus_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY 2.0 FR",
+    "sha256": "c6fd6477ba990350f500640f4a8b6f531330db6a5076150222cc6428a4676498",
+    "size": 5351
+  },
+  {
+    "id": "my",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/my.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "a32bf562de0ee2ddd1b4bb3ff54e49988061c9519398ccd21a7f03657209e4c8",
+    "size": 155600
+  },
+  {
+    "id": "nb",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/nb/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/nb",
+    "license": "GPL-2.0",
+    "sha256": "e97fdf7f441b3c46e1d0761a8ad25fa1883d0977d70ea8cb04751cb1c47fa10e",
+    "size": 5349724
+  },
+  {
+    "id": "ne",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ne/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ne",
+    "license": "LGPL-2.1",
+    "sha256": "dfc130b2ccbaeee54a859bdc512c27107eb6efa6ae5167615a65df83377ba427",
+    "size": 876717
+  },
+  {
+    "id": "nl",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/nl/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/nl",
+    "license": "BSD-3-Clause OR CC-BY-3.0",
+    "sha256": "be192fdc36efd39dde0fb9a5a113143e0a906782e81ed68a74a710edced378d0",
+    "size": 2489166
+  },
+  {
+    "id": "nqo",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/nqo/nqo_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "6f4be6fa87313b24056f8a9c569430c8d0fd9dee2a9a1ea59df064090d58781e",
+    "size": 230261
+  },
+  {
+    "id": "nv",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/nv/nv_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ce230e961801b215ac479063c3c45836d16ff1706053c85a0d35671cb9649386",
+    "size": 129116
+  },
+  {
+    "id": "or",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/or.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "b688bef941bccca5b0467ceca94642d082d3d658a9e4342e3d2727cb9f36f16d",
+    "size": 183990
+  },
+  {
+    "id": "osa",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/osa.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "85c8906977f38930da4405d445588efc43d7cd428c65a4a82410c2ec86f4af98",
+    "size": 40387
+  },
+  {
+    "id": "pa",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/pa.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "1a6f3801fa7cc83a8c821e8a3efcf47396e2e26efab7cd15361fc9c9dfd7c6c8",
+    "size": 4140254
+  },
+  {
+    "id": "pa-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/pa/pa_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "5affe15c3494edcdb4d37569ab7f2e7e2138a24df75c1e3a8b4ecd01e065f522",
+    "size": 1431167
+  },
+  {
+    "id": "pl",
+    "source": "SJP.PL · 2019.12.16",
+    "format": "words",
+    "url": "https://raw.githubusercontent.com/ostr00000/jezyk-polski-slowniki/512b1ff9abfd78a645dc9ef1f866971327c493fe/pl_PL/out.txt",
+    "homepage": "https://github.com/ostr00000/jezyk-polski-slowniki/tree/512b1ff9abfd78a645dc9ef1f866971327c493fe",
+    "license": "GPL-2.0 (selected)",
+    "sha256": "12d76881cefbf10f2418df0cdfe2f3ac0e1a07a2804bd7504793c33b07767334",
+    "size": 59914201
+  },
+  {
+    "id": "ps",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ps.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "557da957a1cfdd2c76512a9e73b543f4fca2798dad5679893ad29dc2d6a8d3fe",
+    "size": 811050
+  },
+  {
+    "id": "pt",
+    "source": "Hunspell · VERO (pt-BR)",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/pt/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/pt",
+    "license": "LGPL-3.0 OR MPL-2.0",
+    "sha256": "32e2edd83541d58613bcc83ef731a79aadf85ed57e977a16c6b5f711a7a36cee",
+    "size": 4477692
+  },
+  {
+    "id": "ro",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ro/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/ro",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "c26a9356f598a0ae89e7be650f6bdd9ba70acce66b41d7ab14c0c68639b6ed33",
+    "size": 2202394
+  },
+  {
+    "id": "ru",
+    "source": "Russian Words · danakt",
+    "format": "words",
+    "url": "https://raw.githubusercontent.com/deltawenny/russian-words-utf8/67427ff4bc90dc94c641d35c7760c368c7d0a0f5/russian.txt",
+    "homepage": "https://github.com/deltawenny/russian-words-utf8/tree/67427ff4bc90dc94c641d35c7760c368c7d0a0f5",
+    "license": "MIT",
+    "sha256": "e144e9d9c7ee8cfdc9ecc1d0fb086e7eaa28bf331d95ddc28b5a9231eac75135",
+    "size": 34993624
+  },
+  {
+    "id": "sa",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/sa_IN/sa_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/sa_IN",
+    "license": "MPL-2.0 (project default)",
+    "sha256": "3d32db3b53c46d1fb93e1441ec8118b4d172bfe63dca38ab6cfee98aa79a593d",
+    "size": 15529706
+  },
+  {
+    "id": "sah",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/sah.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "60991c4642b3b85e4e8a8314533fdc7a80e3c3a6b32fbe8858b411ae07110681",
+    "size": 2130717
+  },
+  {
+    "id": "sat-Olck",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/sat/sat_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "65ac7c23000f6c2aacc6eda2febe9650aedddc2d253c259cb425c7f4afdb03eb",
+    "size": 926116
+  },
+  {
+    "id": "sd",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/sd/sd_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "3211b80fa5934c0e81902f55dd18125379d047d5bd08aae95bfad504cebba8ae",
+    "size": 558768
+  },
+  {
+    "id": "se",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/se/se_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "d918deef90d5bb0e2d0a7eb3b55654b2a9312e91a973d92a67c86858d276ee82",
+    "size": 937019
+  },
+  {
+    "id": "si",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/si_LK/si_LK.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/si_LK",
+    "license": "GPL-3.0",
+    "sha256": "d6ce8cef2bbf184459bb3073d2ddc246afa914efaf8fc438b32e8d7724abfcfd",
+    "size": 851377
+  },
+  {
+    "id": "sjd",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-sjd/87401a73f3d9153b97b5ef30c954567ee4d4dbfb/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-sjd/tree/87401a73f3d9153b97b5ef30c954567ee4d4dbfb",
+    "license": "GPL-3.0-or-later",
+    "sha256": "d32f505690823149dbf8a04035a70392aaf46dbbfc8eb5e977838a97e6118101",
+    "size": 28247
+  },
+  {
+    "id": "sje",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-sje/15d70aeb9783626ef8398ca867bef244a047cee1/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-sje/tree/15d70aeb9783626ef8398ca867bef244a047cee1",
+    "license": "GPL-3.0-or-later",
+    "sha256": "2d6e4ff821a190f7d96185ff2db4c8ea8535dd20201f65d8063cbc103d7a0e24",
+    "size": 167131
+  },
+  {
+    "id": "sk",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sk/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sk",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+    "sha256": "b6cdb6fb512c44881cc91329aea0b179840f5f9a3e6cb024c2ab8547f96f5d94",
+    "size": 3502147
+  },
+  {
+    "id": "sl",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sl/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sl",
+    "license": "GPL-3.0 OR LGPL-2.1",
+    "sha256": "5bac615dbd301ddbefbdaafdae242a89e46605916d77958df22778e770a95b9e",
+    "size": 3084448
+  },
+  {
+    "id": "sm",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/sm/sm_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "68dedac9cf9ae1c36565bca423a4a593695a7403434c485fe635e6dc8d71737d",
+    "size": 237579
+  },
+  {
+    "id": "sma",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-sma/5830b0d00322cc4cc866408246e1cc9a122c53ee/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-sma/tree/5830b0d00322cc4cc866408246e1cc9a122c53ee",
+    "license": "GPL-3.0-or-later",
+    "sha256": "0bb89cd8e090a451a224b5af02cae72336dacbaf3eca6bc952b4699cdbb9366f",
+    "size": 1341347
+  },
+  {
+    "id": "smj",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-smj/aadb228738a6e5c14e1eead3b2682aac58a8a975/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-smj/tree/aadb228738a6e5c14e1eead3b2682aac58a8a975",
+    "license": "GPL-3.0-or-later",
+    "sha256": "f08ea34c014712ab10b8fd6b9a4dc83a73ca31feb79e189c61062b6ead32a45b",
+    "size": 1199512
+  },
+  {
+    "id": "smn",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-smn/d9ce3080f018e16146cd768dfcabf2595bbd6276/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-smn/tree/d9ce3080f018e16146cd768dfcabf2595bbd6276",
+    "license": "GPL-3.0-or-later",
+    "sha256": "c3d7e76216844104943ad436323da96234f5d5bfe241d370cd73d6c00d459a8c",
+    "size": 1144778
+  },
+  {
+    "id": "sms",
+    "source": "GiellaLT · nouns",
+    "format": "lexc",
+    "url": "https://raw.githubusercontent.com/giellalt/lang-sms/15e1ab05b52abd58773203960cbbaffc8fe95a78/src/fst/morphology/stems/nouns.lexc",
+    "homepage": "https://github.com/giellalt/lang-sms/tree/15e1ab05b52abd58773203960cbbaffc8fe95a78",
+    "license": "LGPL-3.0",
+    "sha256": "600dfc0e569da2628e652d235a8fc961df4797c6ebbebd7b7eb87a933412a129",
+    "size": 1681998
+  },
+  {
+    "id": "sq",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/sq_AL/sq_AL.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/sq_AL",
+    "license": "GPL-2.0-or-later",
+    "sha256": "8fba63fcf7320910803739cc2f0475224a7e8f38f696963d0968e6122a7c0343",
+    "size": 2726785
+  },
+  {
+    "id": "sr",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sr/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sr",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1 OR CC-BY-SA-3.0",
+    "sha256": "8bdbbe464f20a5a600ccad1ff0257883c42bb6170a55440d45b4b39e002f433a",
+    "size": 4447970
+  },
+  {
+    "id": "sr-Latn",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sr-Latn/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sr-Latn",
+    "license": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1 OR CC-BY-SA-3.0",
+    "sha256": "a41302b3e707c7a344560bc7df6db739db254f87be0442108a68f4ed2a34782d",
+    "size": 2489827
+  },
+  {
+    "id": "sv",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sv/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/sv",
+    "license": "LGPL-3.0",
+    "sha256": "540ff8d0d9b05aae66dd919625d3a0bd25026d1e157027e6602e5dd11a07b645",
+    "size": 2344199
+  },
+  {
+    "id": "syr",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/syr/syr_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "MIT",
+    "sha256": "3b122f26e5f9498bf5cd66e787dee29bd9510a3275e495f0ec5d8efbf7ffce5d",
+    "size": 146536
+  },
+  {
+    "id": "ta",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/ta_IN/ta_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/ta_IN",
+    "license": "MPL-1.1",
+    "sha256": "4c079bde24d3232d4195e78bd33bbe5fcb887ceb6363065574cec048d04bc756",
+    "size": 2422307
+  },
+  {
+    "id": "ta-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ta/ta_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "03c123b279ec231ffdd81ea4cbd99a722ae0881eece27fa275fb48da59acfd2a",
+    "size": 10303093
+  },
+  {
+    "id": "te",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/te_IN/te_IN.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/te_IN",
+    "license": "GPL-2.0-or-later",
+    "sha256": "d8f2eb5301199b1e8874545c9ffc5058fc1d2cc76ea1fdf0765338501906b719",
+    "size": 3402272
+  },
+  {
+    "id": "te-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/te/te_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8e0fff2ded41ff85eea5b36cbab9ae07d2446f7788bf6dbf554a4854069c84f7",
+    "size": 7361707
+  },
+  {
+    "id": "tg",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/tg/tg_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "e83c5fa88301232a7e2701c7f6e904c37683ea188ba881aff9c9cbde543a5fd3",
+    "size": 1321402
+  },
+  {
+    "id": "th",
+    "source": "LibreOffice",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/th_TH/th_TH.dic",
+    "homepage": "https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/th_TH",
+    "license": "LGPL",
+    "sha256": "42e9f145eb6744a3a24c498e143229a7ce7fb2cb67c8e8e94b42fde808dbf28f",
+    "size": 1239954
+  },
+  {
+    "id": "tk",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tk/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tk",
+    "license": "Apache-2.0",
+    "sha256": "4c75d6e1c9f4e4780bd1a00828b37b8826232db4b204a96b30b841f94d2a0b81",
+    "size": 784836
+  },
+  {
+    "id": "to",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/to.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "4e9a84c57707fa8990907286348068da25f60fc67de2fd8d355683ec411616f2",
+    "size": 96720
+  },
+  {
+    "id": "tr",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tr/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tr",
+    "license": "MIT",
+    "sha256": "dc1d8f7724f4aefd117274678de431e4ea1765f2e02e6983b6ca48cbf5a7fc7c",
+    "size": 9117192
+  },
+  {
+    "id": "tyv",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/tyv.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "4919b304682cadf29335d416c85a93b5c16d66e7b298c9aca154dce0e214fd83",
+    "size": 470583
+  },
+  {
+    "id": "ug",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ug.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "07148cbe3a19ff1998bc0a97653f1f7454e8ee72e406567a9d0afb71050648b7",
+    "size": 2324338
+  },
+  {
+    "id": "uk",
+    "source": "VESUM 6.8.6",
+    "url": "https://github.com/brown-uk/dict_uk/releases/download/v6.8.6/dict_corp_vis.txt.bz2",
+    "format": "vesum",
+    "homepage": "https://github.com/brown-uk/dict_uk/tree/v6.8.6",
+    "license": "CC BY-NC-SA 4.0",
+    "sha256": "e33803783ac138e6f3af2cf0e9428ba146c0ecfda7f5c41fe83ae00c7af24be9",
+    "size": 18195377
+  },
+  {
+    "id": "ur",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/ur.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "fa5281c283757bb36b7b1aac422d73b248993f46b0a94491b8663b1e0efc3a80",
+    "size": 378617
+  },
+  {
+    "id": "ur-Latn",
+    "source": "WM Keyboard · Dakshina",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/ur/ur_rom_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "55c58679a033474bc008085df13fec9d4a093c2bf3f51e07f93857896f5b1460",
+    "size": 680199
+  },
+  {
+    "id": "uz-Cyrl",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/uz/uz_cyrl.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "Glot500 / eBible terms",
+    "sha256": "1f2937177b88ad64da969077fb23f3c83d55e51344be6eadbce22faba1ec02b9",
+    "size": 1172868
+  },
+  {
+    "id": "vi",
+    "source": "Hunspell · wooorm",
+    "format": "hunspell",
+    "url": "https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/vi/index.dic",
+    "homepage": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/vi",
+    "license": "GPL-2.0",
+    "sha256": "9c56725b43e66de33d28aac8e58124e38247c8b2be34a8469b3113169110256c",
+    "size": 39858
+  },
+  {
+    "id": "yi",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/yi/yi_full_v2.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "6818cb09a808c293e27802176c8944ebd0d4e6e4518a9c9a76676d7849158877",
+    "size": 618000
+  },
+  {
+    "id": "yo",
+    "source": "Unicode Unilex",
+    "format": "frequency",
+    "url": "https://raw.githubusercontent.com/unicode-org/unilex/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17/data/frequency/yo.txt",
+    "homepage": "https://github.com/unicode-org/unilex/tree/b3a9ae27a0c29eac217bb15a75c6f8d8efb15d17",
+    "license": "Unicode-DFS-2016",
+    "sha256": "19c273363ac7fc662a28ff4e4ff3e8a6ce9e835314a46e665fdc82ede6b693da",
+    "size": 77472
+  },
+  {
+    "id": "zgh-Tfng",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/zgh/zgh_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "9a86692eaa62ca43e83884168d34ddfe624d0ef68ea0cdcc475d3e0d42177244",
+    "size": 243558
+  },
+  {
+    "id": "zh-Hant",
+    "source": "WM Keyboard",
+    "format": "frequency_gzip",
+    "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/801f31a4e314999b586ca6f5162396f65de17bc0/data/zh_tw/zh_tw_full.txt.gz",
+    "homepage": "https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data",
+    "license": "CC BY-SA 4.0",
+    "sha256": "0c88efba52506e26776a24365f2b629e5e7a3999a7bc700672a1fe7d6a338a3d",
+    "size": 2568327
+  }
+]
