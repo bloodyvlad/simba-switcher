@@ -6,6 +6,10 @@ checks="$PWD/target/macos/checks"
 mkdir -p "$checks"
 compile=(xcrun swiftc -swift-version 5 -warnings-as-errors -target "$(uname -m)-apple-macos13.0" macos/StrokeSelection.swift macos/Localization.swift)
 case "${1:-}" in
+    updates)
+        shift
+        python3 macos/tests/check_updates.py "$@"
+        ;;
     editor)
         "${compile[@]}" -D OTC_EDITOR_TESTS macos/FocusedEditor.swift macos/tests/EditorTests.swift -o "$checks/editor"
         "$checks/editor"
@@ -45,7 +49,9 @@ case "${1:-}" in
         "$checks/localization" "$app"
         ;;
     settings)
-        "${compile[@]}" -import-objc-header macos/NativeLexicon.h macos/{WordPunctuation,SystemInputOrder,DictionaryStore,NativeLayouts}.swift \
+        sparkle="$(./macos/sparkle.sh)"
+        "${compile[@]}" -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker "$sparkle" macos/AppUpdater.swift \
+            -import-objc-header macos/NativeLexicon.h macos/{WordPunctuation,SystemInputOrder,DictionaryStore,NativeLayouts}.swift \
             macos/{SwitchingPreferences,LayoutKeycap,MenuIconArtwork,WordOverrides,SimbaSettings,SettingsLists,DictionarySettings}.swift macos/tests/SettingsTests.swift \
             target/release/libotc_switcher.a -o "$checks/settings"
         "$checks/settings"
@@ -62,7 +68,7 @@ case "${1:-}" in
         "$checks/$1"
         ;;
     *)
-        echo "Usage: $0 editor|web|sublime|exclusions|controls|modes|icon|settings|localization|layouts|dictionaries" >&2
+        echo "Usage: $0 editor|web|sublime|exclusions|controls|modes|icon|settings|localization|layouts|dictionaries|updates" >&2
         exit 2
         ;;
 esac

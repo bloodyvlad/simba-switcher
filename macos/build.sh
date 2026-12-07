@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build a menu-bar tester for the architecture of this Mac.
+# Build Simba Switcher for the architecture of this Mac.
 set -eu -o pipefail
 cd "$(dirname "$0")/.."
 signing_identity="${CODE_SIGN_IDENTITY:-}"
@@ -32,13 +32,17 @@ if ! command -v cargo >/dev/null && command -v brew >/dev/null; then
 fi
 export MACOSX_DEPLOYMENT_TARGET=13.0
 export CARGO_TARGET_DIR="$PWD/target"
+sparkle="$(./macos/sparkle.sh)"
 cargo rustc --locked --release --lib --features native --crate-type staticlib
 out="$PWD/target/macos"
 mkdir -p "$out"
 stage="$(mktemp -d "$out/.build.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 app="$stage/Simba Switcher.app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
+framework="$app/Contents/Frameworks/Sparkle.framework"
+ditto "$sparkle/Sparkle.framework" "$framework"
+cp "$sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/{Dictionaries.json,RustNotices.txt} "$app/Contents/Resources/"
 cp dictionaries/CATALOG.md "$app/Contents/Resources/Dictionary-Sources.md"
@@ -51,11 +55,27 @@ awk '/^#/ {print} !/^#/ {exit}' dictionaries/specialty.protect.txt > "$app/Conte
 arch="$(uname -m)"
 xcrun swiftc -swift-version 5 -Osize -whole-module-optimization \
     -target "$arch-apple-macos13.0" -import-objc-header macos/NativeLexicon.h \
+    -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' \
     macos/*.swift target/release/libotc_switcher.a -Xlinker -dead_strip \
     -o "$app/Contents/MacOS/OTCSwitcher"
 strip -x "$app/Contents/MacOS/OTCSwitcher"
-codesign -s "$signing_identity" --force --timestamp=none "$app"
-codesign --verify --strict "$app"
+# Sign nested executables before the containing framework and app. The
+# downloader's own entitlements must not be applied to other executables.
+sign=(codesign --force --sign "$signing_identity")
+if [[ "$signing_identity" != "-" ]]; then sign+=(--options runtime); fi
+case "${CODE_SIGN_TIMESTAMP:-0}" in
+    0) sign+=(--timestamp=none) ;;
+    1) sign+=(--timestamp) ;;
+    *) echo "CODE_SIGN_TIMESTAMP must be 0 or 1." >&2; exit 1 ;;
+esac
+helpers="$framework/Versions/B"
+"${sign[@]}" "$helpers/XPCServices/Installer.xpc"
+"${sign[@]}" --preserve-metadata=entitlements "$helpers/XPCServices/Downloader.xpc"
+"${sign[@]}" "$helpers/Autoupdate"
+"${sign[@]}" "$helpers/Updater.app"
+"${sign[@]}" "$framework"
+"${sign[@]}" "$app"
+codesign --verify --deep --strict "$app"
 ditto -c -k --keepParent "$app" "$stage/Simba-Switcher-$arch.zip"
 # Replace only these two generated build products, after the new app verifies.
 if [ -d "$out/Simba Switcher.app" ]; then mv "$out/Simba Switcher.app" "$stage/previous.app"; fi

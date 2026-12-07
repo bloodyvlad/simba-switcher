@@ -169,3 +169,6 @@
 "Import…" = "Імпортувати…";
 "UTF-8 .txt or .dic file, one word per line." = "Файл .txt або .dic у кодуванні UTF-8, по одному слову в рядку.";
 "The saved dictionary is damaged. Import it again." = "Збережений словник пошкоджено. Імпортуйте його ще раз.";
+"Check for Updates…" = "Перевірити наявність оновлень…";
+"Check GitHub for updates daily" = "Щодня перевіряти оновлення на GitHub";
+"Download and install updates automatically" = "Автоматично завантажувати й інсталювати оновлення";

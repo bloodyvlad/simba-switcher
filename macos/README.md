@@ -1,6 +1,6 @@
 # Simba Switcher for macOS
 
-Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.0 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
+Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.1 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
 
 ## First run
 
@@ -25,6 +25,14 @@ In the **Microsoft Word for Mac** document body, Simba verifies the intended wor
 
 **Sublime Text 4** uses a small editor package to read a single selection or the preceding word and replace it as a single native edit. With a Sublime editor window focused, choose **Simba → Sublime Text → Install or update Sublime Text support**. Sublime loads the package from its Packages folder. Multiple carets, read-only views and open panels are skipped. Remove the `OTCSwitcher` folder under **Preferences → Browse Packages** to uninstall the integration.
 
+## Updates
+
+From 0.7.1, Simba uses [Sparkle](https://sparkle-project.org/) to check the latest stable GitHub release daily while running. Older versions need one manual upgrade. Choose **Check for Updates…** in the menu bar or in **Settings → About** to check immediately, even if scheduled checks are off.
+
+By default you choose when to install. Sparkle downloads the update, verifies it and offers to relaunch Simba. To let Sparkle install updates in the background when possible, enable **Download and install updates automatically** in About. macOS may still ask for permission. The installer replaces the app bundle and leaves your settings, exclusions and downloaded dictionaries in your user Library.
+
+Update checks request the signed feed from GitHub and follow redirects to GitHub's asset servers. System profiling is off. Update checks do not include keyboard input, dictionary lookups or app lists.
+
 ## Modes and app lists
 
 - **Automatic** checks completed words on Space. Choose all apps, only apps on the whitelist, or all apps except those on the blacklist. An empty whitelist allows automatic checks nowhere. An empty blacklist allows them everywhere. Right Option still works in every supported editor.
@@ -35,7 +43,7 @@ In the **Microsoft Word for Mac** document body, Simba verifies the intended wor
 
 In **Settings… → General**, enable **Show in menu bar** and choose an **Icon style**. The preview shows the resting icon beside the press. Click it to replay. The default, **Big button paw (realistic)**, shows the current layout code (US, PL, РУ or УК, for example). When Simba switches layouts, a cutout of Simba’s photographed paw presses the key and lifts to reveal the new code. **Big button paw (drawn)** and **Big button paw (monochrome)** use illustrated paws. **Long button with paw (monochrome)** restores the wider key from version 0.6.10. The key dims to 70% opacity in Disabled mode and in apps filtered out of Automatic. **Cat tapping the button** shows the original cat, which curls up when disabled or filtered and taps the key when switching.
 
-If you hide the icon, Simba keeps running. Open Simba Switcher from Applications to return to Settings. Each new Settings window starts on **General** and shows Simba in the Dock until the window closes. **Start at login** controls the macOS login item.
+If you hide the icon, Simba keeps running. Open Simba Switcher from Applications to return to Settings. Each new Settings window starts on **General** and shows Simba in the Dock until the window closes. An available update can also appear in the Dock until dismissed. **Start at login** controls the macOS login item.
 
 ## Dictionaries
 
@@ -77,6 +85,28 @@ On macOS with Xcode Command Line Tools and Rust installed, run these commands fr
 open 'target/macos/Simba Switcher.app'
 ```
 
-The script builds for the current Mac’s architecture, targets macOS 13 or later, and emits the app and a ZIP in `target/macos/`. For local updates the script uses the single valid Apple Development identity in your keychain. With multiple development identities, set `CODE_SIGN_IDENTITY` explicitly to choose the same signer on each build. With none available, the script warns and builds ad hoc. Each changed ad hoc build can require a fresh grant. Keep the installed app in the same location. Moving from an ad hoc version to a development-signed build can require removing the old Accessibility entry once. [Apple’s guide to code identity across updates](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)
+The first build downloads the pinned Sparkle distribution, verifies its SHA-256 digest and caches it under `target/sparkle/`. The script builds for the current Mac’s architecture, targets macOS 13 or later, and emits the app and a ZIP in `target/macos/`. For local updates the script uses the single valid Apple Development identity in your keychain. With multiple development identities, set `CODE_SIGN_IDENTITY` explicitly to choose the same signer on each build. With none available, the script warns and builds ad hoc. Each changed ad hoc build can require a fresh grant. Keep the installed app in the same location. Moving from an ad hoc version to a development-signed build can require removing the old Accessibility entry once. [Apple’s guide to code identity across updates](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)
 
-To repeat an individual check after building, run `./macos/test.sh` with one of `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries` or `layouts` in a logged-in desktop session.
+To repeat an individual check after building, run `./macos/test.sh` with one of `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries`, `updates` or `layouts` in a logged-in desktop session.
+
+## Publishing an update
+
+Each stable GitHub release needs two assets, the final signed DMG and its signed `appcast.xml`. Simba follows [the latest release feed](https://github.com/bloodyvlad/simba-switcher/releases/latest/download/appcast.xml). Publishing a newer stable release without that file will break update checks. Keep previews marked as prereleases.
+
+1. Increase the marketing version and the integer build number in `macos/Info.plist`. Sparkle compares the build number. Build on Apple silicon with the release Developer ID identity and `CODE_SIGN_TIMESTAMP=1`. Notarize and staple the app, package it into the signed DMG, then notarize and staple the DMG.
+2. On the release Mac, run the commands below with the final DMG path. The signing tool reads the private Ed25519 key from the login Keychain under the account `com.otcsoft.switcher`. Keep a secure backup of that key separately. Only the matching public key belongs in Git. Do not generate a new key for every release.
+3. Commit and push the verified source and the matching version tag. Create the release with both files attached. Do not modify the DMG after signing the feed.
+4. Run the live probe after publication. It simulates an earlier and current build in disposable app bundles without installing anything.
+
+```sh
+version="$(plutil -extract CFBundleShortVersionString raw macos/Info.plist)"
+build="$(plutil -extract CFBundleVersion raw macos/Info.plist)"
+dir="target/macos/notarized/$version-build$build"
+dmg="$dir/Simba-Switcher-$version-macos-arm64.dmg"
+./macos/make-appcast.sh "$dmg"
+./macos/test.sh updates "$dir/appcast.xml"
+
+# After pushing the matching tag and preparing release notes
+gh release create "v$version" "$dmg" "$dir/appcast.xml" --repo bloodyvlad/simba-switcher --verify-tag --latest --notes-file release-notes.md
+./macos/test.sh updates --live
+```

@@ -423,6 +423,8 @@ private struct ModeRadioButton: NSViewRepresentable {
 }
 
 private struct AboutSettings: View {
+    @ObservedObject private var updates = AppUpdater.shared
+
     var body: some View {
         VStack(spacing: 9) {
             Image(nsImage: NSApplication.shared.applicationIconImage)
@@ -433,6 +435,15 @@ private struct AboutSettings: View {
                 .foregroundStyle(.secondary)
             Text("Developed by Vladyslav Lishafai, OTC Soft.")
                 .font(.callout).padding(.top, 8)
+            Button("Check for Updates…") { updates.check() }
+                .disabled(!updates.canCheck).padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle("Check GitHub for updates daily", isOn: Binding(
+                    get: { updates.automaticChecks }, set: updates.setAutomaticChecks))
+                Toggle("Download and install updates automatically", isOn: Binding(
+                    get: { updates.automaticChecks && updates.automaticInstall }, set: updates.setAutomaticInstall))
+                    .disabled(!updates.automaticChecks)
+            }.fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

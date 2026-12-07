@@ -1,10 +1,12 @@
 # Simba Switcher
 
-**[Download Simba Switcher 0.7.0 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.0/Simba-Switcher-0.7.0-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
+**[Download Simba Switcher 0.7.1 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.1/Simba-Switcher-0.7.1-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
 
 Requires macOS 13 or later. Open the notarized DMG, drag Simba Switcher to Applications, then launch it and grant Accessibility access when prompted.
 
-Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears while Settings is open. Tap Right Option to cycle the last word or selected text through your enabled layouts. For the last word, the first tap uses the previous layout or restores an automatic correction. See the [macOS setup and test guide](macos/README.md).
+**Already using 0.7.0?** Install 0.7.1 once to enable in-app updates. From then on, Simba checks GitHub Releases daily and offers to install new versions. Use **Check for Updates…** in the menu bar or change automatic checks and installation in **Settings → About**.
+
+Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears for Settings and available updates. Tap Right Option to cycle the last word or selected text through your enabled layouts. For the last word, the first tap uses the previous layout or restores an automatic correction. See the [macOS setup and test guide](macos/README.md).
 
 The separate Rust command-line prototype replays physical keystrokes with two to five selected layouts. It prints simulated editor text and the layout for the next keystroke. It runs offline and has no external dependencies.
 

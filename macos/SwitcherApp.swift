@@ -107,6 +107,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             self?.sync()
         }
         permissionTimer?.tolerance = 1
+        AppUpdater.shared.start { [weak self] in self?.settingsWindow != nil }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -230,6 +231,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         appFilterMenu(in: menu)
         menu.addItem(.separator())
         add(L10n.text("Settings…"), #selector(showSettings), to: menu)
+        add(L10n.text("Check for Updates…"), #selector(checkForUpdates), to: menu, enabled: AppUpdater.shared.canCheck)
         if let app = lastExternalApp, let id = app.bundleIdentifier {
             menu.addItem(.separator())
             let rules = submenu(app.localizedName ?? id, in: menu)
@@ -363,6 +365,8 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if settingsWindow?.isVisible == true { settingsModel.refresh() }
     }
 
+    @MainActor @objc private func checkForUpdates() { AppUpdater.shared.check() }
+
     @objc private func showSettings() {
         if settingsWindow == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 672, height: 568),
@@ -392,6 +396,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow, window === settingsWindow else { return }
         settingsWindow = nil
+        guard !AppUpdater.shared.showingUpdate else { return }
         let restore = NSApp.isActive ? lastExternalApp : nil
         NSApp.setActivationPolicy(.accessory)
         if let restore, !restore.isTerminated { restore.activate(options: []) }
@@ -405,6 +410,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let appItem = NSMenuItem()
         let appMenu = NSMenu(title: "Simba Switcher")
         appMenu.addItem(withTitle: L10n.text("Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: L10n.text("Check for Updates…"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: L10n.text("Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         appMenu.addItem(withTitle: L10n.text("Quit Simba Switcher"), action: #selector(quit), keyEquivalent: "q").target = self

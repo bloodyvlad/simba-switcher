@@ -169,3 +169,6 @@
 "Import…" = "Importieren …";
 "UTF-8 .txt or .dic file, one word per line." = "Datei im Format .txt oder .dic mit UTF-8-Kodierung, ein Wort pro Zeile.";
 "The saved dictionary is damaged. Import it again." = "Das gespeicherte Wörterbuch ist beschädigt. Importiere es erneut.";
+"Check for Updates…" = "Nach Updates suchen…";
+"Check GitHub for updates daily" = "Täglich auf GitHub nach Updates suchen";
+"Download and install updates automatically" = "Updates automatisch laden und installieren";

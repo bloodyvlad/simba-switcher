@@ -169,3 +169,6 @@
 "Import…" = "Import…";
 "UTF-8 .txt or .dic file, one word per line." = "UTF-8 .txt or .dic file, one word per line.";
 "The saved dictionary is damaged. Import it again." = "The saved dictionary is damaged. Import it again.";
+"Check for Updates…" = "Check for Updates…";
+"Check GitHub for updates daily" = "Check GitHub for updates daily";
+"Download and install updates automatically" = "Download and install updates automatically";
