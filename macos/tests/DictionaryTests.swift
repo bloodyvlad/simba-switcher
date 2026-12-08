@@ -50,7 +50,10 @@ private final class Source: URLProtocol {
                                    size: Source.payload.count, format: "words")
         }
         let uk = remote("words"), it = DictionaryEntry.local("it")
-        let entries = [uk, it, DictionaryEntry.local("en"), DictionaryEntry.local("ru")]
+        let extras = packs.filter { $0.supplementFor == "ru" }
+        precondition(Set(extras.map(\.id)) == ["ru-russpell", "ru-wiktionary"])
+        precondition(extras.allSatisfy { $0.format == "words_gzip" && $0.language == "ru" })
+        let entries = [uk, it, DictionaryEntry.local("en"), DictionaryEntry.local("ru")] + extras
         let store = DictionaryStore(catalog: entries, directory: directory, session: session)
         store.install(remote("stalled"))
         precondition(store.states["uk"] == .downloading(0))
@@ -77,8 +80,15 @@ private final class Source: URLProtocol {
         store.cancel(it)
         store.importFile(file, for: it)
         wait { store.states["it"] == .ready(3) }
+        // Simulate two separately installed packs, then reopen the real indexes.
+        for (pack, sample) in zip(extras, ["деплоить\nбудемо\nцю\n", "нейронка\n"]) {
+            let source = base.appendingPathComponent(pack.id + ".txt")
+            try sample.write(to: source, atomically: true, encoding: .utf8)
+            let index = directory.appendingPathComponent(pack.id + ".fst")
+            precondition(simba_build_dictionary("words", source.path, index.path) > 0)
+        }
         let restored = DictionaryStore(catalog: entries, directory: directory)
-        wait { restored.isReady("uk") && restored.isReady("it") }
+        wait { restored.isReady("uk") && restored.isReady("it") && extras.allSatisfy { restored.isReady($0.id) } }
         precondition(restored.contains("citta\u{300}", language: "it"))
         precondition(restored.containsAbbreviation("INPS", language: "it"))
         precondition(!restored.containsAbbreviation("INPS", language: "uk"))
@@ -93,6 +103,17 @@ private final class Source: URLProtocol {
             layouts.installed.first { $0.id == "com.apple.keylayout." + name }!
         }
         let us = apple("US"), italian = apple("Italian"), ukrainian = apple("Ukrainian"), russian = apple("RussianWin")
+        precondition(restored.supports("ru") && !restored.supports(extras[0].id))
+        precondition(layouts.dictionaryAttests("Деплоить", language: "ru", as: .source))
+        precondition(layouts.dictionaryAttests("нейронка", language: "ru", as: .target))
+        for word in ["будемо", "цю"] {
+            precondition(!layouts.dictionaryAttests(word, language: "ru", as: .source))
+            precondition(layouts.decide(word: word, source: russian,
+                                        selected: [russian.id, ukrainian.id], manual: false)?.layout == ukrainian)
+        }
+        restored.remove(extras[0])
+        precondition(!restored.supplementContains("деплоить", language: "ru"))
+        precondition(restored.supplementContains("нейронка", language: "ru"))
         let pair: Set<String> = [us.id, italian.id]
         let result = layouts.decide(word: "buongiorno!", source: us, selected: pair, manual: false)
         precondition(result?.layout == italian && result?.text == "buongiorno!")

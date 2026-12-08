@@ -919,7 +919,29 @@
     "sha256": "e144e9d9c7ee8cfdc9ecc1d0fb086e7eaa28bf331d95ddc28b5a9231eac75135",
     "size": 34993624
   },
+
   {
+    "id": "ru-russpell",
+    "supplementFor": "ru",
+    "source": "RusSpell 1.0.9",
+    "format": "words_gzip",
+    "url": "https://github.com/Goudron/ru-spelling-dictionary/releases/download/v1.0.9/ru_RU.txt.gz",
+    "homepage": "https://github.com/Goudron/ru-spelling-dictionary/releases/tag/v1.0.9",
+    "license": "MPL 2.0",
+    "sha256": "8ac7fbc26204d437d3e8be8609ba6a6e2a0afae17548cdfa0ff01c13de55e3fa",
+    "size": 9512549
+  },
+  {
+    "id": "ru-wiktionary",
+    "supplementFor": "ru",
+    "source": "Wiktionary · Kaikki (2026-10)",
+    "format": "words_gzip",
+    "url": "https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.5/Simba-Russian-Wiktionary.txt.gz",
+    "homepage": "https://github.com/bloodyvlad/simba-switcher/blob/v0.7.5/dictionaries/Russian-Wiktionary.md",
+    "license": "CC BY-SA 4.0",
+    "sha256": "34025636409ba120f19b9f2fc59f89ed6272b857f415ea379892ec634cc7f122",
+    "size": 7772917
+  },  {
     "id": "sa",
     "source": "LibreOffice",
     "format": "hunspell",

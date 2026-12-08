@@ -273,6 +273,8 @@ private struct GeneralSettings: View {
                 }
             }
             Divider()
+            UpdateSettings()
+            Divider()
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Keyboard layouts").font(.headline)
@@ -452,6 +454,27 @@ private struct ModeRadioButton: NSViewRepresentable {
     }
 }
 
+private struct UpdateSettings: View {
+    @ObservedObject private var updates = AppUpdater.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Toggle(isOn: Binding(get: { updates.automaticChecks }, set: updates.setAutomaticChecks)) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Automatically check for updates")
+                    Text("Every 4 hours").font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            if updates.automaticChecks {
+                Toggle("Automatically install updates in silent mode", isOn: Binding(
+                    get: { updates.automaticInstall }, set: updates.setAutomaticInstall))
+                    .padding(.leading, 23)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 private struct AboutSettings: View {
     @ObservedObject private var updates = AppUpdater.shared
 
@@ -467,13 +490,6 @@ private struct AboutSettings: View {
                 .font(.callout).padding(.top, 8)
             Button("Check for Updates…") { updates.check() }
                 .disabled(!updates.canCheck).padding(.vertical, 6)
-            VStack(alignment: .leading, spacing: 6) {
-                Toggle("Check GitHub for updates daily", isOn: Binding(
-                    get: { updates.automaticChecks }, set: updates.setAutomaticChecks))
-                Toggle("Download and install updates automatically", isOn: Binding(
-                    get: { updates.automaticChecks && updates.automaticInstall }, set: updates.setAutomaticInstall))
-                    .disabled(!updates.automaticChecks)
-            }.fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -1,6 +1,6 @@
 # Simba dictionary sources
 
-The [download catalog](../macos/Resources/Dictionaries.json) covers **132 of 159 language and script tags** reported by Apple keyboard layouts on macOS 27.0.1, including inactive layouts. These represent **120 of 143 base languages**. Layouts with the same primary language tag share one pack. A matching dictionary alone does not establish that Simba can replay the keystrokes of a particular input method.
+The [download catalog](../macos/Resources/Dictionaries.json) covers **132 of 159 language and script tags** reported by Apple keyboard layouts on macOS 27.0.1, including inactive layouts. These represent **120 of 143 base languages**. Layouts with the same primary language tag share the same dictionary selection. A matching dictionary alone does not establish that Simba can replay the keystrokes of a particular input method.
 
 Each link below identifies a specific release or repository revision. The catalog records the exact download size and SHA-256 digest. Simba builds a local word index after download. Typing and word lookup require no network connection.
 
@@ -8,9 +8,14 @@ Each link below identifies a specific release or repository revision. The catalo
 
 - **Ukrainian** uses [VESUM 6.8.6](https://github.com/brown-uk/dict_uk/releases/tag/v6.8.6), including declined forms such as `локаціях`. Its **CC BY-NC-SA 4.0** terms restrict commercial use. The pack is optional.
 - **Russian** uses the UTF-8 edition by Vladislav Pozdeev of [Danakt Frost’s word forms](https://github.com/danakt/russian-words). **English** uses the standard U.S. [SCOWL](https://github.com/en-wl/wordlist) list with inflections. **Polish** uses the expanded [SJP.PL](https://sjp.pl/en/) dictionary from December 2019. It includes `robisz` and `robiliśmy`, though newer vocabulary may be missing.
+- **Optional Russian supplements** expand coverage of slang, technical terms and inflected forms. Choose [RusSpell 1.0.9](https://github.com/Goudron/ru-spelling-dictionary/releases/tag/v1.0.9) ([download](https://github.com/Goudron/ru-spelling-dictionary/releases/download/v1.0.9/ru_RU.txt.gz), MPL 2.0), [Russian Wiktionary via Kaikki](https://github.com/bloodyvlad/simba-switcher/blob/v0.7.5/dictionaries/Russian-Wiktionary.md) ([download](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.5/Simba-Russian-Wiktionary.txt.gz), CC BY-SA 4.0), or both. The latter is a filtered spelling list adapted from Russian Wiktionary contributors. Each index can be removed separately. Only Russian alphabetic words of four or more letters are considered from these supplements.
 - **Hunspell** packs supply explicit words and stems from [wooorm](https://github.com/wooorm/dictionaries) and [LibreOffice](https://github.com/LibreOffice/dictionaries). Simba strips flags and does not generate other inflections from affix rules. The Portuguese pack uses Brazilian VERO.
 - **Frequency lists** from [Unicode Unilex](https://github.com/unicode-org/unilex) and [WM Keyboard](https://github.com/wasi-master/wmkeyboard-data/tree/801f31a4e314999b586ca6f5162396f65de17bc0/data) provide observed forms where suitable spelling lists were unavailable or sparse. They may include names, foreign words and misspellings. The Latin-script South Asian lists incorporate [Dakshina](https://github.com/google-research-datasets/dakshina). The Arabic transliteration source is [ELNER-DZ](https://huggingface.co/datasets/HadjerHaninebgt7878/ELNER-DZ). The Konkani download covers Goan Konkani in Devanagari.
 - **GiellaLT** packs cover noun headwords only. Some language resources are small, particularly Lushootseed, Kildin Sámi and Kashmiri in Devanagari.
+
+## Built-in technical vocabulary
+
+Simba adds [Russian technical terms](ru.tech.txt) and [spellings shared by Russian and Ukrainian](ru-uk.tech.txt) to the built-in vocabulary at startup. These are curated word forms. They can validate a correction from another keyboard and keep an already valid word on its current layout. The downloaded dictionaries and personal exclusions remain independent.
 
 ## Layouts awaiting a suitable source
 

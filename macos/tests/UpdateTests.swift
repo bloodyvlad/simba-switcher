@@ -28,16 +28,20 @@ import Sparkle
             let updates = AppUpdater.shared
             updates.start { false }
             precondition(updates.canCheck && updates.automaticChecks && !updates.automaticInstall)
+            precondition(updates.checkInterval == 4 * 60 * 60)
             updates.setAutomaticInstall(true)
             precondition(updates.automaticInstall)
             updates.setAutomaticInstall(false)
+            precondition(!updates.automaticInstall)
+            updates.setAutomaticInstall(true)
             updates.setAutomaticChecks(false)
             precondition(!updates.automaticChecks && !updates.automaticInstall && updates.canCheck)
             updates.setAutomaticInstall(true)
             precondition(!updates.automaticInstall)
             updates.setAutomaticChecks(true)
-            precondition(updates.automaticChecks)
-            print("Daily checks default on, silent install opt-in, preference changes passed")
+            precondition(updates.automaticChecks && !updates.automaticInstall)
+            precondition(updates.checkInterval == 4 * 60 * 60)
+            print("Four-hour checks default on, silent install opt-in and dependency verified")
             return
         }
         let probe = UpdateTests()

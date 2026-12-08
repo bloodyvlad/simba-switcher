@@ -30,6 +30,7 @@ enum Format {
     Vesum,
     Hunspell,
     Words,
+    GzipWords,
     Frequency,
     GzipFrequency,
     Lexc,
@@ -41,6 +42,7 @@ impl Format {
             "vesum" => Some(Self::Vesum),
             "hunspell" => Some(Self::Hunspell),
             "words" => Some(Self::Words),
+            "words_gzip" => Some(Self::GzipWords),
             "frequency" => Some(Self::Frequency),
             "frequency_gzip" => Some(Self::GzipFrequency),
             "lexc" => Some(Self::Lexc),
@@ -76,7 +78,7 @@ impl Format {
             // A .dic contains stems and explicit forms. Flags and morphology
             // describe the entry, never characters belonging to its spelling.
             Self::Hunspell => token.split('/').next()?,
-            Self::Words => line,
+            Self::Words | Self::GzipWords => line,
             Self::Frequency | Self::GzipFrequency => {
                 let frequency = fields.next()?.parse::<f64>().ok()?;
                 if !frequency.is_finite() || frequency <= 0.0 {
@@ -222,7 +224,9 @@ fn build(format: Format, input: &Path, output: &Path) -> Result<u64> {
     let out = File::create_new(output)?;
     let result = match format {
         Format::Vesum => compile(MultiBzDecoder::new(source), format, &out),
-        Format::GzipFrequency => compile(MultiGzDecoder::new(source), format, &out),
+        Format::GzipWords | Format::GzipFrequency => {
+            compile(MultiGzDecoder::new(source), format, &out)
+        }
         _ => compile(source, format, &out),
     };
     if result.is_err() {
@@ -359,6 +363,10 @@ mod tests {
         }
         let mut gzip = GzEncoder::new(Vec::new(), flate2::Compression::fast());
         gzip.write_all("ᎠᎢᏎᎢ 19695\nUSA 35\n".as_bytes()).unwrap();
+        let mut words_gzip = GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        words_gzip
+            .write_all("# example\nапдейтить\nАпдейтить\nМФЦ\nпропустить 123\n".as_bytes())
+            .unwrap();
         let fixtures = [
             ("vesum", vesum, vec!["Локація", "локаціях"], "ГШ"),
             (
@@ -370,6 +378,12 @@ mod tests {
                 "NRK",
             ),
             ("frequency_gzip", gzip.finish().unwrap(), vec!["ᎠᎢᏎᎢ"], "USA"),
+            (
+                "words_gzip",
+                words_gzip.finish().unwrap(),
+                vec!["АПДЕЙТИТЬ"],
+                "МФЦ",
+            ),
             (
                 "words",
                 "п'ять\nп’ять\nUSB\n".as_bytes().to_vec(),
@@ -427,6 +441,8 @@ mod tests {
             unsafe { simba_close_dictionary(handle) };
         }
         fs::write(&input, b"broken").unwrap();
+        assert!(build(Format::GzipWords, &input, &output).is_err());
+        assert!(!output.exists());
         assert!(build(Format::Vesum, &input, &output).is_err());
         assert!(!output.exists());
         assert!(open(&input).is_err());

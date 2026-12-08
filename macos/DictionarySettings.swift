@@ -53,8 +53,8 @@ private struct DictionaryCatalog: View {
             search.isEmpty || entry.name.localizedStandardContains(search)
                 || entry.id.localizedStandardContains(search) || entry.source.localizedStandardContains(search)
         }
-        let selected = matches.filter { selectedLanguages.contains($0.id) }
-        let others = matches.filter { !selectedLanguages.contains($0.id) }
+        let selected = matches.filter { selectedLanguages.contains($0.language) }
+        let others = matches.filter { !selectedLanguages.contains($0.language) }
 
         VStack(alignment: .leading, spacing: 12) {
             Text("Add dictionary").font(.title2.bold()).accessibilityAddTraits(.isHeader)
@@ -151,7 +151,7 @@ private struct DictionaryRow: View {
         .controlSize(.small)
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
-        .alert(L10n.format("Remove the dictionary for %@?", entry.name), isPresented: $confirmingRemoval) {
+        .alert(L10n.format("Remove the dictionary for %@?", entry.removalName), isPresented: $confirmingRemoval) {
             Button("Remove", role: .destructive) { store.remove(entry) }
             Button("Cancel", role: .cancel) {}
         }
@@ -195,8 +195,8 @@ private struct DictionaryRow: View {
                     Image(systemName: "trash").frame(width: 20, height: 22)
                 }
                 .buttonStyle(.borderless)
-                .help(L10n.format("Remove dictionary for %@", entry.name))
-                .accessibilityLabel(L10n.format("Remove dictionary for %@", entry.name))
+                .help(L10n.format("Remove dictionary for %@", entry.removalName))
+                .accessibilityLabel(L10n.format("Remove dictionary for %@", entry.removalName))
             }
         case .failed:
             if entry.isLocalOnly {

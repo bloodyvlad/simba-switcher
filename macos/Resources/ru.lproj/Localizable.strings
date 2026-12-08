@@ -170,8 +170,9 @@
 "UTF-8 .txt or .dic file, one word per line." = "Файл .txt или .dic в кодировке UTF-8, по одному слову в строке.";
 "The saved dictionary is damaged. Import it again." = "Сохранённый словарь повреждён. Импортируйте его ещё раз.";
 "Check for Updates…" = "Проверить наличие обновлений…";
-"Check GitHub for updates daily" = "Ежедневно проверять обновления на GitHub";
-"Download and install updates automatically" = "Автоматически загружать и устанавливать обновления";
+"Automatically check for updates" = "Автоматически проверять обновления";
+"Every 4 hours" = "Каждые 4 часа";
+"Automatically install updates in silent mode" = "Автоматически устанавливать обновления в тихом режиме";
 "Hotkey" = "Горячая клавиша";
 "Right Option" = "Правая Option";
 "Left Option" = "Левая Option";

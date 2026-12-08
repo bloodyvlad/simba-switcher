@@ -25,8 +25,16 @@ final class AppUpdater: NSObject, ObservableObject, @preconcurrency SPUStandardU
         updater.publisher(for: \.automaticallyDownloadsUpdates).assign(to: &$automaticInstall)
     }
 
+    var checkInterval: TimeInterval { controller.updater.updateCheckInterval }
+
     func setAutomaticChecks(_ enabled: Bool) {
-        controller.updater.automaticallyChecksForUpdates = enabled
+        let updater = controller.updater
+        // Sparkle stores these separately. Turning checks back on must not
+        // silently restore a previously hidden installation preference.
+        if !enabled || !updater.automaticallyChecksForUpdates {
+            updater.automaticallyDownloadsUpdates = false
+        }
+        updater.automaticallyChecksForUpdates = enabled
     }
 
     func setAutomaticInstall(_ enabled: Bool) {

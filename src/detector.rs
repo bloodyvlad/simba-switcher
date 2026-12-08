@@ -17,10 +17,26 @@ impl Detector {
         }
         let mut words = HashMap::with_capacity(layouts.len());
         for &layout in &layouts {
-            let vocabulary = seed_words(layout)
+            let mut vocabulary: HashSet<_> = seed_words(layout)
                 .split_whitespace()
                 .map(str::to_owned)
                 .collect();
+            // The same technical spelling may be valid in both languages.
+            // Index it for each so either layout works even without downloads.
+            if matches!(layout, Layout::Ru | Layout::Uk) {
+                vocabulary.extend(
+                    include_str!("../dictionaries/ru-uk.tech.txt")
+                        .split_whitespace()
+                        .map(str::to_owned),
+                );
+            }
+            if layout == Layout::Ru {
+                vocabulary.extend(
+                    include_str!("../dictionaries/ru.tech.txt")
+                        .split_whitespace()
+                        .map(str::to_owned),
+                );
+            }
             if words.insert(layout, vocabulary).is_some() {
                 return Err(format!("layout {layout:?} was selected twice"));
             }

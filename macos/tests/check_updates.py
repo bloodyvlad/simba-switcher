@@ -30,7 +30,7 @@ def main():
     sdk = subprocess.check_output(["./macos/sparkle.sh"], text=True).strip()
     info = plistlib.loads(Path("macos/Info.plist").read_bytes())
     build = int(info["CFBundleVersion"])
-    assert info["SUScheduledCheckInterval"] == 86400
+    assert info["SUScheduledCheckInterval"] == 4 * 60 * 60
     assert info["SUVerifyUpdateBeforeExtraction"] and info["SURequireSignedFeed"]
     with tempfile.TemporaryDirectory(dir="target/macos/checks") as temp:
         stage = Path(temp).resolve() / "Probe.app/Contents"

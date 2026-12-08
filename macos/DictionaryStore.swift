@@ -12,6 +12,10 @@ struct DictionaryEntry: Decodable, Identifiable {
     let sha256: String
     let size: Int
     let format: String
+    // A supplement has its own lifecycle and index, but no keyboard of its own.
+    var supplementFor: String?
+    var language: String { supplementFor ?? id }
+    var removalName: String { supplementFor == nil ? name : "\(name) · \(source)" }
 
     var isLocalOnly: Bool { url == nil }
 
@@ -21,9 +25,9 @@ struct DictionaryEntry: Decodable, Identifiable {
     }
 
     var name: String {
-        let tag = id == "pt" ? "pt-BR" : id
+        let tag = language == "pt" ? "pt-BR" : language
         let locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-        return locale.localizedString(forIdentifier: tag) ?? id
+        return locale.localizedString(forIdentifier: tag) ?? language
     }
 
     static func load(from url: URL) throws -> [DictionaryEntry] {
@@ -34,11 +38,15 @@ struct DictionaryEntry: Decodable, Identifiable {
             guard seen.insert(entry.id).inserted, !entry.id.isEmpty,
                   entry.id.allSatisfy({ $0.isASCII && ($0.isLetter || $0 == "-") }),
                   (1...134_217_728).contains(entry.size),
-                  ["words", "hunspell", "vesum", "frequency", "frequency_gzip", "lexc"].contains(entry.format),
+                  ["words", "words_gzip", "hunspell", "vesum", "frequency", "frequency_gzip", "lexc"].contains(entry.format),
                   entry.sha256.count == 64, entry.sha256.allSatisfy(\.isHexDigit),
                   entry.url?.scheme == "https", entry.homepage?.scheme == "https" else {
                 throw CocoaError(.fileReadCorruptFile)
             }
+        }
+        let primary = Set(entries.filter { $0.supplementFor == nil }.map(\.id))
+        guard entries.allSatisfy({ primary.contains($0.language) }) else {
+            throw CocoaError(.fileReadCorruptFile)
         }
         return entries
     }
@@ -140,7 +148,9 @@ final class DictionaryStore: ObservableObject {
     }
 
     let catalog: [DictionaryEntry]
+    private let packIDs: Set<String>
     private let languages: Set<String>
+    private let supplements: [String: [String]]
     private let directory: URL
     private let session: URLSession
     private let worker: OperationQueue = {
@@ -160,7 +170,10 @@ final class DictionaryStore: ObservableObject {
         self.catalog = catalog
         self.directory = directory
         self.session = session
-        languages = Set(catalog.map(\.id))
+        languages = Set(catalog.map(\.language))
+        packIDs = Set(catalog.map(\.id))
+        supplements = Dictionary(grouping: catalog.filter { $0.supplementFor != nil }, by: \.language)
+            .mapValues { $0.map(\.id) }
         let existing = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         // An interrupted install can leave only staging files. Don't touch
         // recent jobs in another process or unrelated files in this folder.
@@ -200,6 +213,10 @@ final class DictionaryStore: ObservableObject {
         loaded[language]?.contains(word) == true
     }
 
+    func supplementContains(_ word: String, language: String) -> Bool {
+        supplements[language]?.contains { loaded[$0]?.contains(word) == true } == true
+    }
+
     func containsAbbreviation(_ word: String, language: String) -> Bool {
         loaded[language]?.containsAbbreviation(word) == true
     }
@@ -211,7 +228,7 @@ final class DictionaryStore: ObservableObject {
     // Older indexes contain only normalized words. Rebuild from the original
     // source on explicit request, without disabling the old index in the meantime.
     private func canBegin(_ id: String, replacingLegacy: Bool) -> Bool {
-        jobs[id] == nil && languages.contains(id)
+        jobs[id] == nil && packIDs.contains(id)
             && (replacingLegacy ? needsAbbreviationUpdate(id) : loaded[id] == nil)
     }
 

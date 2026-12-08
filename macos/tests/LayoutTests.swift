@@ -19,7 +19,7 @@ struct LayoutTests {
             "fr": "TGV bibliothèque",
             "pt": "CPF liquidificador",
             "pl": "ZUS robisz matka hello world hi",
-            "uk": "ГШ ЗСУ будемо робити цю било он купувати пішла м'ясо реліз сир",
+            "uk": "ГШ ЗСУ апдейт апдейтнуть апдейтнути апдейтнули чекнуть лайкнуть гуглить будемо робити цю било он купувати пішла м'ясо реліз сир",
             "ru": "ООН ОЙ сзг клуб ну давай било пошла мясом их релиз сыр"
         ]
         let store = DictionaryStore(catalog: fixtures.keys.map(DictionaryEntry.local), directory: directory)
@@ -207,7 +207,15 @@ struct LayoutTests {
             expect("проц", source, four, nil)
             expect("«Проц!»", source, four, nil)
         }
-        for word in ["будемо", "тестити", "робити", "цю", "ти", "«цю?!»", "Будемо"] {
+        // The downloaded Russian list lacks these loanwords. A positive
+        // Ukrainian entry alone must not pull a shared spelling off Russian.
+        for word in ["апдейт", "апдейтнуть", "«Апдейтнуть!»", "апдейтнули", "чекнуть", "лайкнуть", "гуглить"] {
+            expect(word, ruPC, four, nil)
+            expect(word, uk, four, nil)
+        }
+        expect("апдейтнул", uk, four, ruPC, "апдейтнул")
+        expect("fgltqnyenm", us, [us.id, ruPC.id], ruPC, "апдейтнуть")
+        for word in ["апдейтнути", "будемо", "тестити", "робити", "цю", "ти", "«цю?!»", "Будемо"] {
             expect(word, ruPC, four, uk, word)
             expect(word, uk, four, nil)
         }

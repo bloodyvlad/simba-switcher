@@ -1,6 +1,6 @@
 # Simba Switcher for macOS
 
-Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.4 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
+Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.5 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
 
 ## First run
 
@@ -33,9 +33,9 @@ In the **Microsoft Word for Mac** document body, Simba verifies the intended wor
 
 ## Updates
 
-From 0.7.1, Simba uses [Sparkle](https://sparkle-project.org/) to check the latest stable GitHub release daily while running. Older versions need one manual upgrade. Choose **Check for Updates…** in the menu bar or in **Settings → About** to check immediately, even if scheduled checks are off.
+Simba uses [Sparkle](https://sparkle-project.org/) to check the latest stable GitHub release. In **Settings → General**, **Automatically check for updates** schedules a check every four hours while Simba is running and the Mac is awake. Checks default to on. Versions before 0.7.1 need one manual upgrade. Choose **Check for Updates…** in the menu bar or in **Settings → About** to check immediately, even if scheduled checks are off.
 
-By default you choose when to install. Sparkle downloads the update, verifies it and offers to relaunch Simba. To let Sparkle install updates in the background when possible, enable **Download and install updates automatically** in About. macOS may still ask for permission. The installer replaces the app bundle and leaves your settings, exclusions and downloaded dictionaries in your user Library.
+By default you choose when to install. Sparkle downloads the update, verifies it and offers to relaunch Simba. With automatic checks on, you can select **Automatically install updates in silent mode** in General. Sparkle downloads verified updates in the background and normally applies them when Simba quits. macOS may still ask for permission. Turning automatic checks off clears silent installation. The installer replaces the app bundle and leaves your settings, exclusions and downloaded dictionaries in your user Library.
 
 Update checks request the signed feed from GitHub and follow redirects to GitHub's asset servers. System profiling is off. Update checks do not include keyboard input, dictionary lookups or app lists.
 
@@ -58,6 +58,8 @@ If you hide the icon, Simba keeps running. Open Simba Switcher from Applications
 When you enable a new language in **Settings → General**, Simba offers its downloadable dictionary if it is missing. **Not Now** keeps the language enabled. You can install the dictionary later.
 
 In **Settings → Dictionaries**, choose **+ Add dictionary**. Your selected languages appear first. Search for a language and press **Download**. Simba shows download progress, then **Preparing…** while it verifies the file and builds the index. **Ready** shows the number of unique spellings. You can cancel, retry or remove a pack. Removing a downloaded pack leaves the built-in vocabulary, your exclusions and your overrides intact.
+
+For Russian, the main download is Danakt. RusSpell and [Russian Wiktionary](../dictionaries/Russian-Wiktionary.md) are optional supplements for words of at least four letters. You can install or remove either independently. They share the Russian layout and leave the built-in short-word rules in place.
 
 The [catalog with direct downloads, sources and licenses](../dictionaries/CATALOG.md) lists coverage by language and script. For languages without a verified source, choose **Import…** and select a UTF-8 text file with one word per line or a UTF-8 Hunspell `.dic`. Simba reads explicit entries and ignores affix flags. Some packs cover only headwords, nouns or frequent spellings. Review the terms of individual packs before commercial use, particularly Ukrainian VESUM.
 
@@ -107,7 +109,7 @@ To repeat an individual check after building, run `./macos/test.sh` with one of 
 
 ## Publishing an update
 
-Each stable GitHub release needs two assets, the final signed DMG and its signed `appcast.xml`. Simba follows [the latest release feed](https://github.com/bloodyvlad/simba-switcher/releases/latest/download/appcast.xml). Publishing a newer stable release without that file will break update checks. Keep previews marked as prereleases.
+Each stable GitHub release needs the final signed DMG and its signed `appcast.xml`. Keep the separate Russian Wiktionary download on the 0.7.5 release available for all versions using that catalog entry. Simba follows [the latest release feed](https://github.com/bloodyvlad/simba-switcher/releases/latest/download/appcast.xml). Publishing a newer stable release without that file will break update checks. Keep previews marked as prereleases.
 
 1. Increase the marketing version and the integer build number in `macos/Info.plist`. Sparkle compares the build number. Build on Apple silicon with the release Developer ID identity and `CODE_SIGN_TIMESTAMP=1`. Notarize and staple the app, package it into the signed DMG, then notarize and staple the DMG.
 2. On the release Mac, run the commands below with the final DMG path. The signing tool reads the private Ed25519 key from the login Keychain under the account `com.otcsoft.switcher`. Keep a secure backup of that key separately. Only the matching public key belongs in Git. Do not generate a new key for every release.

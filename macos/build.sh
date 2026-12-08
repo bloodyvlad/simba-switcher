@@ -45,6 +45,7 @@ ditto "$sparkle/Sparkle.framework" "$framework"
 cp "$sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/{Dictionaries.json,RustNotices.txt} "$app/Contents/Resources/"
+cp dictionaries/Russian-Wiktionary.md "$app/Contents/Resources/"
 cp dictionaries/CATALOG.md "$app/Contents/Resources/Dictionary-Sources.md"
 cp -R macos/Resources/*.lproj "$app/Contents/Resources/"
 for icon in Simba.icns SimbaIdle.png SimbaPressed.png SimbaMenuIdle.png SimbaMenuPressed.png SimbaMenuSleeping.png SimbaPawPhoto.png; do

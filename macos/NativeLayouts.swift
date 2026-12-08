@@ -640,8 +640,19 @@ final class NativeLayouts {
     func dictionaryAttests(_ word: String, language: String, as use: SpellingUse) -> Bool {
         // For the original layouts, single-letter words are verified by the
         // case-aware core vocabulary. Downloaded lists often include initials.
-        guard word.count > 1 || languageBits[language] == nil,
-              dictionaries.contains(word, language: language) else { return false }
+        guard word.count > 1 || languageBits[language] == nil else { return false }
+        if !dictionaries.contains(word, language: language) {
+            // Broad spelling lists include other languages, notably Ukrainian
+            // forms such as будемо. Extra packs cannot veto a strong Ukrainian
+            // reading or turn initials and foreign terms into Russian words.
+            guard language == "ru", word.count >= 4,
+                  dictionaries.supplementContains(word, language: language),
+                  word.lowercased().allSatisfy({ ("а"..."я").contains($0) || $0 == "ё" }) else { return false }
+            let flags = word.withCString { otc_lexical_evidence($0) }
+            if flags & languageBits["uk", default: 0] != 0 && flags & languageBits["ru", default: 0] == 0 {
+                return false
+            }
+        }
         if use == .target, languageBits[language] != nil, word.count > 2 {
             return word.lowercased().contains { "aeiouyäöüáéíóúàâæèêëîïôœùûÿãõąęаеєиіїоуюяыэё".contains($0) }
         }

@@ -170,8 +170,9 @@
 "UTF-8 .txt or .dic file, one word per line." = "Fichier .txt ou .dic en UTF-8, un mot par ligne.";
 "The saved dictionary is damaged. Import it again." = "Le dictionnaire enregistré est endommagé. Importez-le à nouveau.";
 "Check for Updates…" = "Rechercher des mises à jour…";
-"Check GitHub for updates daily" = "Rechercher les mises à jour sur GitHub chaque jour";
-"Download and install updates automatically" = "Télécharger et installer les mises à jour automatiquement";
+"Automatically check for updates" = "Rechercher automatiquement les mises à jour";
+"Every 4 hours" = "Toutes les 4 heures";
+"Automatically install updates in silent mode" = "Installer automatiquement les mises à jour en mode silencieux";
 "Hotkey" = "Raccourci";
 "Right Option" = "Option droite";
 "Left Option" = "Option gauche";
