@@ -230,7 +230,7 @@ struct WordsSettings: View {
                 Toggle("Automatically add manually fixed words to Exclusions", isOn: Binding(get: { model.state.learn }, set: { enabled in
                     model.change { model.preferences.defaults.set(enabled, forKey: "rememberKeptWords") }
                 }))
-                Text("After you switch a word with Right Option or undo Simba’s correction, start the next word after one space to save the spelling you kept.")
+                Text(L10n.format("After you switch a word with %@ or undo Simba’s correction, start the next word after one space to save the spelling you kept.", Hotkey.current.title))
                     .font(.callout).foregroundStyle(.secondary).padding(.leading, 23)
             }
         }

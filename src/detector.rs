@@ -85,10 +85,22 @@ impl Detector {
         let source_index = self.layouts.iter().position(|&layout| layout == source)?;
         let original = source.render(physical)?;
         let original_key = original.to_lowercase();
-        if self.preserves_source(&original, &original_key)
+        let capitals = self.can_test_initialism(&original, &original_key);
+        if (!capitals && self.preserves_source(&original, &original_key))
             || self.attests(source, &original, &original_key)
+            || shared_initialism(&original)
+            || shared_product(&original_key)
         {
             return None;
+        }
+        // Shared terms can be entered on any compatible keyboard. Prefer
+        // English when enabled, then let the ordinary layout ranking break ties.
+        if self.layouts.contains(&Layout::En)
+            && physical != original
+            && ((capitals && shared_initialism(physical))
+                || (is_candidate_word(physical) && shared_product(&physical.to_lowercase())))
+        {
+            return Some((Layout::En, physical.to_owned()));
         }
 
         let mut winner = None;
@@ -106,10 +118,14 @@ impl Detector {
                 let Some(text) = layout.render(physical) else {
                     continue;
                 };
-                if text == original
-                    || !is_candidate_word(&text)
-                    || !self.attests(layout, &text, &text.to_lowercase())
-                {
+                let lower = text.to_lowercase();
+                let verified = if capitals {
+                    shared_initialism(&text)
+                } else {
+                    is_candidate_word(&text)
+                        && (self.attests(layout, &text, &lower) || shared_product(&lower))
+                };
+                if text == original || !verified {
                     continue;
                 }
                 // Retain attested one- and two-key shortcuts. For longer words,
@@ -131,6 +147,16 @@ impl Detector {
             }
         }
         winner
+    }
+
+    // Keep the normal identifier veto. Only allow an independent check
+    // against the exact, case-sensitive vocabulary of initialisms.
+    fn can_test_initialism(&self, text: &str, lower: &str) -> bool {
+        text.starts_with(char::is_uppercase)
+            && (2..=8).contains(&text.chars().count())
+            && text.chars().all(|c| c.is_uppercase() && c.is_alphabetic())
+            && !self.protected.contains(lower)
+            && !is_protected(lower)
     }
 
     fn preserves_source(&self, text: &str, lowercase: &str) -> bool {
@@ -181,11 +207,48 @@ impl Detector {
                 flags |= 1 << 10;
             }
         }
+        if self.can_test_initialism(text, &lower) {
+            flags |= 1 << 11;
+        }
+        if shared_initialism(text) {
+            flags |= 1 << 12;
+        }
+        if shared_product(&lower) {
+            flags |= 1 << 13;
+        }
         if is_native_spelling(text) {
             flags |= 1 << 9;
         }
         flags
     }
+}
+
+fn shared_product(lower: &str) -> bool {
+    if lower.len() < 4 || !lower.is_ascii() {
+        return false;
+    }
+    static TERMS: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
+    TERMS
+        .get_or_init(|| {
+            include_str!("../dictionaries/shared.products.txt")
+                .split_whitespace()
+                .collect()
+        })
+        .contains(lower)
+}
+
+fn shared_initialism(text: &str) -> bool {
+    if text.len() < 2 || !text.as_bytes()[0].is_ascii_uppercase() {
+        return false;
+    }
+    static TERMS: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
+    TERMS
+        .get_or_init(|| {
+            include_str!("../dictionaries/shared.initialisms.txt")
+                .split_whitespace()
+                .collect()
+        })
+        .contains(text)
 }
 
 // A keyboard word may include combining vowel signs or an internal joiner.
@@ -374,6 +437,35 @@ fn seed_words(layout: Layout) -> &'static str {
 mod tests {
     use super::*;
     use Layout::{De, En, Es, Ru, Uk};
+
+    #[test]
+    fn shared_products_and_initialisms_follow_compatible_layouts() {
+        let detector = Detector::new(vec![De, Ru]).unwrap();
+        for keys in ["UI", "UX", "doola", "Docker", "kubernetes"] {
+            assert_eq!(detector.decide(Ru, keys), Some((De, keys.into())));
+            assert_eq!(detector.decide(De, keys), None);
+        }
+        let detector = Detector::new(vec![De, Ru, En]).unwrap();
+        assert_eq!(detector.decide(Ru, "doola"), Some((En, "doola".into())));
+        assert_eq!(detector.decide(Ru, "doolax"), None);
+    }
+
+    #[test]
+    fn initialisms_require_exact_caps_an_unknown_source_and_a_compatible_layout() {
+        let mut detector = Detector::new(vec![En, Ru, Uk]).unwrap();
+        for keys in ["UI", "UX", "API", "HTTP"] {
+            assert_eq!(detector.decide(Ru, keys), Some((En, keys.into())));
+            assert_eq!(detector.decide(En, keys), None);
+        }
+        for keys in ["Ui", "ui", "uX", "ZZZ", "HELLO", "UI2", "myAPI"] {
+            assert_eq!(detector.decide(Ru, keys), None);
+        }
+        detector.add_word(Ru, "гш").unwrap();
+        detector.protect("ГЧ").unwrap();
+        assert_eq!(detector.decide(Ru, "UI"), None);
+        assert_eq!(detector.decide(Ru, "UX"), None);
+        assert_eq!(Detector::new(vec![Ru, Uk]).unwrap().decide(Ru, "UI"), None);
+    }
 
     #[test]
     fn shared_processor_slang_keeps_either_cyrillic_layout() {

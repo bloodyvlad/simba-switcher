@@ -306,6 +306,22 @@ enum FocusedEditor {
             && sameContent(snapshot)
     }
 
+    // Expand only inside the already verified paragraph window, retaining the
+    // exact separators the host uses. A web editor may turn NBSP into Space
+    // once the next letter lands. The ordinary pre-write checks still apply.
+    static func prepending(_ prefix: String, to word: EditorWord) -> EditorWord? {
+        guard !word.selected, !word.fromSelection, prefix.last == " ",
+              prefix.utf16.count + word.text.utf16.count <= 96 else { return nil }
+        let actual = String(word.prefix.suffix(prefix.count))
+        let leading = String(word.prefix.dropLast(prefix.count))
+        let start = word.start - actual.utf16.count
+        guard actual.replacingOccurrences(of: "\u{00a0}", with: " ").utf16.elementsEqual(prefix.utf16),
+              leading.last?.isWhitespace == true || start == (word.paragraphStart ?? 0) else { return nil }
+        return EditorWord(text: actual + word.text, trailing: word.trailing, field: word.field, root: word.root,
+                          start: start, prefix: leading, suffix: word.suffix, documentLength: word.documentLength,
+                          paragraphStart: word.paragraphStart)
+    }
+
     /// The editor can finish collapsing a replaced selection after it has
     /// acknowledged the text. Only an existing cycle can reacquire that exact
     /// span, at either endpoint or still selected, before the next gesture.
@@ -427,8 +443,18 @@ enum FocusedEditor {
     private static func valid(_ text: String, for snapshot: EditorWord) -> Bool {
         guard !text.isEmpty, !text.utf16.elementsEqual(snapshot.text.utf16) else { return false }
         if snapshot.fromSelection { return text.utf16.count <= StrokeSelection.maxUTF16 }
-        return text.utf16.count <= 192 && !text.contains(where: \.isWhitespace)
-            && !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains)
+        guard text.utf16.count <= 192,
+              !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { return false }
+        // A paired correction may only replace the two endpoints. It must
+        // retain every intervening character, including a possible conjunction.
+        func middle(_ s: String) -> Substring {
+            guard let first = s.firstIndex(where: \.isWhitespace), let last = s.lastIndex(where: \.isWhitespace)
+            else { return "" }
+            return s[first...last]
+        }
+        let original = middle(snapshot.text)
+        return original.utf16.elementsEqual(middle(text).utf16)
+            && original.allSatisfy { !$0.isWhitespace || $0 == " " || $0 == "\u{00a0}" }
     }
 
     private enum RangeWrite {

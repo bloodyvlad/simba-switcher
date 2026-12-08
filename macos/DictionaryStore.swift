@@ -73,15 +73,21 @@ enum DictionaryStatus: Equatable {
 final class LocalDictionary {
     private let handle: UnsafeMutableRawPointer
     let count: Int
+    let hasAbbreviationIndex: Bool
 
     init?(_ file: URL) {
         guard let opened = simba_open_dictionary(file.path) else { return nil }
         handle = opened
         count = Int(simba_dictionary_count(handle))
+        hasAbbreviationIndex = simba_dictionary_has_abbreviation_index(handle)
     }
 
     func contains(_ word: String) -> Bool {
         word.withCString { simba_dictionary_contains(handle, $0) }
+    }
+
+    func containsAbbreviation(_ word: String) -> Bool {
+        hasAbbreviationIndex && word.withCString { simba_dictionary_contains_abbreviation(handle, $0) }
     }
 
     deinit { simba_close_dictionary(handle) }
@@ -145,6 +151,7 @@ final class DictionaryStore: ObservableObject {
         return queue
     }()
     @Published private(set) var states: [String: DictionaryStatus] = [:]
+    private(set) var upgradeErrors: [String: String] = [:]
     private var jobs: [String: Job] = [:]
     private var loaded: [String: LocalDictionary] = [:]
 
@@ -193,24 +200,48 @@ final class DictionaryStore: ObservableObject {
         loaded[language]?.contains(word) == true
     }
 
+    func containsAbbreviation(_ word: String, language: String) -> Bool {
+        loaded[language]?.containsAbbreviation(word) == true
+    }
+
+    func needsAbbreviationUpdate(_ language: String) -> Bool {
+        loaded[language]?.hasAbbreviationIndex == false
+    }
+
+    // Older indexes contain only normalized words. Rebuild from the original
+    // source on explicit request, without disabling the old index in the meantime.
+    private func canBegin(_ id: String, replacingLegacy: Bool) -> Bool {
+        jobs[id] == nil && languages.contains(id)
+            && (replacingLegacy ? needsAbbreviationUpdate(id) : loaded[id] == nil)
+    }
+
+    private func failed(_ id: String, _ key: String) {
+        if let current = loaded[id] {
+            upgradeErrors[id] = L10n.text(key)
+            states[id] = .ready(current.count)
+        } else {
+            states[id] = .failed(L10n.text(key))
+        }
+    }
+
     private func destination(_ entry: DictionaryEntry) -> URL {
         directory.appendingPathComponent(entry.id + ".fst")
     }
 
-    func install(_ entry: DictionaryEntry) {
+    func install(_ entry: DictionaryEntry, replacingLegacy: Bool = false) {
         let id = entry.id
-        guard jobs[id] == nil, loaded[id] == nil, languages.contains(id) else { return }
+        guard let remote = entry.url, canBegin(id, replacingLegacy: replacingLegacy) else { return }
+        upgradeErrors[id] = nil
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch {
-            states[id] = .failed(L10n.text("Could not save this dictionary."))
+            failed(id, "Could not save this dictionary.")
             return
         }
         let job = Job()
         jobs[id] = job
         states[id] = .downloading(0)
         let staging = directory.appendingPathComponent(".install-" + UUID().uuidString)
-        guard let remote = entry.url else { cancel(entry); return }
         let task = session.downloadTask(with: remote)
         job.download = task
         task.delegate = DictionaryTransfer(size: entry.size, progress: { [weak self, weak job] fraction in
@@ -239,7 +270,7 @@ final class DictionaryStore: ObservableObject {
                 job.download = nil
                 if let failure {
                     self.jobs[id] = nil
-                    self.states[id] = .failed(L10n.text(failure))
+                    self.failed(id, failure)
                     return
                 }
                 self.prepare(entry, job: job, file: staging)
@@ -248,9 +279,9 @@ final class DictionaryStore: ObservableObject {
         task.resume()
     }
 
-    func importFile(_ file: URL, for entry: DictionaryEntry) {
-        guard entry.isLocalOnly, languages.contains(entry.id), jobs[entry.id] == nil,
-              loaded[entry.id] == nil else { return }
+    func importFile(_ file: URL, for entry: DictionaryEntry, replacingLegacy: Bool = false) {
+        guard entry.isLocalOnly, canBegin(entry.id, replacingLegacy: replacingLegacy) else { return }
+        upgradeErrors[entry.id] = nil
         let job = Job()
         jobs[entry.id] = job
         let format = file.pathExtension.lowercased() == "dic" ? "hunspell" : "words"
@@ -272,7 +303,7 @@ final class DictionaryStore: ObservableObject {
                 DispatchQueue.main.async {
                     guard self.jobs[entry.id] === job else { return }
                     self.jobs[entry.id] = nil
-                    self.states[entry.id] = .failed(L10n.text("Could not save this dictionary."))
+                    self.failed(entry.id, "Could not save this dictionary.")
                 }
                 return
             }
@@ -289,17 +320,17 @@ final class DictionaryStore: ObservableObject {
                 guard self.jobs[entry.id] === job else { return }
                 self.jobs[entry.id] = nil
                 guard valid else {
-                    self.states[entry.id] = .failed(L10n.text("The downloaded dictionary could not be verified."))
+                    self.failed(entry.id, "The downloaded dictionary could not be verified.")
                     return
                 }
                 guard let prepared else {
-                    self.states[entry.id] = .failed(L10n.text("Could not prepare this dictionary."))
+                    self.failed(entry.id, "Could not prepare this dictionary.")
                     return
                 }
                 // Both files live on the same volume. A cancelled or interrupted
                 // import can never expose a partially written index to the reader.
                 guard rename(output.path, self.destination(entry).path) == 0 else {
-                    self.states[entry.id] = .failed(L10n.text("Could not save this dictionary."))
+                    self.failed(entry.id, "Could not save this dictionary.")
                     return
                 }
                 self.loaded[entry.id] = prepared
@@ -315,7 +346,7 @@ final class DictionaryStore: ObservableObject {
     func cancel(_ entry: DictionaryEntry) {
         guard let job = jobs.removeValue(forKey: entry.id) else { return }
         job.cancel()
-        states[entry.id] = nil
+        states[entry.id] = loaded[entry.id].map { .ready($0.count) }
     }
 
     func remove(_ entry: DictionaryEntry) {
@@ -324,6 +355,7 @@ final class DictionaryStore: ObservableObject {
         do {
             if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
             loaded[entry.id] = nil
+            upgradeErrors[entry.id] = nil
             states[entry.id] = nil
         } catch { states[entry.id] = .failed(error.localizedDescription) }
     }

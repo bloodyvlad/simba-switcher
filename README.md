@@ -1,12 +1,14 @@
 # Simba Switcher
 
-**[Download Simba Switcher 0.7.1 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.1/Simba-Switcher-0.7.1-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
+**[Download Simba Switcher 0.7.3 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.3/Simba-Switcher-0.7.3-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
 
 Requires macOS 13 or later. Open the notarized DMG, drag Simba Switcher to Applications, then launch it and grant Accessibility access when prompted.
 
-**Already using 0.7.0?** Install 0.7.1 once to enable in-app updates. From then on, Simba checks GitHub Releases daily and offers to install new versions. Use **Check for Updates…** in the menu bar or change automatic checks and installation in **Settings → About**.
+**Already using 0.7.0?** Install 0.7.3 once to enable in-app updates. From then on, Simba checks GitHub Releases daily and offers to install new versions. Use **Check for Updates…** in the menu bar or change automatic checks and installation in **Settings → About**.
 
-Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears for Settings and available updates. Tap Right Option to cycle the last word or selected text through your enabled layouts. For the last word, the first tap uses the previous layout or restores an automatic correction. See the [macOS setup and test guide](macos/README.md).
+Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears for Settings and available updates. By default, tap Right Option to cycle the last word or selected text through your enabled layouts. For the last word, the first tap uses the previous layout or restores an automatic correction. See the [macOS setup and test guide](macos/README.md).
+
+**Upgrading your dictionaries**. In Settings → Dictionaries, choose Download for any older pack marked for an abbreviation update. Reimport a custom list from the original file. Older indexes stay usable until the refreshed copy is ready. The built-in [technical abbreviations](dictionaries/shared.initialisms.txt) and [product names](dictionaries/shared.products.txt) work immediately.
 
 The separate Rust command-line prototype replays physical keystrokes with two to five selected layouts. It prints simulated editor text and the layout for the next keystroke. It runs offline and has no external dependencies.
 
@@ -50,7 +52,7 @@ The desktop release can check for new packs independently of app updates. The he
 
 ## Correction rules
 
-The detector keeps protected identifiers, acronyms and mixed-case tokens. For one to 96 physical strokes, it first checks whether the original is a word in the active language. A known spelling in another enabled language can change the input source without editing text. Short physical shortcuts for attested words retain priority. When several destinations yield verified words, replay and interactive sessions choose the most recently used eligible layout. With no matching history, the closest layout in the supplied order wins, preferring the following layout at equal distance. For example, U.S. `njve` renders as `тому` in Russian and Ukrainian. Both are valid destinations.
+The detector keeps protected identifiers, recognized source words and mixed-case tokens. An uppercase correction requires an exact abbreviation match. For one to 96 physical strokes, it first checks whether the original is a word in the active language. A known spelling in another enabled language can change the input source without editing text. Short physical shortcuts for attested words retain priority. When several destinations yield verified words, replay and interactive sessions choose the most recently used eligible layout. With no matching history, the closest layout in the supplied order wins, preferring the following layout at equal distance. For example, U.S. `njve` renders as `тому` in Russian and Ukrainian. Both are valid destinations.
 
 The simulated editor takes a snapshot of the word, delimiter, field, caret and active layout before checking the word. It replaces that word in a single range edit and sets the new layout only if the snapshot is still current. New input, a caret move, a manual layout change or a focus change invalidates the pending correction. Real editors need separate checks because text replacement and system layout selection are distinct operations there.
 
@@ -65,7 +67,7 @@ printf '%s\n' 'keys ghbdtn' left right space 'keys ghbdtn' space |
 
 The final field contains `ghbdtn привет `. Other actions are `toggle`, `pause`, `resume`, `focus APP_ID`, `exclude`, `bind LAYOUT`, `clear` and `show`. Exclude, bind and clear act on the currently focused app. A bound app selects its preferred layout when it next gains focus and skips automatic word correction. Global pause suspends both word corrections and focus-triggered layout changes. Rules live for the simulated session.
 
-In the macOS app, choose Automatic, Manual or Disabled from the menu bar. Automatic can run in all apps, only in whitelisted apps, or in all apps except blacklisted ones. Right Option works in both Automatic and Manual. Disabled stops the keyboard listener.
+In the macOS app, choose Automatic, Manual or Disabled from the menu bar. Automatic can run in all apps, only in whitelisted apps, or in all apps except blacklisted ones. The manual shortcut works in both Automatic and Manual. Choose it in Settings → Hotkey. Enabling a new language in General offers its dictionary when available. Disabled stops the keyboard listener.
 
 ## Verification and next milestones
 

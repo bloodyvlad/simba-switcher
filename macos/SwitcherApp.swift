@@ -168,11 +168,12 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             layouts.refreshOrder()
             wordQueue.async { [wordList] in wordList.reload() }
         }
+        let ids = mode == .disabled ? [] : selected
+        monitor.configure(hotkey: .current, manualEnabled: ids.count >= 2 && external != nil)
         let accessibility = mode != .disabled && AXIsProcessTrusted()
         if accessibility {
             if !monitor.isRunning { _ = monitor.start() }
         } else if monitor.hasTap { monitor.stop() }
-        let ids = mode == .disabled ? [] : selected
         controller.skipAfterLeftArrow = defaults.object(forKey: "skipAfterLeftArrow") as? Bool ?? true
         let policy = preferences.policy(for: external?.bundleIdentifier, selected: ids)
         if !focusChanged && policy != activePolicy { monitor.contextChanged() }
@@ -217,11 +218,11 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         if mode != .disabled {
             add(controller.manualStatus.map { L10n.format("Last action · %@", L10n.text($0)) }
-                ?? L10n.text("Waiting for Right Option"), nil, to: menu)
+                ?? L10n.format("Waiting for %@", Hotkey.current.title), nil, to: menu)
         }
         let selectedIDs = selected
         let enabled = monitor.isRunning && activePolicy.manual && currentEditor
-        add(L10n.text("Cycle selection or last word    ⌥ Right"), #selector(performToggle), to: menu, enabled: enabled)
+        add(L10n.format("Cycle selection or last word    %@", Hotkey.current.title), #selector(performToggle), to: menu, enabled: enabled)
         add(L10n.text("Undo last replacement"), #selector(performUndo), to: menu, enabled: enabled && controller.canUndo)
         menu.addItem(.separator())
         for choice in SwitchingMode.allCases {

@@ -13,14 +13,14 @@ struct LayoutTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let fixtures = [
-            "en": "database cat George psst sh co",
-            "de": "Schmetterling Psst",
-            "es": "zanahoria",
-            "fr": "bibliothèque",
-            "pt": "liquidificador",
-            "pl": "robisz matka hello world hi",
-            "uk": "будемо робити цю било он купувати пішла м'ясо реліз сир",
-            "ru": "клуб ну давай било пошла мясом их релиз сыр"
+            "en": "NASA database cat George psst sh co",
+            "de": "ZDF Schmetterling Psst",
+            "es": "DNI zanahoria",
+            "fr": "TGV bibliothèque",
+            "pt": "CPF liquidificador",
+            "pl": "ZUS robisz matka hello world hi",
+            "uk": "ГШ ЗСУ будемо робити цю било он купувати пішла м'ясо реліз сир",
+            "ru": "ООН ОЙ сзг клуб ну давай било пошла мясом их релиз сыр"
         ]
         let store = DictionaryStore(catalog: fixtures.keys.map(DictionaryEntry.local), directory: directory)
         for (id, words) in fixtures {
@@ -57,7 +57,43 @@ struct LayoutTests {
             precondition(answer?.layout.id == target?.id && answer?.text == text,
                 "\(word): expected \(target?.name ?? "-") \(text ?? "keep"), got \(answer?.layout.name ?? "-") \(answer?.text ?? "keep")")
         }
+        expect("вщщдф", ruPC, four, us, "doola")
+        expect("вщщдф!", ruPC, [ruPC.id, pl.id], pl, "doola!")
+        expect("вщщдфы", ruPC, four, nil)
+        expect("doola", pl, four, nil)
+        expect("ЛгиуктунуЫ", ruPC, four, nil) // mixed case is still protected
+        expect("Лгиуктуеуы", ruPC, four, us, "Kubernetes")
+        expect("ГШ", uk, three, nil)
+        let ambiguous = layouts.abbreviationCandidate(word: "ГШ", source: uk, selected: three)
+        precondition(ambiguous?.ambiguous == true && ambiguous?.text == "UI" && ambiguous?.layout == us)
+        expect("ЗСУ", uk, three, nil)
+        expect("ГШ", ruPC, [ruPC.id, pl.id], pl, "UI")
+        expect("ГШ", ruPC, four, us, "UI")
+        expect("ГЧ", ruPC, four, us, "UX")
+        expect("ГШ!", ru, three, us, "UI!")
+        expect("ГЧ", uk, three, us, "UX")
+        expect("ФЗШ", ruPC, four, us, "API")
+        expect("СЗГ", ruPC, four, nil) // CPU keys already attested by the fixture
+        expect("ГШ", ruPC, [ruPC.id, uk.id], nil)
+        for token in ["Гш", "гШ", "гш", "ЙЦ", "РУДДЩ", "ГШ2", "ГШ_ГЧ"] {
+            expect(token, ruPC, four, nil)
+        }
+        for token in ["UI", "UX", "API", "myAPI"] { expect(token, us, four, nil) }
+        precondition(layouts.decide(word: "ГЧ!", source: ruPC, selected: four, manual: false,
+                                    isExcluded: { $0 == "ГЧ" }) == nil)
         let fr = apple("French"), br = apple("Brazilian-Pro")
+        // Each candidate requires an exact uppercase spelling in its own pack,
+        // even for consonant-only acronyms and layouts outside the English pair.
+        for (target, acronym) in [(pl,"ZUS"),(de,"ZDF"),(es,"DNI"),(fr,"TGV"),(br,"CPF"),(us,"NASA")] {
+            let pair: Set<String> = [ruPC.id, target.id]
+            let wrong = layouts.convertSelection(word: acronym, in: [target, ruPC], to: ruPC)!
+            expect(wrong, ruPC, pair, target, acronym)
+            expect(acronym, target, pair, nil)
+            precondition(!store.contains(acronym.lowercased(), language: target.language))
+        }
+        expect("JQ", us, [us.id, ruPC.id], nil) // explicitly protected command
+        expect("JJY", us, [us.id, ruPC.id], ruPC, "ООН")
+        expect("jjy", us, [us.id, ruPC.id], nil)
         let international = [ruPC, fr, br, de, es]
         let enabled = Set(international.map(\.id))
         precondition(fr.language == "fr" && br.language == "pt")

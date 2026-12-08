@@ -234,6 +234,20 @@ enum EditorTests {
             FocusedEditor.word(allowTrailingSpace: trailing, in: root)
         }
 
+        let pairStart = "😺 "
+        let pairCaret = (pairStart + "ГШ и ГЧ ").utf16.count
+        prepare(pairStart + "ГШ и ГЧ after", pairCaret)
+        guard let last = word(), let pair = FocusedEditor.prepending("ГШ и ", to: last) else { fail("abbreviation pair") }
+        check(FocusedEditor.prepending("Ш и ", to: last) == nil, "cannot expand across a partial token")
+        check(FocusedEditor.prepending("АБ и ", to: last) == nil, "stale prefix is ineligible")
+        check(FocusedEditor.replace(pair, with: "UI\nи UX") == nil, "pair cannot insert another line")
+        check(FocusedEditor.replace(pair, with: "UI a UX") == nil, "pair cannot change the conjunction")
+        guard let correctedPair = FocusedEditor.replace(pair, with: "UI и UX") else { fail("pair replacement") }
+        check(editor.string == pairStart + "UI и UX after" && editor.selectedRange().location == pairCaret,
+              "corrected abbreviation pair preserves delimiter and caret")
+        check(FocusedEditor.replace(correctedPair, with: "ГШ и ГЧ") != nil && editor.string == pairStart + "ГШ и ГЧ after",
+              "paired edit reverses as a unit")
+
         prepare("ghbdtn after", 7)
         let firstWord = NSRange(location: 0, length: 6)
         check(FocusedEditor.select(nativeField, firstWord, via: kAXSelectedTextRangesAttribute)

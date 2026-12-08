@@ -9,7 +9,7 @@
 "Add to %@" = "Dodaj do listy „%@”";
 "Add to blacklist" = "Dodaj do listy zablokowanych";
 "Add to whitelist" = "Dodaj do listy dozwolonych";
-"After you switch a word with Right Option or undo Simba’s correction, start the next word after one space to save the spelling you kept." = "Po zmianie układu słowa prawym klawiszem Option lub cofnięciu korekty Simby wpisz jedną spację i zacznij następne słowo. Zachowana pisownia trafi do wyjątków.";
+"After you switch a word with %@ or undo Simba’s correction, start the next word after one space to save the spelling you kept." = "Po zmianie układu słowa za pomocą skrótu %@ lub cofnięciu korekty Simby wpisz jedną spację i zacznij następne słowo. Zachowana pisownia trafi do wyjątków.";
 "All apps" = "Wszystkie aplikacje";
 "All apps except blacklist" = "Wszystkie poza zablokowanymi";
 "All except blacklist" = "Wszystkie poza zablokowanymi";
@@ -39,7 +39,7 @@
 "Could not save the word exclusion" = "Nie udało się zapisać wyjątku";
 "Current input source is outside the selected layouts" = "Bieżącego źródła wprowadzania nie ma wśród wybranych układów";
 "Cut" = "Wytnij";
-"Cycle selection or last word    ⌥ Right" = "Zmień układ zaznaczenia lub ostatniego słowa    prawy ⌥";
+"Cycle selection or last word    %@" = "Zmień układ zaznaczenia lub ostatniego słowa    %@";
 "Cycled the last word" = "Zmieniono układ ostatniego słowa";
 "Cycled the selected text" = "Zmieniono układ zaznaczonego tekstu";
 "Developed by Vladyslav Lishafai, OTC Soft." = "Autor: Vladyslav Lishafai, OTC Soft.";
@@ -108,8 +108,8 @@
 "Sublime Text support installed" = "Zainstalowano integrację z Sublime Text";
 "Sublime did not confirm the replacement" = "Sublime Text nie potwierdził zamiany";
 "Sublime did not expose an editable word or selection" = "Sublime Text nie udostępnił słowa ani zaznaczenia do edycji";
-"Tap Right Option to cycle the last word or selected text through your layouts." = "Naciskaj prawy klawisz Option, aby zmieniać układ ostatniego słowa lub zaznaczonego tekstu.";
-"Tap Right Option to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order." = "Naciskaj prawy klawisz Option, aby zmieniać układ ostatniego słowa. Pierwsze naciśnięcie cofa automatyczną korektę lub przywraca poprzedni układ. Dla zaznaczonego tekstu układy zmieniają się w kolejności z macOS.";
+"Press %@ to cycle the last word or selected text through your layouts." = "Naciskaj %@, aby zmieniać układ ostatniego słowa lub zaznaczonego tekstu.";
+"Press %@ to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order." = "Naciskaj %@, aby zmieniać układ ostatniego słowa. Pierwsze naciśnięcie cofa automatyczną korektę lub przywraca poprzedni układ. Dla zaznaczonego tekstu układy zmieniają się w kolejności z macOS.";
 "The editor confirmed the text but did not confirm the resulting caret" = "Edytor potwierdził tekst, ale nie potwierdził końcowej pozycji kursora";
 "The editor did not acknowledge selection of the exact word" = "Edytor nie potwierdził zaznaczenia dokładnie tego słowa";
 "The editor did not confirm the selected spelling before input" = "Edytor nie potwierdził pisowni zaznaczonego słowa przed wprowadzeniem tekstu";
@@ -128,7 +128,7 @@
 "Undo" = "Cofnij";
 "Undo last replacement" = "Cofnij ostatnią zamianę";
 "Version %@" = "Wersja %@";
-"Waiting for Right Option" = "Oczekiwanie na naciśnięcie prawego klawisza Option";
+"Waiting for %@" = "Oczekiwanie na naciśnięcie %@";
 "Waiting for the editor to confirm the previous change" = "Oczekiwanie na potwierdzenie poprzedniej zmiany przez edytor";
 "Waiting for the editor to confirm the replacement" = "Oczekiwanie na potwierdzenie zamiany przez edytor";
 "Waiting for the editor to deliver Space" = "Oczekiwanie na wstawienie spacji przez edytor";
@@ -172,3 +172,19 @@
 "Check for Updates…" = "Sprawdź uaktualnienia…";
 "Check GitHub for updates daily" = "Codziennie sprawdzaj uaktualnienia w GitHubie";
 "Download and install updates automatically" = "Automatycznie pobieraj i instaluj uaktualnienia";
+"Hotkey" = "Skrót";
+"Right Option" = "Prawy Option";
+"Left Option" = "Lewy Option";
+"Shift" = "Shift";
+"Double Shift" = "Dwukrotnie Shift";
+"Left Shift + Right Shift" = "Lewy Shift + prawy Shift";
+"Custom" = "Własny skrót";
+"Press your shortcut…" = "Naciśnij klawisze skrótu…";
+"Record shortcut…" = "Nagraj skrót…";
+"That shortcut is unavailable. Try another." = "Ten skrót jest niedostępny. Wypróbuj inny.";
+"Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Naciśnij ⌃ lub ⌘ razem z literą lub cyfrą albo użyj klawisza funkcyjnego. Naciśnij Esc, aby anulować.";
+"Download the dictionary for %@?" = "Pobrać słownik dla języka „%@”?";
+"Recognize more words offline. You can also download this later in Dictionaries." = "Simba rozpozna więcej słów bez dostępu do sieci. Słownik możesz też pobrać później w sekcji Słowniki.";
+"Not Now" = "Nie teraz";
+"Reimport your word list to recognize abbreviations." = "Aby rozpoznawać skróty, ponownie zaimportuj listę słów.";
+"Download again to recognize abbreviations (%@)." = "Aby rozpoznawać skróty, pobierz słownik ponownie (%@).";

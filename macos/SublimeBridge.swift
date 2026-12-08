@@ -25,7 +25,12 @@ enum SublimeBridge {
 
     static func focus() -> SublimeFocus? { request("focus") }
     static func word(allowSelection: Bool = true) -> SublimeWord? { request(allowSelection ? "word" : "caretWord") }
-    static func stillMatches(_ saved: SublimeWord) -> Bool { word(allowSelection: saved.hasSelection) == saved }
+    static func stillMatches(_ saved: SublimeWord) -> Bool {
+        if !saved.hasSelection && saved.text.contains(" ") {
+            return request("matches", expected: saved) ?? false
+        }
+        return word(allowSelection: saved.hasSelection) == saved
+    }
     static func keptThroughNextLetter(_ saved: SublimeWord, afterNewSpace: Bool) -> Bool {
         if !afterNewSpace { return request("kept", expected: saved) ?? false }
         let old = saved.focus

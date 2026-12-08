@@ -37,7 +37,7 @@ extension SMAppService: SettingsLoginService {}
 final class SettingsModel: ObservableObject {
     let preferences: SwitchingPreferences
     let readLayouts: () -> (available: [InputLayout], selected: Set<String>)
-    let toggleLayout: (String) -> Void
+    private let toggleLayout: (String) -> Void
     let readWords: () -> (exclusions: [String], overrides: [SettingsOverride])
     let editWords: (SettingsWordEdit) throws -> Void
     let didChange: () -> Void
@@ -79,6 +79,24 @@ final class SettingsModel: ObservableObject {
         action()
         didChange()
         refresh()
+    }
+
+    // Offer a download only on a user-initiated transition to a new language.
+    // The selection stands whether or not the user accepts the download.
+    func setLayout(_ layout: InputLayout, enabled: Bool,
+                   catalog: [DictionaryEntry] = DictionaryStore.shared.catalog,
+                   states: [String: DictionaryStatus] = DictionaryStore.shared.states) -> DictionaryEntry? {
+        guard enabled != state.selected.contains(layout.id) else { return nil }
+        let alreadyActive = state.enabledLayouts.contains { $0.language == layout.language }
+        toggleLayout(layout.id)
+        refresh()
+        guard enabled, !alreadyActive, state.selected.contains(layout.id) else { return nil }
+        switch states[layout.language] {
+        case nil, .failed:
+            return catalog.first { $0.id == layout.language && !$0.isLocalOnly }
+        case .ready, .downloading, .preparing:
+            return nil
+        }
     }
 
     func setLogin(_ enabled: Bool) {
@@ -130,7 +148,7 @@ final class SettingsModel: ObservableObject {
 }
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general = "General", mode = "Mode", apps = "Apps", words = "Words"
+    case general = "General", mode = "Mode", hotkey = "Hotkey", apps = "Apps", words = "Words"
     case dictionaries = "Dictionaries", about = "About"
     var id: Self { self }
     var title: String { L10n.text(rawValue) }
@@ -138,6 +156,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .mode: return "switch.2"
+        case .hotkey: return "keyboard"
         case .apps: return "square.grid.2x2"
         case .words: return "text.book.closed"
         case .dictionaries: return "books.vertical"
@@ -199,6 +218,7 @@ struct SettingsDetail: View {
             switch section {
             case .general: ScrollView { GeneralSettings(model: model) }
             case .mode: ModeSettings(model: model)
+            case .hotkey: HotkeySettings()
             case .apps: AppsSettings(model: model)
             case .words: WordsSettings(model: model)
             case .dictionaries:
@@ -214,12 +234,13 @@ struct SettingsDetail: View {
 
 private struct GeneralSettings: View {
     @ObservedObject var model: SettingsModel
+    @State private var dictionaryOffer: DictionaryEntry?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Simba Switcher corrects words typed in the wrong keyboard layout.")
-                Text("Tap Right Option to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order.")
+                Text(L10n.format("Press %@ to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order.", Hotkey.current.title))
                     .font(.callout).foregroundStyle(.secondary)
             }
             Divider()
@@ -285,6 +306,16 @@ private struct GeneralSettings: View {
                 }.controlSize(.small)
             }
         }
+        .alert(L10n.format("Download the dictionary for %@?", dictionaryOffer?.name ?? ""),
+               isPresented: Binding(get: { dictionaryOffer != nil }, set: { if !$0 { dictionaryOffer = nil } }),
+               presenting: dictionaryOffer) { entry in
+            Button("Download") { DictionaryStore.shared.install(entry) }
+            Button("Not Now", role: .cancel) {}
+        } message: { entry in
+            let size = Int64(entry.size).formatted(.byteCount(style: .file))
+            let explanation = L10n.text("Recognize more words offline. You can also download this later in Dictionaries.")
+            Text(verbatim: "\(explanation)\n\n\(entry.source) · \(size)\n\(entry.license)")
+        }
     }
 
     private var stylePickerAndPreview: some View {
@@ -309,9 +340,8 @@ private struct GeneralSettings: View {
             ForEach(model.state.available, id: \.id) { layout in
                 let chosen = model.state.selected.contains(layout.id)
                 let hasVariant = model.state.enabledLayouts.contains { $0.language == layout.language }
-                Toggle(layout.name, isOn: Binding(get: { chosen }, set: { _ in
-                    model.toggleLayout(layout.id)
-                    model.refresh()
+                Toggle(layout.name, isOn: Binding(get: { chosen }, set: { enabled in
+                    dictionaryOffer = model.setLayout(layout, enabled: enabled)
                 }))
                 .disabled(!chosen && !hasVariant && model.state.selected.count >= 5)
                 .frame(minHeight: 27, alignment: .leading)
@@ -385,7 +415,7 @@ private struct ModeSettings: View {
                             Text("All apps except blacklist").tag(AppList.blacklist as AppList?)
                         }.disabled(model.state.mode != .automatic).padding(.leading, 23)
                     } else if mode == .manual {
-                        Text("Tap Right Option to cycle the last word or selected text through your layouts.")
+                        Text(L10n.format("Press %@ to cycle the last word or selected text through your layouts.", Hotkey.current.title))
                             .font(.callout).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true).padding(.leading, 23)
                     }

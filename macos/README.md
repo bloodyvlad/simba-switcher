@@ -1,6 +1,6 @@
 # Simba Switcher for macOS
 
-Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.1 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
+Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.3 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
 
 ## First run
 
@@ -13,6 +13,12 @@ Simba follows the macOS app language. To choose another, open **System Settings 
 
 When a word ends in punctuation, Simba checks what the same keys and modifiers produce in the target layout. On Russian – PC, `Пущкпу,` becomes U.S. `George?` because Shift plus the slash key produces a comma on Russian – PC and a question mark on U.S. The U.S. keys `+ma;ana_` produce Spanish `¿mañana?`.
 
+## Hotkey
+
+In **Settings → Hotkey**, choose Right Option (default), Left Option, Shift, Double Shift, or Left Shift + Right Shift. Each choice runs the same manual conversion and undo action. The steps below use the default. A modifier used for normal typing, another shortcut or a click does not trigger a conversion.
+
+Choose **Custom** or **Record shortcut…** and press a function key or a combination with Control or Command. Escape cancels recording. Some common system and editing shortcuts are reserved. Pick a combination you do not already use in other apps. While manual switching is available, Simba consumes the matching custom shortcut so it does not also go to the editor.
+
 **Right Option with text selected** cycles that word, phrase or paragraph through the layouts enabled in Simba. It works in Automatic and Manual modes. Each tap advances one position in the macOS Input Sources list and switches the system layout. The order is fixed when you start the cycle. Each step uses the original selection. With Russian and Ukrainian – Legacy enabled, the S key maps Russian `ы` to Ukrainian `и` and back. The B key maps Russian `и` to Ukrainian `і` and back. Case is preserved. For example, selected Russian `релиз` becomes Ukrainian `реліз`, and Russian `мы` becomes Ukrainian `ми`. If the active layout cannot type any of the selected letters, Simba uses an enabled layout that covers the selection’s alphabet. When the selected word was written under a different layout, its Cyrillic letters and spelling help identify which keyboard produced it. The manual conversion also works for unfamiliar words. Undo restores the preceding text and input source. When two layouts produce identical text, the layout still advances. Spaces, tabs, line breaks, emoji and characters without a unique mapping are preserved. Mappable punctuation follows its physical key. You can keep tapping even in editors that collapse the selection after replacement, while the confirmed text and caret still match.
 
 **Right Option with no selection** cycles the last word, including after Space. The first tap uses the most recently used other enabled layout. If Simba just corrected the word automatically, that tap restores the original spelling and layout. Further taps follow the macOS layout list from there, skip layouts already visited, and wrap around. The order and original word stay fixed for that cycle. A step can change the system layout even when the spelling looks identical. Trailing spaces stay in place. **Cycle selection or last word** and **Undo last replacement** are also available from the Simba menu. **Last action** reports what happened without displaying the text.
@@ -23,7 +29,7 @@ The editor manages ordinary ⌘Z. In a native text view one ordinary undo restor
 
 In the **Microsoft Word for Mac** document body, Simba verifies the intended word or selection before replacing it. For a word followed by Space, Simba preserves the space and checks that the caret is after it. Word manages the replacement’s formatting and proofing language.
 
-**Sublime Text 4** uses a small editor package to read a single selection or the preceding word and replace it as a single native edit. With a Sublime editor window focused, choose **Simba → Sublime Text → Install or update Sublime Text support**. Sublime loads the package from its Packages folder. Multiple carets, read-only views and open panels are skipped. Remove the `OTCSwitcher` folder under **Preferences → Browse Packages** to uninstall the integration.
+**Sublime Text 4** uses a small editor package to read a single selection or the preceding word and replace it as a single native edit. With a Sublime editor window focused, choose **Simba → Sublime Text → Install or update Sublime Text support**. Sublime loads the package from its Packages folder. Update the package once for paired abbreviation corrections. The older bridge still handles single words. Multiple carets, read-only views and open panels are skipped. Remove the `OTCSwitcher` folder under **Preferences → Browse Packages** to uninstall the integration.
 
 ## Updates
 
@@ -35,8 +41,8 @@ Update checks request the signed feed from GitHub and follow redirects to GitHub
 
 ## Modes and app lists
 
-- **Automatic** checks completed words on Space. Choose all apps, only apps on the whitelist, or all apps except those on the blacklist. An empty whitelist allows automatic checks nowhere. An empty blacklist allows them everywhere. Right Option still works in every supported editor.
-- **Manual** converts text only when you ask. Right Option works regardless of either app list.
+- **Automatic** checks completed words on Space. Choose all apps, only apps on the whitelist, or all apps except those on the blacklist. An empty whitelist allows automatic checks nowhere. An empty blacklist allows them everywhere. Your chosen hotkey still works in every supported editor.
+- **Manual** converts text only when you ask. Your chosen hotkey works regardless of either app list.
 - **Disabled** pauses switching everywhere, including whitelisted apps. It stops the keyboard listener, cancels pending corrections and suspends on-focus layout changes. Choose Automatic or Manual to resume.
 
 **Automatic in apps** selects the filter. In the tray, open the current app’s name to add it to either list or choose **Preferred layout**. **Keep current** removes the app’s preferred layout. Under **Settings… → Apps**, use the two lists to add or remove apps, and select a preferred-layout entry to edit its layout.
@@ -47,15 +53,25 @@ If you hide the icon, Simba keeps running. Open Simba Switcher from Applications
 
 ## Dictionaries
 
+**Upgrading from an earlier version**. Older indexes have already lost the original capitalization. In **Settings → Dictionaries**, choose **Download** on a dictionary that offers an abbreviation update. For a manually imported list, import the original file again. Simba keeps the old index available while it checks and prepares the replacement, even if a download fails or you cancel.
+
+When you enable a new language in **Settings → General**, Simba offers its downloadable dictionary if it is missing. **Not Now** keeps the language enabled. You can install the dictionary later.
+
 In **Settings → Dictionaries**, choose **+ Add dictionary**. Your selected languages appear first. Search for a language and press **Download**. Simba shows download progress, then **Preparing…** while it verifies the file and builds the index. **Ready** shows the number of unique spellings. You can cancel, retry or remove a pack. Removing a downloaded pack leaves the built-in vocabulary, your exclusions and your overrides intact.
 
 The [catalog with direct downloads, sources and licenses](../dictionaries/CATALOG.md) lists coverage by language and script. For languages without a verified source, choose **Import…** and select a UTF-8 text file with one word per line or a UTF-8 Hunspell `.dic`. Simba reads explicit entries and ignores affix flags. Some packs cover only headwords, nouns or frequent spellings. Review the terms of individual packs before commercial use, particularly Ukrainian VESUM.
 
-Dictionary downloads go directly to the listed provider. Simba checks the expected size and SHA-256 digest, then builds a compact Rust index on a background queue. It stores the finished indexes in `~/Library/Application Support/OTC Switcher/Dictionaries/`. Reopening the app loads them offline. Word checks never send your typing to a server or consult the macOS spellchecker. A new language without a ready dictionary is available for manual cycling only.
+Dictionary downloads go directly to the listed provider. Simba checks the expected size and SHA-256 digest, then builds a compact Rust index on a background queue. It stores the finished indexes in `~/Library/Application Support/OTC Switcher/Dictionaries/`. Reopening the app loads them offline. Word checks never send your typing to a server or consult the macOS spellchecker. A language with neither a built-in vocabulary nor a ready dictionary is available for manual cycling only.
 
 ## How a word qualifies
 
 Simba checks the physical keys against the selected layouts and verifies the resulting words with the built-in vocabulary and your ready local dictionaries. Excluded words and protected identifiers stay as typed. Automatic mode checks the completed word on Space. In Manual mode, tap Right Option after the word.
+
+Dictionary imports store exact uppercase spellings of two to eight alphabetic letters separately from ordinary words. A spelling such as `ZUS` can verify a Polish correction without making `zus` an ordinary Polish word. Coverage depends on each source. Languages without uppercase letters still use their ordinary vocabulary. Dotted, numeric and mixed-case abbreviations are outside this rule.
+
+The [shared abbreviations](../dictionaries/shared.initialisms.txt) and [product names](../dictionaries/shared.products.txt) work on compatible keyboards. For these terms Simba prefers English when enabled. With Russian and U.S. selected, `ГШ`, `ГЧ` and `вщщдф` can become `UI`, `UX` and `doola`. The English dictionary separately recognizes `doula` from `вщгдф`. Simba does not change one of these spellings into the other.
+
+If the current dictionary also knows the abbreviation, Simba leaves it alone unless the next abbreviation clearly confirms the other layout. With an updated Ukrainian dictionary, `ГШ ЗСУ` stays as typed and `ГШ и ГЧ` can become `UI и UX` in one reversible edit. Simba keeps only the ambiguous abbreviation, its position and at most one supported conjunction in memory for up to eight seconds. Changing focus, navigating or typing unrelated text cancels the pending pair. Both endpoints and the intervening text must still match in the editor.
 
 For words of one to 96 characters, Simba first checks the active language. If the original is a word there, Simba keeps it. When another enabled language recognizes the visible spelling, Simba can select its layout without editing the word or delimiter. For example, with the corresponding packs installed, Russian `будемо ` and `цю ` select Ukrainian, and U.S. `robisz ` selects Polish. Broader lists also recognize rare forms. If a spelling occurs in both the source and destination dictionaries, Simba keeps it on the source layout. At one or two letters an established whole-word key conversion can still win, such as U.S. `oj` for Ukrainian `що`. A candidate produced by turning typed letters into a lone initial and punctuation cannot trigger that correction. When multiple other layouts produce verified words, Simba chooses the most recently used matching layout. For example, U.S. `njve` becomes `тому` on both Russian and Ukrainian, while U.S. `b` produces Russian `и` or Ukrainian – Legacy `і`. In either case, the last-used matching layout wins. Simba initializes its history from macOS when available and remembers subsequent layout changes. When no matching layout has been used, Simba prefers the nearest one in the macOS input source list, choosing the following entry at equal distance.
 
@@ -87,7 +103,7 @@ open 'target/macos/Simba Switcher.app'
 
 The first build downloads the pinned Sparkle distribution, verifies its SHA-256 digest and caches it under `target/sparkle/`. The script builds for the current Mac’s architecture, targets macOS 13 or later, and emits the app and a ZIP in `target/macos/`. For local updates the script uses the single valid Apple Development identity in your keychain. With multiple development identities, set `CODE_SIGN_IDENTITY` explicitly to choose the same signer on each build. With none available, the script warns and builds ad hoc. Each changed ad hoc build can require a fresh grant. Keep the installed app in the same location. Moving from an ad hoc version to a development-signed build can require removing the old Accessibility entry once. [Apple’s guide to code identity across updates](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)
 
-To repeat an individual check after building, run `./macos/test.sh` with one of `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries`, `updates` or `layouts` in a logged-in desktop session.
+To repeat an individual check after building, run `./macos/test.sh` with one of `hotkey`, `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries`, `updates` or `layouts` in a logged-in desktop session.
 
 ## Publishing an update
 

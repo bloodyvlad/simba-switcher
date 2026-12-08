@@ -113,6 +113,22 @@ class SublimeTests(unittest.TestCase):
         self.assertIsNotNone(self.query("replace", expected=changed, replacement="ghbdtn"))
         self.assertEqual(self.view.text, "✅ ghbdtn   rest")
 
+    def test_verified_abbreviation_pair_preserves_connector_and_caret(self):
+        self.editor("😺 ГШ и ГЧ after", 10, 10)
+        last = self.query("caretWord")
+        saved = dict(last, start=2, text="ГШ и ГЧ")
+        self.assertTrue(self.query("matches", expected=saved))
+        self.assertFalse(self.query("matches", expected=dict(saved, start=3, text="Ш и ГЧ")))
+        self.assertFalse(self.query("matches", expected=dict(saved, text="АБ и ГЧ")))
+        for invalid in ("UI\nи UX", "UI v UX", "UI UX"):
+            self.assertIsNone(self.query("replace", expected=saved, replacement=invalid))
+        changed = self.query("replace", expected=saved, replacement="UI и UX")
+        self.assertEqual(self.view.text, "😺 UI и UX after")
+        self.assertEqual(changed["focus"]["caret"], 10)
+        self.assertFalse(self.query("matches", expected=saved))
+        self.assertIsNotNone(self.query("replace", expected=changed, replacement="ГШ и ГЧ"))
+        self.assertEqual(self.view.text, "😺 ГШ и ГЧ after")
+
     def test_kept_word_confirms_one_letter_without_returning_document_text(self):
         self.editor("hola! ", 6, 6)
         saved = self.query("word")

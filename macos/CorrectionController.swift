@@ -33,6 +33,28 @@ private enum CorrectionWord {
         switch self { case .accessibility(let word): return word.hasSelection; case .sublime(let word): return word.hasSelection }
     }
 
+    private var start: Int {
+        switch self { case .accessibility(let word): return word.start; case .sublime(let word): return word.start }
+    }
+
+    func follows(_ previous: TypingAnchor) -> Bool {
+        guard let boundary = followingBoundary else { return false }
+        return previous.sameOwner(as: boundary.owner) && previous.caret == start
+    }
+
+    func prepending(_ prefix: String) -> Self? {
+        guard !hasSelection, prefix.utf16.count + text.utf16.count <= 96 else { return nil }
+        switch self {
+        case .accessibility(let word):
+            return FocusedEditor.prepending(prefix, to: word).map(Self.accessibility)
+        case .sublime(let word):
+            guard word.start >= prefix.unicodeScalars.count else { return nil }
+            let span = SublimeWord(focus: word.focus, start: word.start - prefix.unicodeScalars.count,
+                                   text: prefix + word.text, trailing: word.trailing, nextIsBoundary: word.nextIsBoundary)
+            return SublimeBridge.stillMatches(span) ? .sublime(span) : nil
+        }
+    }
+
     var followingBoundary: (owner: TypingAnchor, minimumStart: Int)? {
         guard !hasSelection, trailing == " " || trailing == "\u{00a0}" else { return nil }
         switch self {
@@ -178,8 +200,8 @@ private enum TypingAnchor {
     }
 }
 
-/// Main-run-loop coordinator. Only the last reversible edit and the metadata of
-/// the word in progress are held in memory. Nothing in this controller persists text.
+/// The last reversible edit and a short-lived ambiguous abbreviation stay in
+/// memory only. Nothing in this controller persists text.
 final class CorrectionController {
     private enum ChangeResult: Equatable {
         case changed, pending, confirmedAfterInput, stale, layoutUnavailable
@@ -262,6 +284,16 @@ final class CorrectionController {
     // still shows that earlier word and its delimiter after rapid typing.
     private var previousBoundary: (owner: TypingAnchor, minimumStart: Int)?
     private var pendingSpace: SpaceCandidate?
+    private struct AmbiguousAbbreviation {
+        let original: String, source: String
+        let boundary: TypingAnchor
+        var connector: String?
+    }
+    private var ambiguous: AmbiguousAbbreviation?
+    private static let conjunctions: Set<String> = [
+        "&", "и", "і", "й", "та", "чи", "или", "або", "and", "or", "und", "oder", "et", "ou",
+        "i", "lub", "oraz", "e", "o", "y", "u", "en", "of", "og", "och", "ve", "ya", "και", "ή"
+    ]
     private(set) var manualStatus: String?
     var onKeptManualWord: ((String) -> Void)?
     var isLearnedExclusion: ((String) -> Bool)?
@@ -301,6 +333,7 @@ final class CorrectionController {
     }
 
     func contextChanged() {
+        ambiguous = nil
         generation &+= 1
         receipt = nil
         anchor = nil
@@ -331,6 +364,7 @@ final class CorrectionController {
     }
 
     func handle(_ event: KeyboardAction) {
+        if event != .typed && event != .space { ambiguous = nil }
         if event == .manual { toggleCurrentWord(); return }
         guard enabled else { return }
         generation &+= 1
@@ -368,6 +402,7 @@ final class CorrectionController {
             }
         case .space, .supersededSpace:
             let count = typedCount, later = laterAnchor, moved = navigated, prior = destination
+            if count == 0 || count > 96 { ambiguous = nil }
             // A solitary key with no identifiable field cannot authorize a
             // lookup in whichever editor happens to be focused when Space lands.
             let owner = anchor ?? later ?? (count == 1 && prior?.fresh != true ? nil : prior)
@@ -451,6 +486,7 @@ final class CorrectionController {
     }
 
     @discardableResult func toggleCurrentWord() -> Bool {
+        ambiguous = nil
         manualStatus = nil
         guard hasActiveEditor else { manualStatus = "Correction is disabled here"; return false }
         if writeInFlight || !pendingActions.isEmpty { return waitingForConfirmation(.toggle) }
@@ -499,6 +535,8 @@ final class CorrectionController {
     }
 
     private func correct(_ word: CorrectionWord, source: InputLayout, manual: Bool) -> Bool {
+        let prior = ambiguous
+        ambiguous = nil
         if manual {
             let order = word.hasSelection ? layouts.selectionCycle(from: source, selected: selected)
                 : layouts.lastWordCycle(from: source, selected: selected)
@@ -519,6 +557,9 @@ final class CorrectionController {
             replacement = layouts.wrappingOverride(override.text, in: edges, from: source, to: override.layout,
                                                    selected: selected, manual: false).map { ($0, override.layout) }
         } else {
+            if let result = checkAbbreviation(word, core: core, source: source, prior: prior) {
+                return result
+            }
             replacement = layouts.decide(word: word.text, source: source, selected: selected,
                                          manual: false, isExcluded: isLearnedExclusion).map { ($0.text, $0.layout.id) }
         }
@@ -529,6 +570,48 @@ final class CorrectionController {
                             undoable: true, origin: .automatic, manualSuccess: nil)
         return result == .changed || result == .pending
     }
+
+    // A conflicting reading never starts a speculative edit. Only another
+    // verified abbreviation on the same layout can confirm it, across at
+    // most one conjunction, with both endpoints still in the same field.
+    private func checkAbbreviation(_ word: CorrectionWord, core: String, source: InputLayout,
+                                   prior: AmbiguousAbbreviation?) -> Bool? {
+        guard let boundary = word.followingBoundary?.owner else { return nil }
+        let previous = prior.flatMap { $0.source == source.id && word.follows($0.boundary) ? $0 : nil }
+        if let previous, previous.connector == nil, Self.conjunctions.contains(word.text) {
+            ambiguous = AmbiguousAbbreviation(original: previous.original, source: source.id,
+                                               boundary: boundary, connector: word.text)
+            return false
+        }
+        guard core.first?.isUppercase == true, core.count >= 2, core.allSatisfy(\.isUppercase),
+              let candidate = layouts.abbreviationCandidate(word: word.text, source: source, selected: selected)
+        else { return nil }
+        if candidate.ambiguous {
+            guard core == word.text, core.utf16.count <= 16 else { return false }
+            ambiguous = AmbiguousAbbreviation(original: core, source: source.id, boundary: boundary)
+            let version = generation
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                guard let self, self.ambiguityVersion == version else { return }
+                self.ambiguous = nil
+            }
+            ambiguityVersion = version
+            return false
+        }
+        guard let previous, isLearnedExclusion?(previous.original) != true,
+              overrideForWord(previous.original) == nil,
+              let first = layouts.abbreviationCandidate(word: previous.original, source: source, selected: selected),
+              first.ambiguous, first.layout == candidate.layout, first.layout != source,
+              let joined = word.prepending(previous.original + " " + (previous.connector.map { $0 + " " } ?? "")) else {
+            return nil
+        }
+        let middle = joined.text.dropFirst(previous.original.count).dropLast(word.text.count)
+        let text = first.text + middle + candidate.text
+        guard text.utf16.count <= 96 else { return nil }
+        let result = change(joined, from: source.id, to: candidate.layout.id, text: text,
+                            undoable: true, origin: .automatic, manualSuccess: nil)
+        return result == .changed || result == .pending
+    }
+    private var ambiguityVersion: UInt64 = 0
 
     private func advance(_ word: CorrectionWord, from id: String, cycle: LayoutCycle, success: String,
                          rejectingAutomatic: Bool = false) -> ChangeResult {
@@ -565,7 +648,7 @@ final class CorrectionController {
     // A queued gesture applies only to the same confirmed span. A fresh gesture
     // can start another word or selection when the old span has gone stale.
     private func act(_ action: PendingAction, on old: Receipt) -> ChangeResult {
-        if action == .undo {
+        if action == .undo || (old.cycle == nil && !old.displayed.hasSelection && old.displayed.text.contains(where: \.isWhitespace)) {
             let message = "Restored the original word"
             let result = reverse(old, success: message)
             _ = report(result, success: message)

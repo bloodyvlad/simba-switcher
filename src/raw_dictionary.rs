@@ -20,6 +20,10 @@ const MAX_EXPANDED: u64 = 512 * 1024 * 1024;
 const MAX_INDEX: u64 = 64 * 1024 * 1024;
 const MAX_LINE: u64 = 64 * 1024;
 const CHUNK_SIZE: usize = 131_072;
+// Ordinary spellings cannot start with NUL. Keep the two namespaces in
+// one checksummed file so an interrupted upgrade cannot mix generations.
+// The prefix alone marks a current index even if no abbreviations were found.
+const ABBREVIATION_PREFIX: &str = "\0v2";
 
 #[derive(Clone, Copy)]
 enum Format {
@@ -44,7 +48,7 @@ impl Format {
         }
     }
 
-    fn word(self, line: &str) -> Option<&str> {
+    fn key(self, line: &str) -> Option<String> {
         let line = line.trim_start_matches('\u{feff}');
         // Some Hunspell files indent a preface or copyright notice.
         if matches!(self, Self::Hunspell) && line.starts_with(char::is_whitespace) {
@@ -56,21 +60,29 @@ impl Format {
         }
         let mut fields = line.split_whitespace();
         let token = fields.next()?;
-        match self {
+        let mut abbreviation_only = false;
+        let word = match self {
             Self::Vesum => {
                 let tag = fields.next()?;
-                if tag.split(':').any(|s| matches!(s, "bad" | "abbr")) {
-                    return None;
+                for part in tag.split(':') {
+                    match part {
+                        "bad" => return None,
+                        "abbr" => abbreviation_only = true,
+                        _ => {}
+                    }
                 }
-                Some(token)
+                token
             }
             // A .dic contains stems and explicit forms. Flags and morphology
             // describe the entry, never characters belonging to its spelling.
-            Self::Hunspell => token.split('/').next(),
-            Self::Words => Some(line),
+            Self::Hunspell => token.split('/').next()?,
+            Self::Words => line,
             Self::Frequency | Self::GzipFrequency => {
-                fields.next()?.parse::<f64>().ok()?;
-                Some(token)
+                let frequency = fields.next()?.parse::<f64>().ok()?;
+                if !frequency.is_finite() || frequency <= 0.0 {
+                    return None;
+                }
+                token
             }
             Self::Lexc => {
                 // GiellaLT records use "headword+tags:stem continuation ;".
@@ -81,8 +93,13 @@ impl Format {
                 if fields.next()?.starts_with([';', '!']) {
                     return None;
                 }
-                token.split(['+', ':']).next()
+                token.split(['+', ':']).next()?
             }
+        };
+        if !abbreviation_only && usable(word) {
+            Some(normalized(word))
+        } else {
+            abbreviation_key(word)
         }
     }
 }
@@ -98,6 +115,28 @@ fn normalized(word: &str) -> String {
         .collect()
 }
 
+fn ordinary_uppercase_script(c: char) -> bool {
+    // Unilex uses uppercase for ordinary Cherokee and Osage spellings.
+    matches!(c, '\u{13a0}'..='\u{13f5}' | '\u{104b0}'..='\u{104d3}')
+}
+
+fn abbreviation_key(word: &str) -> Option<String> {
+    if !(2..=4 * 96).contains(&word.len()) || !word.starts_with(char::is_uppercase) {
+        return None;
+    }
+    let mut letters = 0;
+    let mut key = String::with_capacity(ABBREVIATION_PREFIX.len() + word.len());
+    key.push_str(ABBREVIATION_PREFIX);
+    for c in word.nfc() {
+        if !c.is_uppercase() || !c.is_alphabetic() || ordinary_uppercase_script(c) || letters == 8 {
+            return None;
+        }
+        letters += 1;
+        key.push(c);
+    }
+    (letters >= 2).then_some(key)
+}
+
 fn usable(word: &str) -> bool {
     let mut letters = 0;
     let mut capitals = 0;
@@ -107,9 +146,7 @@ fn usable(word: &str) -> bool {
     for c in word.chars() {
         if c.is_alphabetic() {
             letters += 1;
-            // Unilex uses uppercase for ordinary Cherokee and Osage spellings.
-            let uppercase_script = matches!(c, '\u{13a0}'..='\u{13f5}' | '\u{104b0}'..='\u{104d3}');
-            capitals += usize::from(c.is_uppercase() && !uppercase_script);
+            capitals += usize::from(c.is_uppercase() && !ordinary_uppercase_script(c));
         } else if !is_combining_mark(c)
             && !matches!(c, '\'' | '’' | 'ʼ' | '‘' | '-' | '\u{200c}' | '\u{200d}')
         {
@@ -144,8 +181,8 @@ fn compile(reader: impl Read, format: Format, out: &File) -> Result<u64> {
         if n > MAX_LINE || bytes > MAX_EXPANDED {
             return Err("dictionary size limit exceeded".into());
         }
-        if let Some(word) = format.word(&line).filter(|word| usable(word)) {
-            keys.push(normalized(word));
+        if let Some(key) = format.key(&line) {
+            keys.push(key);
             if keys.len() == CHUNK_SIZE {
                 runs.push(sorted_run(&mut keys)?);
             }
@@ -163,6 +200,7 @@ fn compile(reader: impl Read, format: Format, out: &File) -> Result<u64> {
     }
     let mut union = streams.union();
     let mut builder = SetBuilder::new(BufWriter::new(out))?;
+    builder.insert(ABBREVIATION_PREFIX)?;
     let mut count = 0;
     while let Some(key) = union.next() {
         builder.insert(key)?;
@@ -206,10 +244,14 @@ fn open(path: &Path) -> Result<Dictionary> {
     }
     let set = Set::new(bytes)?;
     set.as_fst().verify()?;
-    if set.is_empty() {
+    if spelling_count(&set) == 0 {
         return Err("empty dictionary index".into());
     }
     Ok(set)
+}
+
+fn spelling_count(index: &Dictionary) -> u64 {
+    index.len() as u64 - u64::from(index.contains(ABBREVIATION_PREFIX))
 }
 
 // All pointers from the macOS adapter remain valid for the duration of a
@@ -250,7 +292,26 @@ pub unsafe extern "C" fn simba_dictionary_count(handle: *const c_void) -> u64 {
     handle
         .cast::<Dictionary>()
         .as_ref()
-        .map_or(0, |set| set.len() as u64)
+        .map_or(0, spelling_count)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn simba_dictionary_has_abbreviation_index(handle: *const c_void) -> bool {
+    handle
+        .cast::<Dictionary>()
+        .as_ref()
+        .is_some_and(|index| index.contains(ABBREVIATION_PREFIX))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn simba_dictionary_contains_abbreviation(
+    handle: *const c_void,
+    word: *const c_char,
+) -> bool {
+    let (Some(index), Some(word)) = (handle.cast::<Dictionary>().as_ref(), string(word)) else {
+        return false;
+    };
+    abbreviation_key(word).is_some_and(|key| index.contains(key))
 }
 
 #[no_mangle]
@@ -288,7 +349,8 @@ mod tests {
         let raw_output = CString::new(output.to_str().unwrap()).unwrap();
         // The published archive splits UTF-8 characters between bzip2 members.
         let forms =
-            "локація noun:f:v_naz\n  локаціях noun:p:v_mis\n  прівет noun:bad\n  аб noun:abbr\n";
+            "локація noun:f:v_naz\n  локаціях noun:p:v_mis\n  прівет noun:bad\n  аб noun:abbr\n\
+             ГШ noun:inanim:m:v_naz:nv:abbr\n  ГШ noun:abbr:prop\n  БЯ noun:abbr:bad\n";
         let mut vesum = Vec::new();
         for part in [&forms.as_bytes()[..1], &forms.as_bytes()[1..]] {
             let mut encoder = BzEncoder::new(&mut vesum, bzip2::Compression::fast());
@@ -296,49 +358,60 @@ mod tests {
             encoder.finish().unwrap();
         }
         let mut gzip = GzEncoder::new(Vec::new(), flate2::Compression::fast());
-        gzip.write_all("ᎠᎢᏎᎢ 19695\n".as_bytes()).unwrap();
+        gzip.write_all("ᎠᎢᏎᎢ 19695\nUSA 35\n".as_bytes()).unwrap();
         let fixtures = [
-            ("vesum", vesum, vec!["Локація", "локаціях"]),
+            ("vesum", vesum, vec!["Локація", "локаціях"], "ГШ"),
             (
                 "lexc",
-                "LEXICON nouns\n! note ;\nFirstComponent ;\nmoonjiš+N+Sem/Time:moonjiš Rnoun ;\nпе̄ййв 1DA ;\n"
+                "LEXICON nouns\n! note ;\nFirstComponent ;\nmoonjiš+N+Sem/Time:moonjiš Rnoun ;\nпе̄ййв 1DA ;\nNRK+N:NRK noun ;\n"
                     .as_bytes()
                     .to_vec(),
                 vec!["moonjiš", "пе̄ййв"],
+                "NRK",
             ),
-            ("frequency_gzip", gzip.finish().unwrap(), vec!["ᎠᎢᏎᎢ"]),
+            ("frequency_gzip", gzip.finish().unwrap(), vec!["ᎠᎢᏎᎢ"], "USA"),
             (
                 "words",
                 "п'ять\nп’ять\nUSB\n".as_bytes().to_vec(),
                 vec!["Пʼять"],
+                "USB",
             ),
             (
                 "frequency",
-                "Form\tFrequency\n# header\nकृपया\t309\n".as_bytes().to_vec(),
+                "Form\tFrequency\n# header\nकृपया\t309\nZUS 72\n".as_bytes().to_vec(),
                 vec!["कृपया"],
+                "ZUS",
             ),
             (
                 "hunspell",
-                "\u{feff}4 # count\ncafé/SS\tst:café\nBa/B\nhelp/M\nUSA\n"
+                "\u{feff}4 # count\ncafé/SS\tst:café\nBa/B\nhelp/M\nUSA/K\n"
                     .as_bytes()
                     .to_vec(),
                 vec!["CAFE\u{301}", "help"],
+                "USA",
             ),
         ];
-        for (format, data, words) in fixtures {
+        for (format, data, words, acronym) in fixtures {
             fs::write(&input, data).unwrap();
             let name = CString::new(format).unwrap();
             let build = || unsafe {
                 simba_build_dictionary(name.as_ptr(), raw_input.as_ptr(), raw_output.as_ptr())
             };
-            assert_eq!(build(), words.len() as u64, "{format}");
+            assert_eq!(build(), words.len() as u64 + 1, "{format}");
             assert_eq!(build(), 0, "must not overwrite a published index");
             let handle = unsafe { simba_open_dictionary(raw_output.as_ptr()) };
             assert!(!handle.is_null());
             assert_eq!(
                 unsafe { simba_dictionary_count(handle) },
-                words.len() as u64
+                words.len() as u64 + 1
             );
+            assert!(unsafe { simba_dictionary_has_abbreviation_index(handle) });
+            let query = CString::new(acronym).unwrap();
+            let lower = CString::new(acronym.to_lowercase()).unwrap();
+            assert!(unsafe { simba_dictionary_contains_abbreviation(handle, query.as_ptr()) });
+            assert!(!unsafe { simba_dictionary_contains_abbreviation(handle, lower.as_ptr()) });
+            assert!(!unsafe { simba_dictionary_contains(handle, query.as_ptr()) });
+            assert!(!unsafe { simba_dictionary_contains(handle, lower.as_ptr()) });
             let mut corrupt = fs::read(&output).unwrap();
             corrupt[16] ^= 1;
             fs::write(&output, corrupt).unwrap();
@@ -358,5 +431,44 @@ mod tests {
         assert!(!output.exists());
         assert!(open(&input).is_err());
         fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn abbreviation_keys_are_bounded_and_case_sensitive() {
+        for text in [
+            "",
+            "A",
+            "A1",
+            "Aa",
+            "ABCdef",
+            "US.A",
+            "EU-FR",
+            "TOOLONGGG",
+            "ᎠᎢᏎᎢ",
+            "𐒰𐒱",
+            "हिन्दी",
+            "İT\0",
+        ] {
+            assert_eq!(abbreviation_key(text), None, "{text}");
+        }
+        assert_eq!(abbreviation_key("A\u{301}B"), abbreviation_key("ÁB"));
+        assert!(abbreviation_key("ÁB").is_some());
+        assert!(abbreviation_key("ЄДРПОУ").is_some());
+        assert!(Format::Vesum.key("БЯ noun:bad:abbr").is_none());
+        assert!(Format::Vesum.key("абв noun:abbr").is_none());
+        assert!(Format::Frequency.key("NO NaN").is_none());
+        assert!(Format::Hunspell.key("  NOTICE").is_none());
+        assert_ne!(Format::Words.key("it"), Format::Words.key("IT"));
+    }
+
+    #[test]
+    fn legacy_word_only_indices_remain_readable() {
+        let old = Dictionary::from_iter(["hello", "world"]).unwrap();
+        let handle = (&old as *const Dictionary).cast();
+        let word = CString::new("Hello").unwrap();
+        assert_eq!(unsafe { simba_dictionary_count(handle) }, 2);
+        assert!(!unsafe { simba_dictionary_has_abbreviation_index(handle) });
+        assert!(unsafe { simba_dictionary_contains(handle, word.as_ptr()) });
+        assert!(!unsafe { simba_dictionary_contains_abbreviation(handle, word.as_ptr()) });
     }
 }

@@ -123,6 +123,27 @@ private struct DictionaryRow: View {
                 Spacer(minLength: 0)
                 controls
             }
+            if case .ready = status, store.needsAbbreviationUpdate(entry.id) {
+                HStack(spacing: 10) {
+                    if entry.isLocalOnly {
+                        Text("Reimport your word list to recognize abbreviations.")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        ImportDictionaryButton(store: store, entry: entry, replacingLegacy: true)
+                    } else {
+                        let size = Int64(entry.size).formatted(.byteCount(style: .file))
+                        Text(L10n.format("Download again to recognize abbreviations (%@).", size))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button(LocalizedStringKey(store.upgradeErrors[entry.id] == nil ? "Download" : "Retry")) {
+                            store.install(entry, replacingLegacy: true)
+                        }.buttonStyle(.bordered)
+                    }
+                }.font(.callout)
+                if let error = store.upgradeErrors[entry.id] {
+                    Text(error).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             if case let .failed(reason) = status {
                 Text(reason).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
             }
@@ -202,6 +223,7 @@ private struct DictionaryRow: View {
 private struct ImportDictionaryButton: View {
     let store: DictionaryStore
     let entry: DictionaryEntry
+    var replacingLegacy = false
     @State private var choosingFile = false
     @State private var importError: String?
     private static let fileTypes = ["txt", "dic"].compactMap { UTType(filenameExtension: $0) }
@@ -211,7 +233,7 @@ private struct ImportDictionaryButton: View {
             .buttonStyle(.bordered)
             .fileImporter(isPresented: $choosingFile, allowedContentTypes: Self.fileTypes) { result in
                 switch result {
-                case .success(let file): store.importFile(file, for: entry)
+                case .success(let file): store.importFile(file, for: entry, replacingLegacy: replacingLegacy)
                 case .failure(let error): importError = error.localizedDescription
                 }
             }

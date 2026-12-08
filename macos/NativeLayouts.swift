@@ -452,6 +452,49 @@ final class NativeLayouts {
         return (sides.leading.last?.punctuation ?? "") + replacement + (sides.trailing.last?.punctuation ?? "")
     }
 
+    // Keep case-sensitive evidence separate from the ordinary spellings.
+    // The controller may wait for a second abbreviation before acting on a
+    // real source/target conflict. A regular word or a shared term always wins.
+    func abbreviationCandidate(word: String, source: InputLayout, selected: Set<String>)
+        -> (layout: InputLayout, text: String, ambiguous: Bool)? {
+        guard (2...5).contains(selected.count), selected.contains(source.id),
+              (2...96).contains(word.count), !word.utf8.contains(0),
+              languageBits[source.language] != nil || dictionaries.isReady(source.language),
+              let from = tables[source.id] else { return nil }
+        let edges = WordPunctuation(word)
+        let stem = String(edges.core)
+        let flags = stem.withCString { otc_lexical_evidence($0) }
+        guard flags & (1 << 11) != 0, flags & ((1 << 12) | (1 << 13)) == 0,
+              flags & languageBits[source.language, default: 0] == 0,
+              !dictionaryAttests(stem, language: source.language, as: .source) else { return nil }
+
+        let strokes = from.strokes(stem)
+        var matches: [InputLayout: String] = [:]
+        var shared = Set<InputLayout>()
+        for choice in installed where choice != source && selected.contains(choice.id) {
+            guard let to = tables[choice.id] else { continue }
+            let options = accentOptions(source, choice)
+            let mapped = options.isEmpty ? strokes.flatMap(to.render)
+                : from.convert(stem, to: to, optionKeys: options, keepUnknown: false)
+            guard let mapped, mapped != stem, mapped.count == stem.count else { continue }
+            if mapped.withCString({ otc_lexical_evidence($0) }) & (1 << 12) != 0 {
+                shared.insert(choice)
+            } else if !dictionaries.containsAbbreviation(mapped, language: choice.language) {
+                continue
+            }
+            matches[choice] = mapped
+        }
+        // Never pick an unrelated spelling merely because its layout was used
+        // recently. Recency ranks keyboards producing the same verified term.
+        let candidates = shared.isEmpty ? Array(matches.keys) : Array(shared)
+        guard Set(candidates.compactMap { matches[$0] }).count == 1,
+              let target = shared.first(where: { $0.language == "en" }) ?? closest(candidates, to: source),
+              let replacement = matches[target],
+              let text = wrappingOverride(replacement, in: edges, from: source, to: target.id,
+                                          selected: selected, manual: false) else { return nil }
+        return (target, text, dictionaries.containsAbbreviation(stem, language: source.language))
+    }
+
     /// Automatic and unselected manual fixes require positive target evidence.
     func decide(word: String, source: InputLayout, selected: Set<String>, manual: Bool,
                 isExcluded: ((String) -> Bool)? = nil) -> (layout: InputLayout, text: String)? {
@@ -476,11 +519,18 @@ final class NativeLayouts {
         // protection below, once the translated word boundaries are known.
         let visibleCore = String(edges.core)
         if isExcluded?(word) == true || (edges.hasEdges && isExcluded?(visibleCore) == true) { return nil }
+        let visibleFlags = visibleCore.withCString { otc_lexical_evidence($0) }
+        if visibleFlags & (1 << 13) != 0 { return nil }
+        if visibleFlags & (1 << 11) != 0 {
+            guard let match = abbreviationCandidate(word: word, source: source, selected: selected),
+                  !match.ambiguous else { return nil }
+            return (match.layout, match.text)
+        }
         if !visibleCore.isEmpty {
             if visibleCore.allSatisfy({ $0.isLetter }) {
                 if keepsSource(visibleCore) { return nil }
             } else {
-                let flags = visibleCore.withCString { otc_lexical_evidence($0) }
+                let flags = visibleFlags
                 if flags & sourceBit != 0 || dictionaryAttests(visibleCore, language: source.language, as: .source) { return nil }
                 sourceChecks[visibleCore] = flags & (1 << 8) != 0
             }
@@ -488,7 +538,6 @@ final class NativeLayouts {
         if word.contains("::") || word.hasPrefix("--") { return nil }
 
         let choices = installed.filter { selected.contains($0.id) }
-        let visibleFlags = visibleCore.withCString { otc_lexical_evidence($0) }
         // On French AZERTY, the physical 2 and 9 keys produce é and ç.
         // Only reconsider digits in an otherwise unrecognized spelling. A
         // versioned word such as test2, a protected identifier, and numbers
@@ -515,6 +564,7 @@ final class NativeLayouts {
         let origins = manual ? choices : [source]
         let readings = origins.map { ($0, tables[$0.id]?.strokes(visibleCore)) }
         var matches: [InputLayout: Set<String>] = [:]
+        var sharedProducts = Set<InputLayout>()
         var fewestLiterals = Int.max
         for choice in choices {
             guard let to = tables[choice.id] else { continue }
@@ -563,18 +613,22 @@ final class NativeLayouts {
                             guard !sameSpelling.contains(choice), flags & bit != 0,
                                   converted.allSatisfy(\.isLetter), stem == converted else { continue }
                         }
+                        let product = flags & (1 << 13) != 0
                         guard flags & (1 << 9) != 0,
-                              flags & bit != 0 || dictionaryAttests(stem, language: choice.language, as: .target) else { continue }
+                              product || flags & bit != 0 || dictionaryAttests(stem, language: choice.language, as: .target) else { continue }
                         if literals < fewestLiterals {
                             matches.removeAll(keepingCapacity: true)
+                            sharedProducts.removeAll(keepingCapacity: true)
                             fewestLiterals = literals
                         }
+                        if product { sharedProducts.insert(choice) }
                         matches[choice, default: []].insert(text)
                     }
                 }
             }
         }
-        guard let layout = closest(Array(matches.keys), to: source),
+        let preferred = sharedProducts.first { $0.language == "en" }
+        guard let layout = preferred ?? closest(Array(matches.keys), to: source),
               let readings = matches[layout], readings.count == 1, let text = readings.first else {
             return visibleTarget.map { ($0, word) }
         }

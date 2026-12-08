@@ -64,7 +64,7 @@ def _fits_selection(text):
             and len(text.encode("utf-16-le")) <= 2 * _MAX_UTF16)
 
 
-def _word(view, allow_selection=True):
+def _word(view, allow_selection=True, expected_text=None):
     selection = view.sel()[0]
     start, end = selection.begin(), selection.end()
     if not selection.empty():
@@ -83,6 +83,15 @@ def _word(view, allow_selection=True):
     boundary = end == view.size() or view.substr(sublime.Region(end, end + 1)).isspace()
     if not trailing and not boundary:
         return None
+    if isinstance(expected_text, str) and " " in expected_text:
+        # A pair may span a conjunction, never a partial word or line break.
+        if (trailing != " " or len(expected_text) > 96 or not head.endswith(expected_text)
+                or not all(expected_text.split(" ")) or expected_text.count(" ") > 2
+                or any(not ch.isprintable() or (ch.isspace() and ch != " ") for ch in expected_text)
+                or (len(head) > len(expected_text) and not head[-len(expected_text) - 1].isspace())):
+            return None
+        return {"focus": _focus(view), "start": end - len(trailing) - len(expected_text),
+                "text": expected_text, "trailing": trailing, "nextIsBoundary": boundary}
     start_index = len(head) - 1
     while start_index > 0 and not head[start_index - 1].isspace():
         start_index -= 1
@@ -102,7 +111,7 @@ def _matches(view, saved):
     if any(saved["focus"].get(key) != focus[key]
            for key in ("pid", "instance", "window", "view", "revision", "anchor", "caret")):
         return False
-    now = _word(view)
+    now = _word(view, expected_text=saved.get("text"))
     return now and all(saved.get(key) == now[key] for key in ("start", "text", "trailing"))
 
 
@@ -162,7 +171,7 @@ class OtcSwitcherReplaceCommand(sublime_plugin.TextCommand):
 
         def committed():
             current = _editor()
-            word = _word(current) if current and current.id() == view.id() else None
+            word = _word(current, expected_text=text) if current and current.id() == view.id() else None
             matches = (word and word["text"] == text and word["start"] == start
                        and word["trailing"] == saved["trailing"]
                        and word["focus"]["window"] == saved["focus"]["window"]
@@ -185,15 +194,20 @@ def _dispatch(request, finish):
         finish(_word(view, allow_selection=request["op"] == "word"))
     elif request["op"] == "kept":
         finish(_kept(view, request.get("expected")))
+    elif request["op"] == "matches":
+        finish(bool(_matches(view, request.get("expected"))))
     elif request["op"] == "replace":
         text = request.get("replacement")
         saved = request.get("expected")
         if not _fits_selection(text) or not _matches(view, saved):
             finish(None)
             return
-        if view.sel()[0].empty() and (len(text) > 96 or any(ch.isspace() or not ch.isprintable() for ch in text)):
-            finish(None)
-            return
+        if view.sel()[0].empty():
+            parts, original = text.split(" "), saved["text"].split(" ")
+            if (len(text) > 96 or not all(parts) or len(parts) != len(original) or parts[1:-1] != original[1:-1]
+                    or any(not ch.isprintable() or (ch.isspace() and ch != " ") for ch in text)):
+                finish(None)
+                return
         ticket = uuid.uuid4().hex
         _commands[ticket] = (request, finish)
         # No document text enters Sublime's command history.

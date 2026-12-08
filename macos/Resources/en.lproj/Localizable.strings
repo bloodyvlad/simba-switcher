@@ -9,7 +9,7 @@
 "Add to %@" = "Add to %@";
 "Add to blacklist" = "Add to blacklist";
 "Add to whitelist" = "Add to whitelist";
-"After you switch a word with Right Option or undo Simba’s correction, start the next word after one space to save the spelling you kept." = "After you switch a word with Right Option or undo Simba’s correction, start the next word after one space to save the spelling you kept.";
+"After you switch a word with %@ or undo Simba’s correction, start the next word after one space to save the spelling you kept." = "After you switch a word with %@ or undo Simba’s correction, start the next word after one space to save the spelling you kept.";
 "All apps" = "All apps";
 "All apps except blacklist" = "All apps except blacklist";
 "All except blacklist" = "All except blacklist";
@@ -39,7 +39,7 @@
 "Could not save the word exclusion" = "Could not save the word exclusion";
 "Current input source is outside the selected layouts" = "Current input source is outside the selected layouts";
 "Cut" = "Cut";
-"Cycle selection or last word    ⌥ Right" = "Cycle selection or last word    ⌥ Right";
+"Cycle selection or last word    %@" = "Cycle selection or last word    %@";
 "Cycled the last word" = "Cycled the last word";
 "Cycled the selected text" = "Cycled the selected text";
 "Developed by Vladyslav Lishafai, OTC Soft." = "Developed by Vladyslav Lishafai, OTC Soft.";
@@ -108,8 +108,8 @@
 "Sublime Text support installed" = "Sublime Text support installed";
 "Sublime did not confirm the replacement" = "Sublime did not confirm the replacement";
 "Sublime did not expose an editable word or selection" = "Sublime did not expose an editable word or selection";
-"Tap Right Option to cycle the last word or selected text through your layouts." = "Tap Right Option to cycle the last word or selected text through your layouts.";
-"Tap Right Option to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order." = "Tap Right Option to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order.";
+"Press %@ to cycle the last word or selected text through your layouts." = "Press %@ to cycle the last word or selected text through your layouts.";
+"Press %@ to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order." = "Press %@ to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order.";
 "The editor confirmed the text but did not confirm the resulting caret" = "The editor confirmed the text but did not confirm the resulting caret";
 "The editor did not acknowledge selection of the exact word" = "The editor did not acknowledge selection of the exact word";
 "The editor did not confirm the selected spelling before input" = "The editor did not confirm the selected spelling before input";
@@ -128,7 +128,7 @@
 "Undo" = "Undo";
 "Undo last replacement" = "Undo last replacement";
 "Version %@" = "Version %@";
-"Waiting for Right Option" = "Waiting for Right Option";
+"Waiting for %@" = "Waiting for %@";
 "Waiting for the editor to confirm the previous change" = "Waiting for the editor to confirm the previous change";
 "Waiting for the editor to confirm the replacement" = "Waiting for the editor to confirm the replacement";
 "Waiting for the editor to deliver Space" = "Waiting for the editor to deliver Space";
@@ -172,3 +172,19 @@
 "Check for Updates…" = "Check for Updates…";
 "Check GitHub for updates daily" = "Check GitHub for updates daily";
 "Download and install updates automatically" = "Download and install updates automatically";
+"Hotkey" = "Hotkey";
+"Right Option" = "Right Option";
+"Left Option" = "Left Option";
+"Shift" = "Shift";
+"Double Shift" = "Double Shift";
+"Left Shift + Right Shift" = "Left Shift + Right Shift";
+"Custom" = "Custom";
+"Press your shortcut…" = "Press your shortcut…";
+"Record shortcut…" = "Record shortcut…";
+"That shortcut is unavailable. Try another." = "That shortcut is unavailable. Try another.";
+"Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel.";
+"Download the dictionary for %@?" = "Download the dictionary for %@?";
+"Recognize more words offline. You can also download this later in Dictionaries." = "Recognize more words offline. You can also download this later in Dictionaries.";
+"Not Now" = "Not Now";
+"Reimport your word list to recognize abbreviations." = "Reimport your word list to recognize abbreviations.";
+"Download again to recognize abbreviations (%@)." = "Download again to recognize abbreviations (%@).";

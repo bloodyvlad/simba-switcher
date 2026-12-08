@@ -1,0 +1,9 @@
+android ansible atlassian azure bitbucket bitwarden blender brave
+chatgpt chrome chromium cloudflare codex confluence copilot datadog
+debian devops discord django docker doola dropbox elasticsearch excel
+figma firefox flutter github gitlab gmail google grafana homebrew
+instagram intellij javascript jira kotlin kubernetes linkedin linux
+macos microsoft mongodb notion obsidian openai outlook paypal
+photoshop postgresql python react redis rust safari shopify slack
+spotify sqlite stripe swift telegram terraform trello typescript
+ubuntu vscode whatsapp windows wordpress xcode youtube zoom

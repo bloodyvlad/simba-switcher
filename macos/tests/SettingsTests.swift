@@ -15,11 +15,47 @@ private final class TestLoginService: SettingsLoginService {
 }
 
 @main struct SettingsTests {
-    static func main() {
+    private static func checkDictionaryOffers(_ preferences: SwitchingPreferences) throws {
+        let uk = InputLayout(id: "uk-main", name: "Ukrainian", language: "uk")
+        let legacy = InputLayout(id: "uk-legacy", name: "Ukrainian Legacy", language: "uk")
+        let local = InputLayout(id: "other", name: "Local Only", language: "other")
+        let catalog = try DictionaryEntry.load(from: URL(fileURLWithPath: "macos/Resources/Dictionaries.json"))
+            + [.local(local.language)]
+        var selected = Set<String>()
+        var allowSelection = false
+        let model = SettingsModel(preferences: preferences, readLayouts: { ([uk, legacy, local], selected) },
+                                  toggleLayout: { id in
+                                      guard allowSelection else { return }
+                                      selected = selected.contains(id) ? [] : [id]
+                                  }, readWords: { ([], []) }, editWords: { _ in }, didChange: {},
+                                  loginService: TestLoginService())
+        func select(_ layout: InputLayout, enabled: Bool = true, status: DictionaryStatus? = nil) -> String? {
+            let states = status.map { [layout.language: $0] } ?? [:]
+            return model.setLayout(layout, enabled: enabled, catalog: catalog, states: states)?.id
+        }
+        precondition(select(uk) == nil && selected.isEmpty)
+        allowSelection = true
+        precondition(select(uk) == "uk")
+        // Dismissing an offer keeps the layout and never triggers a second offer on refresh.
+        model.refresh()
+        precondition(select(uk) == nil && selected == [uk.id])
+        precondition(select(legacy) == nil && selected == [legacy.id])
+        precondition(select(legacy, enabled: false) == nil && selected.isEmpty)
+        precondition(select(local) == nil && selected == [local.id])
+        for status in [DictionaryStatus.downloading(0.5), .preparing, .ready(10)] {
+            precondition(select(uk, status: status) == nil && selected == [uk.id])
+            precondition(select(uk, enabled: false) == nil)
+        }
+        precondition(select(uk, status: .failed("Offline")) == "uk")
+        print("Verified dictionary offers on new language selection and retry only.")
+    }
+
+    static func main() throws {
         let suite = "SimbaSettingsTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = SwitchingPreferences(defaults: defaults), login = TestLoginService()
+        try checkDictionaryOffers(prefs)
         let model = SettingsModel(preferences: prefs, readLayouts: { ([], []) }, toggleLayout: { _ in },
                                   readWords: { ([], []) }, editWords: { _ in }, didChange: {}, loginService: login)
         precondition(model.state.showInMenuBar && model.state.menuBarIconStyle == .realisticPaw)

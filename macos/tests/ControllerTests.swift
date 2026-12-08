@@ -60,8 +60,15 @@ final class NativeLayouts {
         let trailing = source.id == "ru" && targetID == "en" && edges.trailing == "," ? "?" : String(edges.trailing)
         return String(edges.leading) + replacement + trailing
     }
+    func abbreviationCandidate(word: String, source: InputLayout, selected: Set<String>) -> (layout: InputLayout, text: String, ambiguous: Bool)? {
+        guard source == ru, selected.contains("en") else { return nil }
+        if word == "ГШ" { return (en, "UI", true) }
+        if word == "ГЧ" { return (en, "UX", false) }
+        return nil
+    }
     func decide(word: String, source: InputLayout, selected: Set<String>, manual: Bool, isExcluded: ((String) -> Bool)? = nil) -> (layout: InputLayout, text: String)? {
         dictionaryCalls += 1
+        if word == "ГЧ" && source == ru { return (en, "UX") }
         if word == "robisz!", source.id == "en", selected.contains("pl") { return (InputLayout(id: "pl"), word) }
         if word == "z" && source.id == "en" { return (ru, "я") }
         if word == "lf" && source.id == "en" { return (ru, "да") }
@@ -82,6 +89,7 @@ enum FocusedEditor {
     static let initialField = AXUIElementCreateApplication(getpid())
     static var field = initialField
     static var text = "", trailing = "", start = 0, caret = 0, writes = 0
+    static var before = ""
     static var writtenStarts = [Int]()
     static var failWrite = false
     static var selected = false
@@ -117,7 +125,13 @@ enum FocusedEditor {
             && (afterNewSpace ? word.trailing.isEmpty : word.trailing == trailing)
     }
     static func stillMatches(_ word: EditorWord) -> Bool {
-        CFEqual(field, word.field) && word.text == text && word.trailing == trailing && word.start == start && word.hasSelection == selected
+        let sameRange = (word.text == text && word.start == start) ||
+            (word.text == before + text && word.start + before.utf16.count == start)
+        return CFEqual(field, word.field) && sameRange && word.trailing == trailing && word.hasSelection == selected
+    }
+    static func prepending(_ prefix: String, to word: EditorWord) -> EditorWord? {
+        guard before == prefix else { return nil }
+        return EditorWord(text: before + word.text, trailing: word.trailing, field: word.field, start: word.start - before.utf16.count)
     }
     static func currentCycleSpan(_ word: EditorWord) -> EditorWord? {
         guard CFEqual(field, word.field), word.text == text, word.trailing == trailing, word.start == start else { return nil }
@@ -131,7 +145,7 @@ enum FocusedEditor {
             guard isCurrent(), !failWrite, stillMatches(word) else {
                 completion(.failure(EditorEditFailure(description: "Refused before posting", writeIssued: false))); return
             }
-            text = newText; writes += 1; writtenStarts.append(start)
+            start = word.start; text = newText; writes += 1; writtenStarts.append(start)
             if collapseAfterWrite { selected = false }
             let updated = EditorWord(text: text, trailing: trailing, field: field, start: start, hasSelection: selected)
             let confirm = {
@@ -177,6 +191,7 @@ enum SublimeBridge {
 
 @main struct ControllerTests {
     static func make(_ automatic: Bool) -> (CorrectionController, NativeLayouts) {
+        FocusedEditor.before = ""
         FocusedEditor.text = "ghbdtn"; FocusedEditor.trailing = ""; FocusedEditor.start = 5
         FocusedEditor.caret = 5; FocusedEditor.field = FocusedEditor.initialField
         FocusedEditor.writes = 0; FocusedEditor.failWrite = false
@@ -194,6 +209,47 @@ enum SublimeBridge {
         for _ in 1...6 { controller.handle(.typed) }
     }
     static func waitForRetry() { RunLoop.main.run(until: Date().addingTimeInterval(0.12)) }
+    static func abbreviationPairs() {
+        func completed(_ control: CorrectionController, _ token: String, after prefix: String) {
+            FocusedEditor.before = prefix
+            FocusedEditor.start = 5 + prefix.utf16.count
+            FocusedEditor.caret = FocusedEditor.start
+            FocusedEditor.text = token
+            for _ in token { control.handle(.typed); FocusedEditor.caret += 1 }
+            FocusedEditor.trailing = " "; FocusedEditor.caret += 1
+            control.handle(.space)
+        }
+        for joiner in ["", "и ", "та "] {
+            let (control, layouts) = make(true)
+            layouts.active = "ru"
+            completed(control, "ГШ", after: "")
+            if !joiner.isEmpty { completed(control, String(joiner.dropLast()), after: "ГШ ") }
+            precondition(FocusedEditor.writes == 0 && layouts.active == "ru")
+            completed(control, "ГЧ", after: "ГШ " + joiner)
+            precondition(FocusedEditor.writtenStarts == [5] && FocusedEditor.text == "UI " + joiner + "UX")
+            precondition(layouts.active == "en" && !control.canKeepForcedWord)
+            precondition(control.toggleCurrentWord() && FocusedEditor.text == "ГШ " + joiner + "ГЧ" && layouts.active == "ru")
+            precondition(control.toggleCurrentWord() && FocusedEditor.text == "UI " + joiner + "UX" && layouts.active == "en")
+        }
+        for mode in ["native", "changed", "focus", "separator", "excluded", "pointer", "unrelated"] {
+            let (control, layouts) = make(true)
+            layouts.active = "ru"
+            completed(control, "ГШ", after: "")
+            var prefix = "ГШ "
+            switch mode {
+            case "changed": prefix = "АБ "
+            case "focus": FocusedEditor.field = AXUIElementCreateApplication(1)
+            case "separator": prefix += " "
+            case "excluded": control.isLearnedExclusion = { $0 == "ГШ" }
+            case "pointer": control.handle(.pointer)
+            case "unrelated": completed(control, "то", after: prefix); prefix += "то "
+            default: break
+            }
+            completed(control, mode == "native" ? "ЗСУ" : "ГЧ", after: prefix)
+            precondition(mode == "native" ? FocusedEditor.writes == 0 && layouts.active == "ru" :
+                         FocusedEditor.writtenStarts == [5 + prefix.utf16.count] && FocusedEditor.text == "UX")
+        }
+    }
     static func singleCharacter() {
         var (control, layouts) = make(true)
         FocusedEditor.text = "z"; control.handle(.typed)
@@ -589,9 +645,10 @@ enum SublimeBridge {
         selectionCycles()
         lastWordCycles()
         cycleAfterSameLayoutOverride()
+        abbreviationPairs()
         singleCharacter()
         twoCharacters()
-        var gesture = RightOptionGesture()
+        var gesture = ModifierGesture()
         let right = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | 0x40)
         let left = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | 0x20)
         precondition(!gesture.flagsChanged(code: 61, flags: right))
@@ -617,9 +674,9 @@ enum SublimeBridge {
         _ = gesture.flagsChanged(code: 61, flags: .maskAlternate)
         precondition(!gesture.flagsChanged(code: 61, flags: .maskAlternate))
         _ = gesture.flagsChanged(code: 58, flags: [])
-        _ = gesture.rightChanged(down: true, flags: .maskAlternate)
+        _ = gesture.changed(61, down: true, flags: .maskAlternate)
         _ = gesture.flagsChanged(code: 61, flags: right)
-        precondition(gesture.rightChanged(down: false, flags: []))
+        precondition(gesture.changed(61, down: false, flags: []))
         precondition(!gesture.flagsChanged(code: 61, flags: []))
 
         var (control, layouts) = make(false)

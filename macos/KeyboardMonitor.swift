@@ -1,61 +1,21 @@
 import AppKit
 import CoreGraphics
+import Carbon
 
-/// The only information exposed by the listen-only tap. Typed characters never enter this API.
+/// The only information exposed by the event tap. Typed characters never enter this API.
 enum KeyboardAction: Equatable {
     case typed, space, supersededSpace, boundary, navigate, leftArrow, rightArrow, pointer, unsettledNavigation, manual
-}
-
-struct RightOptionGesture {
-    private var armed = false
-    private var held = false
-    private var leftHeld = false
-    // Only depressed keys are retained, so repeats/duplicate downs cannot leave
-    // an inflated key count that silently disables all future Option taps.
-    private var depressed = Set<CGKeyCode>()
-
-    mutating func flagsChanged(code: Int64, flags: CGEventFlags, isDown: ((CGKeyCode) -> Bool)? = nil) -> Bool {
-        if code == 58 {
-            leftHeld = flags.rawValue & 0x20 != 0 || (flags.contains(.maskAlternate) && !held)
-        }
-        guard code == 61 else { armed = false; return false }
-        let alternate = flags.contains(.maskAlternate)
-        let rightDown = flags.rawValue & 0x40 != 0 || (alternate && !leftHeld && flags.rawValue & 0x20 == 0)
-        return rightChanged(down: rightDown, flags: flags, isDown: isDown)
-    }
-
-    mutating func rightChanged(down: Bool, flags: CGEventFlags, isDown: ((CGKeyCode) -> Bool)? = nil) -> Bool {
-        let leftOption = leftHeld || flags.rawValue & 0x20 != 0 // NX_DEVICELALTKEYMASK
-        let others = flags.intersection([.maskShift, .maskControl, .maskCommand, .maskSecondaryFn])
-        if down {
-            if !held {
-                // A previous app/secure input mode may have withheld key-up.
-                // Check only keys we still believe are down, on the tap itself.
-                if let isDown { depressed = depressed.filter(isDown) }
-                armed = depressed.isEmpty && others.isEmpty && !leftOption
-            }
-            held = true
-            return false
-        }
-        let tapped = held && armed && others.isEmpty && !leftOption
-        held = false
-        armed = false
-        return tapped
-    }
-
-    mutating func keyDown(_ code: CGKeyCode) {
-        depressed.insert(code)
-        armed = false
-    }
-    mutating func keyUp(_ code: CGKeyCode) { depressed.remove(code) }
-    mutating func cancel() { armed = false }
 }
 
 final class KeyboardMonitor {
     private let onAction: (KeyboardAction, pid_t) -> Void
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
-    private var gesture = RightOptionGesture()
+    private var hotkey = Hotkey.rightOption
+    private var manualEnabled = false
+    private var gesture = ModifierGesture()
+    private var chord = CustomChord()
+    private var tapOptions: CGEventTapOptions { hotkey.isCustom ? .defaultTap : .listenOnly }
     private var focusedPID: pid_t?
     private var epoch: UInt64 = 0
     private var realInput: UInt64 = 0
@@ -69,14 +29,28 @@ final class KeyboardMonitor {
 
     init(_ onAction: @escaping (KeyboardAction, pid_t) -> Void) { self.onAction = onAction }
 
+    func configure(hotkey: Hotkey, manualEnabled: Bool) {
+        guard hotkey != self.hotkey || manualEnabled != self.manualEnabled else { return }
+        // Presets only listen. A custom chord must suppress the chosen key so
+        // the frontmost app cannot also execute its own shortcut or type text.
+        if self.hotkey.isCustom != hotkey.isCustom && hasTap { stop() }
+        self.hotkey = hotkey
+        self.manualEnabled = manualEnabled
+        contextChanged()
+    }
+
     @discardableResult func start() -> Bool {
         if isRunning { return true }
         if hasTap { stop() }
         let types: [CGEventType] = [.keyDown, .keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]
         let mask = types.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
         guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .tailAppendEventTap,
-                                          options: .listenOnly, eventsOfInterest: mask, callback: { _, type, event, context in
-            if let context { Unmanaged<KeyboardMonitor>.fromOpaque(context).takeUnretainedValue().receive(type, event) }
+                                          options: tapOptions, eventsOfInterest: mask, callback: { _, type, event, context in
+            if let context {
+                let monitor = Unmanaged<KeyboardMonitor>.fromOpaque(context).takeUnretainedValue()
+                if monitor.consumeChord(type, event) { return nil }
+                monitor.receive(type, event)
+            }
             return Unmanaged.passUnretained(event)
         }, userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return false }
         guard let source = CFMachPortCreateRunLoopSource(nil, port, 0) else {
@@ -100,7 +74,7 @@ final class KeyboardMonitor {
         guard CGGetEventTapList(count, &entries, &count) == .success else { return false }
         let required = [CGEventType.keyDown, .keyUp, .flagsChanged].reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
         return entries.prefix(Int(count)).contains {
-            $0.tappingProcess == getpid() && $0.tapPoint == .cgSessionEventTap && $0.options == .listenOnly
+            $0.tappingProcess == getpid() && $0.tapPoint == .cgSessionEventTap && $0.options == tapOptions
                 && $0.enabled && ($0.eventsOfInterest & required) == required
         }
     }
@@ -117,7 +91,8 @@ final class KeyboardMonitor {
 
     func contextChanged() {
         epoch &+= 1
-        gesture = RightOptionGesture()
+        gesture = ModifierGesture(hotkey)
+        chord = CustomChord()
     }
 
     func focusChanged(to pid: pid_t?) {
@@ -167,6 +142,21 @@ final class KeyboardMonitor {
         }
     }
 
+    private func consumeChord(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        guard manualEnabled, case let .custom(code, _) = hotkey, type == .keyDown || type == .keyUp,
+              event.getIntegerValueField(.keyboardEventKeycode) == Int64(code),
+              !Self.isOwnKeyboardEvent(type, event), !IsSecureEventInputEnabled(),
+              let app = NSWorkspace.shared.frontmostApplication, app.processIdentifier != getpid(),
+              app.bundleIdentifier != nil else { return false }
+        focusChanged(to: app.processIdentifier)
+        switch chord.handle(hotkey, code: code, flags: event.flags, down: type == .keyDown,
+                            repeating: event.getIntegerValueField(.keyboardEventAutorepeat) != 0) {
+        case .pass: return false
+        case .consume: return true
+        case .trigger: deliver(.manual); return true
+        }
+    }
+
     private func receive(_ type: CGEventType, _ event: CGEvent) {
         // Targeted editor input is our output. It must not affect the gesture,
         // typing counter, generation, or undo receipt.
@@ -177,22 +167,21 @@ final class KeyboardMonitor {
         let isDown: (CGKeyCode) -> Bool = { CGEventSource.keyState(.combinedSessionState, key: $0) }
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            epoch &+= 1
-            gesture = RightOptionGesture()
+            contextChanged()
             deliver(.navigate)
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             gesture.cancel()
             if ignorePointer?() != true { deliver(.pointer) }
         case .keyUp:
-            if code == 61 {
-                if gesture.rightChanged(down: false, flags: event.flags) { deliver(.manual) }
+            if ModifierGesture.isModifier(code) {
+                if gesture.changed(code, down: false, flags: event.flags) { deliver(.manual) }
             } else { gesture.keyUp(code) }
         case .flagsChanged:
             if gesture.flagsChanged(code: Int64(code), flags: event.flags, isDown: isDown) { deliver(.manual) }
         case .keyDown:
-            if code == 61 {
-                _ = gesture.rightChanged(down: true, flags: event.flags, isDown: isDown)
+            if ModifierGesture.isModifier(code) {
+                _ = gesture.changed(code, down: true, flags: event.flags, isDown: isDown)
                 return
             }
             gesture.keyDown(code)

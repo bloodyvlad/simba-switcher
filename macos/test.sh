@@ -25,8 +25,12 @@ case "${1:-}" in
         "${compile[@]}" macos/WordOverrides.swift macos/WordExclusions.swift macos/tests/WordExclusionTests.swift -o "$checks/exclusions"
         "$checks/exclusions"
         ;;
+    hotkey)
+        "${compile[@]}" macos/Hotkey.swift macos/tests/HotkeyTests.swift -o "$checks/hotkey"
+        "$checks/hotkey"
+        ;;
     controls)
-        "${compile[@]}" macos/WordPunctuation.swift macos/KeyboardMonitor.swift macos/CorrectionController.swift \
+        "${compile[@]}" macos/Hotkey.swift macos/WordPunctuation.swift macos/KeyboardMonitor.swift macos/CorrectionController.swift \
             macos/tests/ControllerTests.swift -o "$checks/controls"
         "$checks/controls"
         ;;
@@ -52,7 +56,7 @@ case "${1:-}" in
         sparkle="$(./macos/sparkle.sh)"
         "${compile[@]}" -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker "$sparkle" macos/AppUpdater.swift \
             -import-objc-header macos/NativeLexicon.h macos/{WordPunctuation,SystemInputOrder,DictionaryStore,NativeLayouts}.swift \
-            macos/{SwitchingPreferences,LayoutKeycap,MenuIconArtwork,WordOverrides,SimbaSettings,SettingsLists,DictionarySettings}.swift macos/tests/SettingsTests.swift \
+            macos/{SwitchingPreferences,LayoutKeycap,MenuIconArtwork,WordOverrides,Hotkey,HotkeySettings,SimbaSettings,SettingsLists,DictionarySettings}.swift macos/tests/SettingsTests.swift \
             target/release/libotc_switcher.a -o "$checks/settings"
         "$checks/settings"
         ;;
@@ -68,7 +72,7 @@ case "${1:-}" in
         "$checks/$1"
         ;;
     *)
-        echo "Usage: $0 editor|web|sublime|exclusions|controls|modes|icon|settings|localization|layouts|dictionaries|updates" >&2
+        echo "Usage: $0 editor|web|sublime|exclusions|hotkey|controls|modes|icon|settings|localization|layouts|dictionaries|updates" >&2
         exit 2
         ;;
 esac
