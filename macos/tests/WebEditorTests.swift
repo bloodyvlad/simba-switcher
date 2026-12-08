@@ -51,7 +51,7 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
     }
 
     private func checkSelection(_ tries: Int = 0) {
-        guard let field = focusedWebField(root), let word = FocusedEditor.manualWord(in: field), word.text == "ghbdtn", word.start == 7 else {
+        guard let field = webField(root), let word = FocusedEditor.manualWord(in: field), word.text == "ghbdtn", word.start == 7 else {
             if tries >= 40 { fail("contenteditable did not expose the selected test word") }
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(25)) { self.checkSelection(tries + 1) }
             return
@@ -67,7 +67,7 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
 
     private func checkSpace(_ tries: Int = 0, nonbreaking: Bool = false) {
         let space = nonbreaking ? "\u{00a0}" : " "
-        guard let field = focusedWebField(root), let word = FocusedEditor.word(allowTrailingSpace: true, in: field),
+        guard let field = webField(root), let word = FocusedEditor.word(allowTrailingSpace: true, in: field),
               word.text == "ghbdtn", word.trailing == space else {
             if tries >= 40 { fail("contenteditable did not expose the word before Space") }
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(25)) { self.checkSpace(tries + 1, nonbreaking: nonbreaking) }
@@ -100,7 +100,7 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
 
     private func checkLineEnd(selected: Bool, secondParagraph: Bool, tries: Int = 0) {
         let space = selected ? "" : "\u{00a0}"
-        guard let field = focusedWebField(root),
+        guard let field = webField(root),
               let word = FocusedEditor.manualWord(in: field), word.hasSelection == selected,
               word.text == "ghbdtn", word.trailing == space else {
             if tries >= 40 { fail("word before Shift+Enter line break") }
@@ -149,7 +149,7 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
     }
 
     private func replaceParagraph(original: String, translated: String, before: String, after: String, tries: Int = 0) {
-        guard let field = focusedWebField(root), let block = FocusedEditor.manualWord(in: field),
+        guard let field = webField(root), let block = FocusedEditor.manualWord(in: field),
               block.text.utf16.elementsEqual(original.utf16), block.hasSelection else {
             if tries >= 40 { fail("multiline DOM did not expose the original range") }
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(25)) {
@@ -169,12 +169,67 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
                               text.utf16.elementsEqual((before + original + after).utf16), pair[1] as? Int == 0 else {
                             self.fail("multiline DOM restoration and zero keyboard, paste or submit events")
                         }
-                        print("WebEditorTests passed for selected text, both Space forms, and reversible multiline DOM edits.")
-                        exit(0)
+                        self.startDocument()
                     }
                 }
             }
         }
+    }
+
+    // Editing the document itself exposes a marker-only AXWebArea, unlike the
+    // AXTextArea that WebKit creates for a contenteditable child.
+    private func startDocument() {
+        runJS("""
+            document.body.textContent = 'before штмшеу after';
+            document.body.id = 'box';
+            document.designMode = 'on';
+            choose(14,14);
+            """) { _ in self.checkDocument(selected: false) }
+    }
+
+    private func checkDocument(selected: Bool, tries: Int = 0) {
+        let expected = selected ? "invite" : "штмшеу"
+        let replacement = selected ? "штмшеу" : "invite"
+        guard let area = webField(root, document: true),
+              let word = selected ? FocusedEditor.manualWord(in: area) : FocusedEditor.word(allowTrailingSpace: true, in: area),
+              word.hasSelection == selected, word.text == expected, word.trailing == (selected ? "" : " ") else {
+            if tries >= 40 { fail("document marker snapshot, selected=\(selected)") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(25)) {
+                self.checkDocument(selected: selected, tries: tries + 1)
+            }
+            return
+        }
+        FocusedEditor.replace(word, with: replacement) { result in
+            guard case .success = result else { self.fail("document marker replacement: \(result)") }
+            if selected {
+                self.runJS("document.designMode = 'off'; box.normalize(); choose(7,13); [box.textContent, getSelection().toString(), actions.length]") { value in
+                    guard let values = value as? [Any], values.count == 3, values[0] as? String == "before штмшеу after",
+                          values[1] as? String == "штмшеу", values[2] as? Int == 0 else { self.fail("document manual DOM edit") }
+                    self.checkReadOnlyDocument()
+                }
+            } else {
+                self.confirmDOM("before invite after", caret: 14) {
+                    self.runJS("box.normalize(); choose(7,13)") { _ in self.checkDocument(selected: true) }
+                }
+            }
+        }
+    }
+
+    private func checkReadOnlyDocument(_ tries: Int = 0) {
+        // A read-only message still exposes a settable selection. Wait for the
+        // provider to reflect designMode before testing the editability gate.
+        var writable = DarwinBoolean(true)
+        guard let area = webField(root, document: true),
+              AXUIElementIsAttributeSettable(area, kAXValueAttribute as CFString, &writable) == .success, !writable.boolValue else {
+            if tries >= 40 { fail("read-only document fixture") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(25)) { self.checkReadOnlyDocument(tries + 1) }
+            return
+        }
+        guard FocusedEditor.focusIdentity(in: area) == nil, FocusedEditor.manualWord(in: area) == nil else {
+            fail("read-only document accepted as an editor")
+        }
+        print("WebEditorTests passed for text fields, multiline edits, editable WebKit documents and read-only views.")
+        exit(0)
     }
 
     private func confirmDOM(_ expected: String, caret: Int, tries: Int = 0, _ done: @escaping () -> Void) {
@@ -194,19 +249,20 @@ private final class WebEditorTests: NSObject, WKNavigationDelegate {
         }
     }
 
-    private func focusedWebField(_ parent: AXUIElement, depth: Int = 0) -> AXUIElement? {
+    private func webField(_ parent: AXUIElement, document: Bool = false, depth: Int = 0) -> AXUIElement? {
         // An inactive WKWebView exposes its DOM focus in its own AX tree, but its
         // application does not claim the system keyboard focus. Never activate it.
         var role: CFTypeRef?, focus: CFTypeRef?, children: CFTypeRef?
         _ = AXUIElementCopyAttributeValue(parent, kAXRoleAttribute as CFString, &role)
-        if role as? String == kAXTextAreaRole {
+        if document, role as? String == "AXWebArea" { return parent }
+        if !document, role as? String == kAXTextAreaRole {
             _ = AXUIElementCopyAttributeValue(parent, kAXFocusedAttribute as CFString, &focus)
             if (focus as? NSNumber)?.boolValue == true { return parent }
         }
         guard depth < 9, AXUIElementCopyAttributeValue(parent, kAXChildrenAttribute as CFString, &children) == .success,
               let elements = children as? [AXUIElement] else { return nil }
         for child in elements.prefix(10) {
-            if let editor = focusedWebField(child, depth: depth + 1) { return editor }
+            if let editor = webField(child, document: document, depth: depth + 1) { return editor }
         }
         return nil
     }

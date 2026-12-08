@@ -121,7 +121,14 @@ enum FocusedEditor {
 
         switch role {
         case kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole: return .editor
-        case kAXApplicationRole, kAXWindowRole, kAXGroupRole, kAXScrollAreaRole, "AXWebArea": return .container
+        case "AXWebArea":
+            // A document can be selectable even when it is read-only. WebKit
+            // advertises a writable value only on an editable document root.
+            guard settable(element, kAXValueAttribute),
+                  settable(element, kAXSelectedTextMarkerRangeAttribute),
+                  supportsWebTextOperation(element) else { return .container }
+            return .editor
+        case kAXApplicationRole, kAXWindowRole, kAXGroupRole, kAXScrollAreaRole: return .container
         case kAXStaticTextRole: return .textLeaf
         default: return .blocked
         }
@@ -171,7 +178,8 @@ enum FocusedEditor {
             field = ancestor
         default: return nil
         }
-        guard inWindow(field), settable(field, kAXSelectedTextAttribute) || isWordPage(field, in: application),
+        guard inWindow(field), settable(field, kAXSelectedTextAttribute) || isWordPage(field, in: application)
+              || isWebDocument(field),
               (attribute(reported, kAXFocusedAttribute) as? NSNumber)?.boolValue == true
               || (!CFEqual(reported, field) && (attribute(field, kAXFocusedAttribute) as? NSNumber)?.boolValue == true)
         else { return nil }
@@ -204,11 +212,24 @@ enum FocusedEditor {
         if live, preparedPID == frontPID, let wordApplication {
             return applicationEditor(under: nil, in: wordApplication)
         }
+        // Hidden in-process WKWebView fixtures have no active window. Only
+        // accept a directly supplied document owned by this process here.
+        if !live, isWebDocument(root) {
+            var pid: pid_t = 0
+            guard AXUIElementGetPid(root, &pid) == .success, pid == getpid(),
+                  focusKind(root) == .editor else { return nil }
+            return root
+        }
         let focusRoot = live && preparedPID == frontPID ? geckoApplication ?? root : root
         let field = relatedElement(focusRoot, kAXFocusedUIElementAttribute)
         if let field {
             switch focusKind(field) {
-            case .editor: return field
+            case .editor:
+                if isWebDocument(field) {
+                    guard (attribute(field, kAXFocusedAttribute) as? Bool) == true,
+                          !live || NSWorkspace.shared.frontmostApplication?.processIdentifier == frontPID else { return nil }
+                }
+                return field
             case .blocked: return nil
             case .container, .textLeaf: break
             }
@@ -543,7 +564,7 @@ enum FocusedEditor {
         // A raw AXReplaceRangeWithText can interpret the same numeric range
         // differently from AXSelectedTextRange in these paragraphs.
         guard snapshot.paragraphStart == nil else { completion(.failure(.notWritable)); return }
-        if snapshot.fromSelection || snapshot.touchesLineBreak {
+        if snapshot.fromSelection || snapshot.touchesLineBreak || isWebDocument(snapshot.field) {
             let write: RangeWrite
             if supportsWebTextOperation(snapshot.field) { write = .webMarker }
             else if settable(snapshot.field, kAXSelectedTextAttribute) {
@@ -586,9 +607,9 @@ enum FocusedEditor {
         func target(in field: AXUIElement) -> AXTextMarkerRange? {
             func end(of candidate: AXUIElement) -> AXTextMarkerRange? {
                 guard let span = Self.nodeMarkerRange(candidate, in: field),
-                      let length = Self.parameter(field, kAXLengthForTextMarkerRangeParameterizedAttribute, span) as? NSNumber,
+                      let length = parameter(field, kAXLengthForTextMarkerRangeParameterizedAttribute, span) as? NSNumber,
                       length.intValue == expectedText.utf16.count,
-                      let value = Self.markerText(span, in: field), value.utf16.elementsEqual(expectedText.utf16) else { return nil }
+                      let value = markerText(span, in: field), value.utf16.elementsEqual(expectedText.utf16) else { return nil }
                 let end = AXTextMarkerRangeCopyEndMarker(span)
                 return AXTextMarkerRangeCreate(nil, end, end)
             }
@@ -625,15 +646,15 @@ enum FocusedEditor {
                   CFGetTypeID(raw) == AXTextMarkerRangeGetTypeID() else { return nil }
             return (raw as! AXTextMarkerRange)
         }
+    }
 
-        private static func markerText(_ span: AXTextMarkerRange, in field: AXUIElement) -> String? {
-            parameter(field, kAXStringForTextMarkerRangeParameterizedAttribute, span) as? String
-        }
+    private static func markerText(_ span: AXTextMarkerRange, in field: AXUIElement) -> String? {
+        parameter(field, kAXStringForTextMarkerRangeParameterizedAttribute, span) as? String
+    }
 
-        private static func parameter(_ field: AXUIElement, _ name: String, _ value: CFTypeRef) -> CFTypeRef? {
-            var raw: CFTypeRef?
-            return AXUIElementCopyParameterizedAttributeValue(field, name as CFString, value, &raw) == .success ? raw : nil
-        }
+    private static func parameter(_ field: AXUIElement, _ name: String, _ value: CFTypeRef) -> CFTypeRef? {
+        var raw: CFTypeRef?
+        return AXUIElementCopyParameterizedAttributeValue(field, name as CFString, value, &raw) == .success ? raw : nil
     }
 
     private static func replaceVerified(_ original: EditorWord, with text: String, write: RangeWrite,
@@ -956,12 +977,48 @@ enum FocusedEditor {
             && (error == .attributeUnsupported || error == .noValue || error == .notImplemented)
     }
 
+    // A WebKit editing host that owns the whole document exposes positions
+    // through text markers. Keep document indices separate from field-local
+    // offsets on embedded text boxes, even when both advertise marker APIs.
+    private static func isWebDocument(_ field: AXUIElement) -> Bool {
+        attribute(field, kAXRoleAttribute) as? String == "AXWebArea"
+    }
+
+    private static func index(_ marker: AXTextMarker, in field: AXUIElement) -> Int? {
+        guard let n = parameter(field, "AXIndexForTextMarker", marker) as? Int,
+              n >= 0, n < NSNotFound else { return nil }
+        return n
+    }
+
+    private static func markerRange(_ range: NSRange, in field: AXUIElement) -> AXTextMarkerRange? {
+        func marker(_ offset: Int) -> AXTextMarker? {
+            guard let raw = parameter(field, "AXTextMarkerForIndex", NSNumber(value: offset)),
+                  CFGetTypeID(raw) == AXTextMarkerGetTypeID() else { return nil }
+            let point = raw as! AXTextMarker
+            return index(point, in: field) == offset ? point : nil
+        }
+        guard let start = marker(range.location),
+              let end = range.length == 0 ? start : marker(NSMaxRange(range)) else { return nil }
+        return AXTextMarkerRangeCreate(nil, start, end)
+    }
+
     private static func documentLength(_ element: AXUIElement) -> Int? {
-        (attribute(element, kAXNumberOfCharactersAttribute) as? NSNumber)?.intValue
+        if let n = attribute(element, kAXNumberOfCharactersAttribute) as? NSNumber { return n.intValue }
+        guard isWebDocument(element), let end = attribute(element, "AXEndTextMarker"),
+              CFGetTypeID(end) == AXTextMarkerGetTypeID() else { return nil }
+        return index(end as! AXTextMarker, in: element)
     }
 
     private static func selection(_ element: AXUIElement) -> NSRange? {
         guard let values = attributes(element, [kAXSelectedTextRangeAttribute, kAXSelectedTextRangesAttribute]) else { return nil }
+        if unavailableAttribute(values[0]), unavailableAttribute(values[1]), isWebDocument(element) {
+            guard let raw = attribute(element, kAXSelectedTextMarkerRangeAttribute),
+                  CFGetTypeID(raw) == AXTextMarkerRangeGetTypeID() else { return nil }
+            let span = raw as! AXTextMarkerRange
+            guard let a = index(AXTextMarkerRangeCopyStartMarker(span), in: element),
+                  let b = index(AXTextMarkerRangeCopyEndMarker(span), in: element) else { return nil }
+            return NSRange(location: min(a, b), length: abs(b - a))
+        }
         return singleSelection(from: values[0], alternatives: values[1])
     }
 
@@ -989,6 +1046,11 @@ enum FocusedEditor {
     }
 
     private static func string(_ field: AXUIElement, _ range: NSRange, documentLength: Int?, alignedThrough: Int) -> String? {
+        if isWebDocument(field) {
+            guard let span = markerRange(range, in: field), let text = markerText(span, in: field),
+                  text.utf16.count == range.length else { return nil }
+            return text
+        }
         func plainValue() -> String? {
             guard !IsSecureEventInputEnabled(), focusKind(field) == .editor else { return nil }
             return attribute(field, kAXValueAttribute) as? String
@@ -1109,11 +1171,17 @@ enum FocusedEditor {
 
     private static func selectionWriter(_ field: AXUIElement) -> String? {
         if settable(field, kAXSelectedTextRangeAttribute) { return kAXSelectedTextRangeAttribute }
-        return settable(field, kAXSelectedTextRangesAttribute) ? kAXSelectedTextRangesAttribute : nil
+        if settable(field, kAXSelectedTextRangesAttribute) { return kAXSelectedTextRangesAttribute }
+        return isWebDocument(field) && focusKind(field) == .editor ? kAXSelectedTextMarkerRangeAttribute : nil
     }
 
     static func select(_ field: AXUIElement, _ range: NSRange, via writer: String? = nil) -> Bool {
-        guard let key = writer ?? selectionWriter(field), let rangeValue = axRange(range) else { return false }
+        guard let key = writer ?? selectionWriter(field) else { return false }
+        if key == kAXSelectedTextMarkerRangeAttribute {
+            guard let span = markerRange(range, in: field) else { return false }
+            return AXUIElementSetAttributeValue(field, key as CFString, span) == .success
+        }
+        guard let rangeValue = axRange(range) else { return false }
         let value: CFTypeRef = key == kAXSelectedTextRangesAttribute ? [rangeValue] as CFArray : rangeValue
         return AXUIElementSetAttributeValue(field, key as CFString, value) == .success
     }
