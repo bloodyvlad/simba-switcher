@@ -94,6 +94,7 @@ enum FocusedEditor {
     static var failWrite = false
     static var selected = false
     static var freshBoundary = false, caretUnavailable = false, focusUnavailable = false, nextBoundary = true
+    static var lengthReads = 0
     static var collapseAfterWrite = false
     static var nextLetterKept = false
     static var delayWrite = false, delayReadback = false, rejectReadback = false
@@ -102,6 +103,10 @@ enum FocusedEditor {
     static func prepareFrontmostApplication() { editorReads += 1 }
     static func focusIdentity() -> AXUIElement? { editorReads += 1; return focusUnavailable ? nil : field }
     static func insertionOffset(in field: AXUIElement) -> Int? { caretUnavailable ? nil : caret }
+    static func documentLength(_ field: AXUIElement) -> Int? {
+        lengthReads += 1
+        return start + text.utf16.count + trailing.utf16.count
+    }
     static func freshInsertionOffset(in field: AXUIElement) -> Int? { freshBoundary && !selected ? caret : nil }
     static func word(allowTrailingSpace: Bool, expectedFocus: AXUIElement? = nil) -> EditorWord? {
         editorReads += 1
@@ -196,6 +201,7 @@ enum SublimeBridge {
         FocusedEditor.caret = 5; FocusedEditor.field = FocusedEditor.initialField
         FocusedEditor.writes = 0; FocusedEditor.failWrite = false
         FocusedEditor.writtenStarts = []
+        FocusedEditor.lengthReads = 0
         FocusedEditor.selected = false; SublimeBridge.isFrontmost = false; SublimeBridge.displayed = nil
         FocusedEditor.freshBoundary = false; FocusedEditor.caretUnavailable = false; FocusedEditor.nextBoundary = true
         FocusedEditor.focusUnavailable = false
@@ -209,6 +215,27 @@ enum SublimeBridge {
         for _ in 1...6 { controller.handle(.typed) }
     }
     static func waitForRetry() { RunLoop.main.run(until: Date().addingTimeInterval(0.12)) }
+    static func composerClearedBetweenWords() {
+        for oldStart in [0, 100] {
+            let (control, layouts) = make(true)
+            func typeWord(_ word: String, at offset: Int) {
+                FocusedEditor.start = offset; FocusedEditor.caret = offset
+                FocusedEditor.text = ""; FocusedEditor.trailing = ""
+                for letter in word {
+                    FocusedEditor.text.append(letter); FocusedEditor.caret += 1
+                    control.noteRealInput(); control.handle(.typed)
+                }
+                FocusedEditor.trailing = " "; FocusedEditor.caret += 1
+                control.noteRealInput(); control.handle(.space)
+            }
+            typeWord("a", at: oldStart)
+            precondition(layouts.dictionaryCalls == 1 && FocusedEditor.lengthReads == 0)
+            // Same field and PID, with no navigation or click between the two runs.
+            typeWord("ghbdtn", at: 0)
+            precondition(FocusedEditor.writtenStarts == [0] && FocusedEditor.text == "привет" && layouts.active == "ru")
+            precondition(control.toggleCurrentWord() && FocusedEditor.text == "ghbdtn" && layouts.active == "en")
+        }
+    }
     static func abbreviationPairs() {
         func completed(_ control: CorrectionController, _ token: String, after prefix: String) {
             FocusedEditor.before = prefix
@@ -639,6 +666,7 @@ enum SublimeBridge {
             precondition(KeyboardMonitor.optionAction(event, code: code) == expected)
         }
         unchangedWordSwitchesOnlyTheInputSource()
+        composerClearedBetweenWords()
         learnedManualChoices()
         editedAndOverriddenWords()
         modeTransitions()

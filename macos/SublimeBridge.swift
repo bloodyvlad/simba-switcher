@@ -21,7 +21,10 @@ enum SublimeBridge {
     private static let bundleID = "com.sublimetext.4"
     // One replace request can carry two strings, each hex-escaped in JSON.
     private static let maxFrame = 12 * StrokeSelection.maxUTF16 + 8192
-    static var isFrontmost: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID }
+    static var isFrontmost: Bool {
+        NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID
+            && FocusedEditor.keyboardApplication()?.bundleIdentifier == bundleID
+    }
 
     static func focus() -> SublimeFocus? { request("focus") }
     static func word(allowSelection: Bool = true) -> SublimeWord? { request(allowSelection ? "word" : "caretWord") }
@@ -59,7 +62,7 @@ enum SublimeBridge {
 
     private static func request<T: Decodable>(_ op: String, expected: SublimeWord? = nil,
                                               replacement: String? = nil) -> T? {
-        guard !IsSecureEventInputEnabled(), let app = NSWorkspace.shared.frontmostApplication,
+        guard !IsSecureEventInputEnabled(), let app = FocusedEditor.keyboardApplication(),
               app.bundleIdentifier == bundleID, let bundle = app.bundleURL else { return nil }
         let pid = app.processIdentifier
         let directory = "/tmp/otc-switcher-\(geteuid())"
@@ -120,7 +123,7 @@ enum SublimeBridge {
             guard n > 0 else { return nil }
             reply.append(contentsOf: buffer.prefix(n))
             if let newline = buffer.prefix(n).firstIndex(of: 10) {
-                guard newline == n - 1, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return nil }
+                guard newline == n - 1, FocusedEditor.keyboardApplication()?.processIdentifier == pid else { return nil }
                 return (try? JSONDecoder().decode(Reply<T>.self, from: reply))?.result
             }
         }

@@ -35,7 +35,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private var currentEditor: Bool {
         guard let app = focusedApp, app.processIdentifier != getpid(), app.bundleIdentifier != nil else { return false }
-        return NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
+        return FocusedEditor.keyboardApplication()?.processIdentifier == app.processIdentifier
     }
     private var selected: Set<String> {
         let available = layouts.inSystemOrder
@@ -140,8 +140,10 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func handle(_ action: KeyboardAction, pid: pid_t) {
         // The monitor has just verified this PID; activation can follow its first keystroke.
-        if focusedApp?.processIdentifier != pid { sync() }
-        guard activePolicy.manual, focusedApp?.processIdentifier == pid else { return }
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+              let owner = FocusedEditor.keyboardApplication() else { return }
+        if focusedApp?.processIdentifier != owner.processIdentifier { sync() }
+        guard activePolicy.manual, focusedApp?.processIdentifier == owner.processIdentifier else { return }
         controller.handle(action)
     }
 
@@ -150,10 +152,12 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let visible = preferences.showInMenuBar
         if item.isVisible != visible { item.isVisible = visible }
         mascot.setMenuStyle(preferences.menuBarIconStyle)
-        let frontmost = NSWorkspace.shared.frontmostApplication
+        let workspaceApp = NSWorkspace.shared.frontmostApplication
+        let accessibility = mode != .disabled && AXIsProcessTrusted()
+        let frontmost = accessibility ? FocusedEditor.keyboardApplication() : workspaceApp
         let focusChanged = focusedApp?.processIdentifier != frontmost?.processIdentifier
         focusedApp = frontmost
-        monitor.focusChanged(to: frontmost?.processIdentifier)
+        monitor.focusChanged(to: workspaceApp?.processIdentifier)
         let external = frontmost.flatMap { $0.processIdentifier != getpid() && $0.bundleIdentifier != nil ? $0 : nil }
         if let external { lastExternalApp = external }
         let displayedApp = external?.bundleIdentifier ?? lastExternalApp?.bundleIdentifier
@@ -170,7 +174,6 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         let ids = mode == .disabled ? [] : selected
         monitor.configure(hotkey: .current, manualEnabled: ids.count >= 2 && external != nil)
-        let accessibility = mode != .disabled && AXIsProcessTrusted()
         if accessibility {
             if !monitor.isRunning { _ = monitor.start() }
         } else if monitor.hasTap { monitor.stop() }

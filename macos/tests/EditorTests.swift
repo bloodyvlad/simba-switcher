@@ -135,6 +135,18 @@ enum EditorTests {
         check(FocusedEditor.applicationEditor(under: nativeWindow, in: root).map { CFEqual($0, nativeField) } == true,
               "focused window wrapper resolves its own editor")
 
+        let search = NSSearchField(frame: NSRect(x: 0, y: 0, width: 120, height: 20))
+        search.setAccessibilityIdentifier("SpotlightSearchField")
+        window.contentView?.addSubview(search)
+        check(window.makeFirstResponder(search), "focus a search field")
+        guard let searchField = axElement(root, kAXFocusedUIElementAttribute) else { fail("missing search field") }
+        check(FocusedEditor.isSpotlightSearchField(searchField), "identified Spotlight search field is accepted")
+        search.setAccessibilityIdentifier("OtherSearchField")
+        check(!FocusedEditor.isSpotlightSearchField(searchField), "another search field is rejected")
+        check(!FocusedEditor.isSpotlightSearchField(nativeField), "ordinary editor cannot impersonate Spotlight")
+        search.removeFromSuperview()
+        check(window.makeFirstResponder(editor), "restore focus after search field checks")
+
         let label = NSTextField(labelWithString: "Fixture label")
         label.setAccessibilityIdentifier("simba-focus-label")
         window.contentView?.addSubview(label)
@@ -191,6 +203,62 @@ enum EditorTests {
         for name in ["WebKit.framework", "MacRenderer.framework", "MSWebView2.dylib"] {
             check(!FocusedEditor.isChromiumFramework(name), "unrelated runtime rejected: \(name)")
         }
+        var uptime = 10.0, requests = 0, treeAvailable = false
+        let recovery = FocusedEditor.AccessibilityRecovery(uptime: { uptime }) {
+            requests += 1
+            // Simulate a renderer which does not accept the first setup request.
+            treeAvailable = requests > 1
+            return treeAvailable
+        }
+        func readFixtureFocus() -> FocusedEditor.FocusLookup {
+            guard treeAvailable else { return .unavailable }
+            return FocusedEditor.applicationEditor(under: nativeWindow, in: root)
+                .map(FocusedEditor.FocusLookup.found) ?? .ineligible
+        }
+        check(!recovery.requestIfDue(), "initial setup failure")
+        for _ in 0..<4 {
+            check(recovery.focusedField(readFixtureFocus) == nil && requests == 1, "throttle repeated missing focus")
+        }
+        uptime += 1
+        check(recovery.focusedField(readFixtureFocus).map { CFEqual($0, nativeField) } == true && requests == 2,
+              "failed setup recovers through a fresh, verified field lookup")
+        uptime += 3
+        check(recovery.focusedField(readFixtureFocus) != nil && requests == 2, "healthy focus needs no tree refresh")
+        treeAvailable = false
+        check(recovery.focusedField(readFixtureFocus).map { CFEqual($0, nativeField) } == true && requests == 3,
+              "same process recovers after renderer loses its tree")
+        check(window.makeFirstResponder(secure), "focus a protected fixture after renderer reset")
+        uptime += 3
+        treeAvailable = false
+        check(recovery.focusedField(readFixtureFocus) == nil && requests == 4,
+              "a reacquired tree still rejects protected focus")
+        uptime += 1
+        check(recovery.focusedField(readFixtureFocus) == nil && requests == 4,
+              "an explicitly ineligible control never requests a different tree")
+        check(window.makeFirstResponder(editor), "restore focus after renderer recovery")
+        var rendererReadyAt = 0.0, delayedRequests = 0
+        let delayedRecovery = FocusedEditor.AccessibilityRecovery(uptime: { uptime }) {
+            delayedRequests += 1
+            rendererReadyAt = uptime + 2
+            return true
+        }
+        check(delayedRecovery.requestIfDue(), "Electron accepted delayed tree activation")
+        for _ in 1...8 {
+            uptime += 0.25
+            let field = delayedRecovery.focusedField { uptime >= rendererReadyAt ? .found(nativeField) : .unavailable }
+            check((field != nil) == (uptime >= rendererReadyAt) && delayedRequests == 1,
+                  "steady input allows the two-second Electron activation timer to complete")
+        }
+        editor.setAccessibilityIdentifier("XLIncellEditor")
+        editor.setAccessibilityEnabled(true)
+        check(FocusedEditor.isNamedRangeEditor(nativeField, host: .excel), "recognize focused Excel cell text editor")
+        check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .messages), "cell editor cannot impersonate Messages")
+        check(window.makeFirstResponder(other), "clear fixture cell focus")
+        check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .excel), "reject unfocused cell editor")
+        check(window.makeFirstResponder(editor), "restore fixture cell focus")
+        editor.setAccessibilityIdentifier("XLGrid")
+        check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .excel), "reject worksheet grid identity")
+        editor.setAccessibilityIdentifier(nil)
         let rendered = "ghbdtn\nnext line"
         let flattened = "ghbdtnnext line" as NSString
         var fullReads = 0

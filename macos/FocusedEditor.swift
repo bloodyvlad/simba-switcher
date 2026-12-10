@@ -68,10 +68,89 @@ enum FocusedEditor {
     }()
 
     // All entry points run on the switcher's main thread, outside the event tap.
+    private static let spotlightIDs = ["com.apple.campo", "com.apple.Spotlight"]
+
+    private static func isSpotlight(_ app: NSRunningApplication) -> Bool {
+        guard let id = app.bundleIdentifier, spotlightIDs.contains(id), let path = app.bundleURL?.path else { return false }
+        return path.hasPrefix("/System/")
+    }
+
+    /// The Spotlight panel receives keyboard input without activating its process.
+    /// Query focus on the main queue, outside the event tap.
+    static func keyboardApplication() -> NSRunningApplication? {
+        guard !IsSecureEventInputEnabled(), let front = NSWorkspace.shared.frontmostApplication else { return nil }
+        if let focus = relatedElement(system, kAXFocusedApplicationAttribute)
+            ?? relatedElement(system, kAXFocusedUIElementAttribute) {
+            var owner: pid_t = 0
+            if AXUIElementGetPid(focus, &owner) == .success, owner != front.processIdentifier,
+               let app = NSRunningApplication(processIdentifier: owner), isSpotlight(app) { return app }
+            return front
+        }
+        // If AX cannot identify the input owner while Spotlight has its panel
+        // open, wait for focus to settle before accessing the app behind it.
+        for id in spotlightIDs {
+            for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) where isSpotlight(app) {
+                if relatedElement(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute) != nil { return nil }
+            }
+        }
+        return front
+    }
+
+    private static var spotlightApplication: AXUIElement?
     private static var preparedPID: pid_t?
+    private static var accessibilityRecovery: AccessibilityRecovery?
     private static var preparedChromium = false
     private static var geckoApplication: AXUIElement?
-    private static var wordApplication: AXUIElement?
+    enum RangeEditorHost: String {
+        case word = "com.microsoft.Word"
+        case excel = "com.microsoft.Excel"
+        case messages = "com.apple.MobileSMS"
+        case pages = "com.apple.Pages"
+        case numbers = "com.apple.Numbers"
+
+        var isIWork: Bool { self == .pages || self == .numbers }
+    }
+    private static var rangeHost: (kind: RangeEditorHost, application: AXUIElement)?
+
+    enum FocusLookup {
+        case found(AXUIElement), unavailable, ineligible
+
+        var field: AXUIElement? {
+            if case let .found(element) = self { return element }
+            return nil
+        }
+    }
+
+    /// The host can stop exposing its editor while the main PID stays alive.
+    /// Re-read the same verified focus path after asking it to publish the tree again.
+    final class AccessibilityRecovery {
+        private let uptime: () -> TimeInterval
+        private let enable: () -> Bool
+        private var retryAfter: TimeInterval = 0
+
+        init(uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+             enable: @escaping () -> Bool) {
+            self.uptime = uptime
+            self.enable = enable
+        }
+
+        @discardableResult func requestIfDue() -> Bool {
+            let now = uptime()
+            guard now >= retryAfter else { return false }
+            // Throttle unsupported controls and unresponsive hosts on the typing path.
+            let accepted = enable()
+            // Electron defers activation for two seconds and restarts its timer
+            // on each request. Leave the host time to publish the tree.
+            retryAfter = now + (accepted ? 3 : 1)
+            return accepted
+        }
+
+        func focusedField(_ lookup: () -> FocusLookup) -> AXUIElement? {
+            let first = lookup()
+            guard case .unavailable = first, requestIfDue() else { return first.field }
+            return lookup().field
+        }
+    }
 
     static func isChromiumFramework(_ name: String) -> Bool {
         let lower = name.lowercased()
@@ -84,12 +163,15 @@ enum FocusedEditor {
     /// Electron and Chromium may initially expose only a window. The setters
     /// request a full tree for this running application. Some hosts support only one.
     static func prepareFrontmostApplication() {
-        guard !IsSecureEventInputEnabled(), let app = NSWorkspace.shared.frontmostApplication,
+        guard !IsSecureEventInputEnabled(), let app = keyboardApplication(),
               preparedPID != app.processIdentifier, let bundle = app.bundleURL else { return }
         preparedPID = app.processIdentifier
+        spotlightApplication = isSpotlight(app) ? AXUIElementCreateApplication(app.processIdentifier) : nil
         let files = FileManager.default
         let frameworks = bundle.appendingPathComponent("Contents/Frameworks")
-        wordApplication = app.bundleIdentifier == "com.microsoft.Word" ? AXUIElementCreateApplication(app.processIdentifier) : nil
+        rangeHost = app.bundleIdentifier.flatMap(RangeEditorHost.init(rawValue:)).map {
+            ($0, AXUIElementCreateApplication(app.processIdentifier))
+        }
         geckoApplication = nil
         if files.fileExists(atPath: bundle.appendingPathComponent("Contents/MacOS/XUL").path) {
             let element = AXUIElementCreateApplication(app.processIdentifier)
@@ -97,21 +179,40 @@ enum FocusedEditor {
             _ = attribute(element, kAXRoleAttribute)
             geckoApplication = element
         }
-        preparedChromium = app.bundleIdentifier == "com.openai.codex"
+        let isChromium = app.bundleIdentifier == "com.openai.codex"
             || files.fileExists(atPath: bundle.appendingPathComponent("Contents/Resources/app.asar").path)
             || ((try? files.contentsOfDirectory(atPath: frameworks.path)) ?? []).contains(where: isChromiumFramework)
-        guard preparedChromium else { return }
-        let element = AXUIElementCreateApplication(app.processIdentifier)
-        for flag in ["AXManualAccessibility", "AXEnhancedUserInterface"] {
-            _ = AXUIElementSetAttributeValue(element, flag as CFString, kCFBooleanTrue)
+        preparedChromium = isChromium
+        accessibilityRecovery = nil
+        let isIWorkEditor = rangeHost?.kind.isIWork == true
+        guard isChromium || isIWorkEditor else { return }
+        let pid = app.processIdentifier
+        accessibilityRecovery = AccessibilityRecovery {
+            guard !IsSecureEventInputEnabled(), keyboardApplication()?.processIdentifier == pid else { return false }
+            let element = AXUIElementCreateApplication(pid)
+            if isIWorkEditor {
+                // iWork initially reports its canvas as a scroll area. Its native
+                // editor and caret appear after the per-application AX opt-in.
+                let key = "AXEnhancedUserInterface"
+                if (attribute(element, key) as? Bool) == true { return true }
+                let result = AXUIElementSetAttributeValue(element, key as CFString, kCFBooleanTrue)
+                // Both Pages and Numbers can apply this even when the setter reports an error.
+                return result == .success || (attribute(element, key) as? Bool) == true
+            }
+            var accepted = false
+            for flag in ["AXManualAccessibility", "AXEnhancedUserInterface"] {
+                if AXUIElementSetAttributeValue(element, flag as CFString, kCFBooleanTrue) == .success { accepted = true }
+            }
+            return accepted
         }
+        accessibilityRecovery?.requestIfDue()
     }
 
-    private enum FocusKind { case editor, container, textLeaf, blocked }
+    private enum FocusKind { case editor, container, textLeaf, blocked, unavailable }
 
     private static func focusKind(_ element: AXUIElement) -> FocusKind {
         let names = [kAXRoleAttribute, kAXSubroleAttribute, NSAccessibility.Attribute.containsProtectedContent.rawValue]
-        guard let values = attributes(element, names), let role = values[0] as? String else { return .blocked }
+        guard let values = attributes(element, names), let role = values[0] as? String else { return .unavailable }
         if let subrole = values[1] as? String {
             guard subrole != kAXSecureTextFieldSubrole else { return .blocked }
         } else if !unavailableAttribute(values[1]) { return .blocked }
@@ -132,6 +233,12 @@ enum FocusedEditor {
         case kAXStaticTextRole: return .textLeaf
         default: return .blocked
         }
+    }
+
+    static func isSpotlightSearchField(_ field: AXUIElement) -> Bool {
+        guard let values = attributes(field, [kAXRoleAttribute, kAXSubroleAttribute, kAXIdentifierAttribute]) else { return false }
+        return values[0] as? String == kAXTextFieldRole && values[1] as? String == kAXSearchFieldSubrole
+            && values[2] as? String == "SpotlightSearchField"
     }
 
     private static func relatedElement(_ element: AXUIElement, _ attributeName: String) -> AXUIElement? {
@@ -164,8 +271,13 @@ enum FocusedEditor {
     // Follow the application's explicit focus, including a focused web text leaf
     // whose provider names its editing ancestor. Never enumerate the window's controls.
     static func applicationEditor(under observed: AXUIElement?, in application: AXUIElement) -> AXUIElement? {
-        guard !IsSecureEventInputEnabled(), let window = relatedElement(application, kAXFocusedWindowAttribute),
-              let reported = relatedElement(application, kAXFocusedUIElementAttribute) else { return nil }
+        applicationFocus(under: observed, in: application).field
+    }
+
+    private static func applicationFocus(under observed: AXUIElement?, in application: AXUIElement) -> FocusLookup {
+        guard !IsSecureEventInputEnabled() else { return .ineligible }
+        guard let window = relatedElement(application, kAXFocusedWindowAttribute),
+              let reported = relatedElement(application, kAXFocusedUIElementAttribute) else { return .unavailable }
         func inWindow(_ e: AXUIElement) -> Bool {
             relatedElement(e, kAXWindowAttribute).map { CFEqual($0, window) } == true
         }
@@ -174,30 +286,38 @@ enum FocusedEditor {
         case .editor: field = reported
         case .textLeaf:
             guard let ancestor = validatedEditingAncestor(of: reported, declared: relatedElement(reported, "AXEditableAncestor"),
-                                                         in: window) else { return nil }
+                                                         in: window) else { return .ineligible }
             field = ancestor
-        default: return nil
+        case .container, .unavailable: return .unavailable
+        case .blocked: return .ineligible
         }
-        guard inWindow(field), settable(field, kAXSelectedTextAttribute) || isWordPage(field, in: application)
+        let writesSelectedText = settable(field, kAXSelectedTextAttribute)
+        let directRange = !writesSelectedText && isRangeEditor(field, in: application)
+        // Excel's temporary cell editor is app focused but omits both AXParent
+        // and AXWindow. Never extend this exception to a cell or the sheet grid.
+        var cellWindow: CFTypeRef?
+        let detachedCell = directRange && rangeHost?.kind == .excel && CFEqual(field, reported)
+            && AXUIElementCopyAttributeValue(field, kAXWindowAttribute as CFString, &cellWindow) == .noValue
+        guard inWindow(field) || detachedCell, writesSelectedText || directRange
               || isWebDocument(field),
               (attribute(reported, kAXFocusedAttribute) as? NSNumber)?.boolValue == true
               || (!CFEqual(reported, field) && (attribute(field, kAXFocusedAttribute) as? NSNumber)?.boolValue == true)
-        else { return nil }
+        else { return .ineligible }
 
-        guard let observed else { return field }
+        guard let observed else { return .found(field) }
         switch focusKind(observed) {
         case .container:
-            if CFEqual(observed, window) || CFEqual(observed, application) { return field }
-            return containsFocus(observed, descendant: field, window: window) ? field : nil
+            if CFEqual(observed, window) || CFEqual(observed, application) { return .found(field) }
+            return containsFocus(observed, descendant: field, window: window) ? .found(field) : .ineligible
         case .textLeaf:
-            if CFEqual(observed, reported) { return field }
+            if CFEqual(observed, reported) { return .found(field) }
             // The two endpoints may name the leaf and its editing root. Distinct
             // leaves or an unrelated label cannot redirect a write to the editor.
             guard CFEqual(reported, field),
                   let ancestor = validatedEditingAncestor(of: observed, declared: relatedElement(observed, "AXEditableAncestor"),
-                                                         in: window), CFEqual(ancestor, field) else { return nil }
-            return field
-        default: return nil
+                                                         in: window), CFEqual(ancestor, field) else { return .ineligible }
+            return .found(field)
+        default: return .ineligible
         }
     }
 
@@ -206,19 +326,40 @@ enum FocusedEditor {
     static func focusIdentity(in root: AXUIElement = system) -> AXUIElement? {
         guard !IsSecureEventInputEnabled() else { return nil }
         let live = CFEqual(root, system)
-        let frontPID = live ? NSWorkspace.shared.frontmostApplication?.processIdentifier : nil
+        let frontPID = live ? keyboardApplication()?.processIdentifier : nil
+        if live, frontPID == nil { return nil }
+        if live, frontPID != preparedPID { prepareFrontmostApplication() }
+        if live, preparedPID == frontPID, let recovery = accessibilityRecovery, let frontPID {
+            return recovery.focusedField {
+                let result = lookupFocus(in: root, live: true, frontPID: frontPID)
+                guard !IsSecureEventInputEnabled(), keyboardApplication()?.processIdentifier == frontPID
+                else { return .ineligible }
+                return result
+            }
+        }
+        return lookupFocus(in: root, live: live, frontPID: frontPID).field
+    }
+
+    private static func lookupFocus(in root: AXUIElement, live: Bool, frontPID: pid_t?) -> FocusLookup {
+        if live, preparedPID == frontPID, let application = spotlightApplication {
+            // Campo hosts other UI. Only edit its focused, writable search field.
+            let focus = applicationFocus(under: nil, in: application)
+            guard let field = focus.field, isSpotlightSearchField(field),
+                  keyboardApplication()?.processIdentifier == frontPID else { return .ineligible }
+            return focus
+        }
         // Word can time out on system-wide focus. Validate the page through
         // the application's reported focused window and editor instead.
-        if live, preparedPID == frontPID, let wordApplication {
-            return applicationEditor(under: nil, in: wordApplication)
+        if live, preparedPID == frontPID, let host = rangeHost, host.kind == .word {
+            return applicationFocus(under: nil, in: host.application)
         }
         // Hidden in-process WKWebView fixtures have no active window. Only
         // accept a directly supplied document owned by this process here.
         if !live, isWebDocument(root) {
             var pid: pid_t = 0
             guard AXUIElementGetPid(root, &pid) == .success, pid == getpid(),
-                  focusKind(root) == .editor else { return nil }
-            return root
+                  focusKind(root) == .editor else { return .ineligible }
+            return .found(root)
         }
         let focusRoot = live && preparedPID == frontPID ? geckoApplication ?? root : root
         let field = relatedElement(focusRoot, kAXFocusedUIElementAttribute)
@@ -227,19 +368,20 @@ enum FocusedEditor {
             case .editor:
                 if isWebDocument(field) {
                     guard (attribute(field, kAXFocusedAttribute) as? Bool) == true,
-                          !live || NSWorkspace.shared.frontmostApplication?.processIdentifier == frontPID else { return nil }
+                          !live || keyboardApplication()?.processIdentifier == frontPID else { return .ineligible }
                 }
-                return field
-            case .blocked: return nil
+                return .found(field)
+            case .blocked: return .ineligible
+            case .unavailable: return .unavailable
             case .container, .textLeaf: break
             }
         } else if !live, (attribute(root, kAXFocusedAttribute) as? NSNumber)?.boolValue == true {
-            return focusKind(root) == .editor ? root : nil
+            return focusKind(root) == .editor ? .found(root) : .ineligible
         }
-        guard live, let frontPID else { return nil }
+        guard live, let frontPID else { return .ineligible }
         let app = AXUIElementCreateApplication(frontPID)
-        guard let fallback = applicationEditor(under: field, in: app),
-              NSWorkspace.shared.frontmostApplication?.processIdentifier == frontPID else { return nil }
+        let fallback = applicationFocus(under: field, in: app)
+        guard keyboardApplication()?.processIdentifier == frontPID else { return .ineligible }
         return fallback
     }
 
@@ -490,11 +632,36 @@ enum FocusedEditor {
         }
     }
 
-    private static func isWordPage(_ field: AXUIElement, in application: AXUIElement) -> Bool {
-        guard let wordApplication, CFEqual(application, wordApplication),
-              attribute(field, kAXRoleAttribute) as? String == kAXTextAreaRole else { return false }
+    private static func isRangeEditor(_ field: AXUIElement, in application: AXUIElement) -> Bool {
+        guard let host = rangeHost, CFEqual(application, host.application) else { return false }
         var fieldPID: pid_t = 0
         guard AXUIElementGetPid(field, &fieldPID) == .success, fieldPID == preparedPID else { return false }
+        if host.kind.isIWork {
+            guard focusKind(field) == .editor,
+                  let properties = attributes(field, [kAXRoleAttribute, kAXEnabledAttribute, kAXFocusedAttribute]),
+                  properties[0] as? String == kAXTextAreaRole, properties[1] as? Bool == true,
+                  properties[2] as? Bool == true,
+                  let focused = relatedElement(application, kAXFocusedUIElementAttribute), CFEqual(focused, field),
+                  let appWindow = relatedElement(application, kAXFocusedWindowAttribute),
+                  let window = relatedElement(field, kAXWindowAttribute), CFEqual(window, appWindow)
+            else { return false }
+            // Only page text or the active in-cell editing view. The spreadsheet
+            // grid, document canvas, toolbars and inspectors have different parents.
+            let roles = host.kind == .pages ? ["AXPage", kAXLayoutAreaRole]
+                : [kAXCellRole, kAXRowRole, kAXTableRole, kAXLayoutAreaRole]
+            var node = field
+            for role in roles {
+                guard let parent = relatedElement(node, kAXParentAttribute),
+                      attribute(parent, kAXRoleAttribute) as? String == role else { return false }
+                node = parent
+            }
+            return true
+        }
+        if host.kind != .word {
+            return isNamedRangeEditor(field, host: host.kind)
+                && relatedElement(application, kAXFocusedUIElementAttribute).map { CFEqual(field, $0) } == true
+        }
+        guard attribute(field, kAXRoleAttribute) as? String == kAXTextAreaRole else { return false }
         // Word's page text area is nested inside groups in the document layout
         // area. Ribbon controls and sidebars are outside this hierarchy.
         var node = field
@@ -508,48 +675,82 @@ enum FocusedEditor {
         return false
     }
 
+    static func isNamedRangeEditor(_ field: AXUIElement, host: RangeEditorHost) -> Bool {
+        let role: String, identifier: String
+        switch host {
+        case .excel: (role, identifier) = (kAXTextAreaRole, "XLIncellEditor")
+        case .messages: (role, identifier) = (kAXTextFieldRole, "messageBodyField")
+        case .word, .pages, .numbers: return false
+        }
+        guard focusKind(field) == .editor,
+              let info = attributes(field, [kAXRoleAttribute, kAXIdentifierAttribute, kAXEnabledAttribute, kAXFocusedAttribute])
+        else { return false }
+        return info[0] as? String == role && info[1] as? String == identifier
+            && (info[2] as? NSNumber)?.boolValue == true && (info[3] as? NSNumber)?.boolValue == true
+    }
+
     /// Production entry point. A posted event can outlive this call, so the
     /// controller invalidates pending work as soon as a real input event arrives.
     static func replace(_ snapshot: EditorWord, with replacement: String, isCurrent: @escaping () -> Bool = { true },
                         completion: @escaping (Result<EditorWord, EditorEditFailure>) -> Void) {
         guard isCurrent() else { completion(.failure(.stale)); return }
         guard valid(replacement, for: snapshot) else { completion(.failure(.invalidReplacement)); return }
-        if let app = NSWorkspace.shared.frontmostApplication {
+        if let app = keyboardApplication() {
             let pid = app.processIdentifier
             var rootPID: pid_t = 0
             _ = AXUIElementGetPid(snapshot.root, &rootPID)
             // Scoped fixture roots must never redirect an edit to the user's front app.
             if CFEqual(snapshot.root, system) || rootPID == pid {
                 prepareFrontmostApplication()
-                // Word exposes its page body as an AXTextArea with read-only
-                // AXSelectedText but implements a direct range replacement.
-                let wordPage = wordApplication.map { isWordPage(snapshot.field, in: $0) } ?? false
+                if spotlightApplication != nil, preparedPID == pid, isSpotlightSearchField(snapshot.field) {
+                    // Spotlight styles its query and trailing delimiter separately. Edit
+                    // just the verified token, then restore the caret after the space.
+                    replaceVerified(snapshot, with: replacement, write: .selectedText,
+                                    ownsFocus: { focused(snapshot) }, isCurrent: isCurrent, completion: completion)
+                    return
+                }
+                let nativeEditor = rangeHost.flatMap { host in
+                    isRangeEditor(snapshot.field, in: host.application) ? host.kind : nil
+                }
+                // Word and Excel implement exact range edits. iWork and Messages
+                // expose setters which can leave the actual document untouched.
+                let nativeRange = nativeEditor == .word || nativeEditor == .excel
                 if snapshot.paragraphStart == nil, preparedPID == pid,
-                   wordPage || geckoApplication != nil || (preparedChromium && snapshot.touchesLineBreak) {
+                   nativeRange || geckoApplication != nil || (preparedChromium && snapshot.touchesLineBreak) {
                     // A key event in a rich-text composer can run its editing
                     // handlers at a Shift+Return boundary. Address the UTF-16
                     // range directly and leave the existing break in the document.
                     var names: CFArray?
                     guard AXUIElementCopyParameterizedAttributeNames(snapshot.field, &names) == .success,
                           (names as? [String])?.contains("AXReplaceRangeWithText") == true,
-                          (wordPage ? selectionWriter(snapshot.field) != nil : settable(snapshot.field, kAXSelectedTextAttribute)) else {
+                          (nativeRange ? selectionWriter(snapshot.field) != nil : settable(snapshot.field, kAXSelectedTextAttribute)) else {
                         completion(.failure(.notWritable)); return
                     }
+                    let cellOwner = nativeRange && rangeHost?.kind == .excel ? rangeHost?.application : nil
+                    let cellWindow = cellOwner.flatMap { relatedElement($0, kAXFocusedWindowAttribute) }
+                    func ownsFocus() -> Bool {
+                        guard keyboardApplication()?.processIdentifier == pid else { return false }
+                        if let cellOwner {
+                            guard let cellWindow, let current = relatedElement(cellOwner, kAXFocusedWindowAttribute),
+                                  CFEqual(current, cellWindow) else { return false }
+                        }
+                        return focused(snapshot)
+                    }
                     replaceVerified(snapshot, with: replacement, write: .replacementRange,
-                                    ownsFocus: { NSWorkspace.shared.frontmostApplication?.processIdentifier == pid && focused(snapshot) },
-                                    isCurrent: isCurrent, completion: completion)
+                                    ownsFocus: ownsFocus, isCurrent: isCurrent, completion: completion)
                     return
                 }
-                if preparedPID == pid, preparedChromium, let event = textEvent(replacement) {
+                if preparedPID == pid, preparedChromium || nativeEditor == .messages || nativeEditor?.isIWork == true,
+                   let event = textEvent(replacement) {
                     let owner = AXUIElementCreateApplication(pid)
                     func ownsFocus() -> Bool {
-                        guard !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+                        guard !app.isTerminated, keyboardApplication()?.processIdentifier == pid,
                               let global = focusIdentity(), CFEqual(global, snapshot.field) else { return false }
                         var fieldPID: pid_t = 0
                         guard AXUIElementGetPid(snapshot.field, &fieldPID) == .success, fieldPID > 0 else { return false }
                         if fieldPID == pid { return true }
                         // Remote web fields can belong to a renderer process.
-                        guard let current = attribute(owner, kAXFocusedUIElementAttribute),
+                        guard preparedChromium, let current = attribute(owner, kAXFocusedUIElementAttribute),
                               CFGetTypeID(current) == AXUIElementGetTypeID() else { return false }
                         return CFEqual(current, snapshot.field)
                     }
@@ -884,7 +1085,7 @@ enum FocusedEditor {
     }
 
     // Local fixture only. The test receives the event object and edits its own
-    // view. Production posts only to a verified, frontmost Chromium-family PID.
+    // view. Production posts only to the verified foreground editor's PID.
     static func testTextInput(_ snapshot: EditorWord, with text: String, isCurrent: @escaping () -> Bool = { true },
                               post: @escaping (CGEvent) -> Void,
                               completion: @escaping (Result<EditorWord, EditorEditFailure>) -> Void) {
@@ -1002,7 +1203,7 @@ enum FocusedEditor {
         return AXTextMarkerRangeCreate(nil, start, end)
     }
 
-    private static func documentLength(_ element: AXUIElement) -> Int? {
+    static func documentLength(_ element: AXUIElement) -> Int? {
         if let n = attribute(element, kAXNumberOfCharactersAttribute) as? NSNumber { return n.intValue }
         guard isWebDocument(element), let end = attribute(element, "AXEndTextMarker"),
               CFGetTypeID(end) == AXTextMarkerGetTypeID() else { return nil }
@@ -1055,7 +1256,7 @@ enum FocusedEditor {
             guard !IsSecureEventInputEnabled(), focusKind(field) == .editor else { return nil }
             return attribute(field, kAXValueAttribute) as? String
         }
-        guard preparedChromium, NSWorkspace.shared.frontmostApplication?.processIdentifier == preparedPID,
+        guard preparedChromium, keyboardApplication()?.processIdentifier == preparedPID,
               let documentLength else {
             return rangeString(field, range) {
                 plainValueSubstring(in: range, documentLength: documentLength, readValue: plainValue)
@@ -1077,7 +1278,7 @@ enum FocusedEditor {
     /// that removing exactly those breaks reproduces the *entire* range stream
     /// before using the text of one paragraph with its field-relative offsets.
     private static func flattenedParagraph(_ field: AXUIElement, length: Int, caret: Int) -> (start: Int, text: NSString)? {
-        guard preparedChromium, NSWorkspace.shared.frontmostApplication?.processIdentifier == preparedPID,
+        guard preparedChromium, keyboardApplication()?.processIdentifier == preparedPID,
               (1...16_384).contains(length), !IsSecureEventInputEnabled(),
               let value = attribute(field, kAXValueAttribute) as? String, value.utf16.count == length else { return nil }
         return flattenedParagraph(in: value, caret: caret, readRange: { rangeString(field, $0) })

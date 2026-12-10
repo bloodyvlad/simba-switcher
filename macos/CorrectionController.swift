@@ -169,6 +169,13 @@ private enum TypingAnchor {
         return observed
     }
 
+    func documentWasShortened(past previous: Self) -> Bool {
+        guard case let .accessibility(field, caret?, _) = self,
+              let oldCaret = previous.caret, caret < oldCaret, sameOwner(as: previous),
+              let length = FocusedEditor.documentLength(field) else { return false }
+        return caret >= 0 && caret <= length && length < oldCaret
+    }
+
     func completedWord(count: Int, later: Self?, navigated: Bool, destination: Self?, minimumStart: Int, afterArrowEdit: Bool) -> CorrectionWord? {
         let word: CorrectionWord, start: Int, nextBoundary: Bool
         switch self {
@@ -385,6 +392,12 @@ final class CorrectionController {
                     if let old = anchor, !old.sameOwner(as: observed) {
                         typedCount = 0; anchor = nil; laterAnchor = nil; destination = nil
                     }
+                    // A chat can clear its composer without changing focus. If its old
+                    // caret no longer fits in the document, this is a new typing run.
+                    if let old = previousBoundary, observed.documentWasShortened(past: old.owner) {
+                        previousBoundary = nil; ambiguous = nil; destination = nil
+                        anchor = nil; laterAnchor = nil
+                    }
                     if observed.fresh && typedCount == 0 { destination = observed }
                     if anchor?.caret == nil { anchor = observed } else { laterAnchor = observed }
                 }
@@ -413,7 +426,9 @@ final class CorrectionController {
             if let owner {
                 if let old = previousBoundary, owner.sameOwner(as: old.owner) { minimumStart = old.minimumStart }
                 if count > 0, let caret = owner.caret ?? later?.caret, caret >= 0, caret < Int.max {
-                    previousBoundary = (owner: owner, minimumStart: max(minimumStart, caret + 1))
+                    if caret + 1 > minimumStart {
+                        previousBoundary = (owner: owner, minimumStart: caret + 1)
+                    }
                 }
             }
             typedCount = 0; anchor = nil; laterAnchor = nil; navigated = false; destination = nil

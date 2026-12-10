@@ -7,8 +7,8 @@
   <key>CFBundleExecutable</key><string>OTCSwitcher</string>
   <key>CFBundleIdentifier</key><string>com.otcsoft.switcher</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.7.5</string>
-  <key>CFBundleVersion</key><string>39</string>
+  <key>CFBundleShortVersionString</key><string>0.7.6</string>
+  <key>CFBundleVersion</key><string>40</string>
   <key>SUFeedURL</key><string>https://github.com/bloodyvlad/simba-switcher/releases/latest/download/appcast.xml</string>
   <key>SUPublicEDKey</key><string>kPKSUr5vmcugv9F5slnZ9oeotvcxxoy5/LnGoAq1MFw=</string>
   <key>SURequireSignedFeed</key><true/>
