@@ -127,6 +127,9 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         controller.contextChanged()
     }
     @objc private func sourceChanged(_ notification: Notification) {
+        // Capture the source before the deferred editor callback. A focus
+        // change can leave that callback without an active editor.
+        if preferences.mode != .disabled { layouts.observeCurrent() }
         mascot.inputSourceChanged()
         DispatchQueue.main.async { [weak self] in self?.controller.inputSourceChanged() }
     }

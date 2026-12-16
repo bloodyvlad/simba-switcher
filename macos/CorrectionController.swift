@@ -553,8 +553,7 @@ final class CorrectionController {
         let prior = ambiguous
         ambiguous = nil
         if manual {
-            let order = word.hasSelection ? layouts.selectionCycle(from: source, selected: selected)
-                : layouts.lastWordCycle(from: source, selected: selected)
+            let order = layouts.manualCycle(from: source, selected: selected)
             guard order.count >= 2 else { manualStatus = "Choose at least two available layouts"; return false }
             let cycle = LayoutCycle(original: word.text, order: order, fromSelection: word.hasSelection)
             return report(advance(word, from: source.id, cycle: cycle, success: cycle.status), success: cycle.status)
@@ -651,7 +650,7 @@ final class CorrectionController {
     // For all other layouts, reinterpret the keys from the user's original word.
     private func cycleForAutomaticEdit(_ old: Receipt) -> LayoutCycle? {
         guard let active = layouts.current(), active.id == old.displayedLayout else { return nil }
-        let order = layouts.lastWordCycle(from: active, selected: selected, previous: old.restoreLayout)
+        let order = layouts.manualCycle(from: active, selected: selected, previous: old.restoreLayout)
         let originalLayout = old.isUndo ? old.restoreLayout : old.displayedLayout
         guard order.count >= 2, old.displayedLayout == old.restoreLayout || order[1].id == old.restoreLayout,
               let origin = order.firstIndex(where: { $0.id == originalLayout }) else { return nil }

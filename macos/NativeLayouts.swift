@@ -314,7 +314,7 @@ final class NativeLayouts {
 
     /// Start with the previous enabled layout, then continue around the system list.
     /// The caller keeps this snapshot while selecting each destination updates history.
-    func lastWordCycle(from source: InputLayout, selected: Set<String>, previous: String? = nil) -> [InputLayout] {
+    func manualCycle(from source: InputLayout, selected: Set<String>, previous: String? = nil) -> [InputLayout] {
         let order = selectionCycle(from: source, selected: selected)
         let destinations = order.dropFirst()
         func eligible(_ id: String) -> Bool { id != source.id && selected.contains(id) }

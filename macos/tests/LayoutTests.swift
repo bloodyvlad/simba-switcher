@@ -19,7 +19,7 @@ struct LayoutTests {
             "fr": "TGV bibliothèque",
             "pt": "CPF liquidificador",
             "pl": "ZUS robisz matka hello world hi",
-            "uk": "ГШ ЗСУ апдейт апдейтнуть апдейтнути апдейтнули чекнуть лайкнуть гуглить будемо робити цю било он купувати пішла м'ясо реліз сир тікетах",
+            "uk": "світчер ГШ ЗСУ апдейт апдейтнуть апдейтнути апдейтнули чекнуть лайкнуть гуглить будемо робити цю било он купувати пішла м'ясо реліз сир тікетах",
             "ru": "ООН ОЙ сзг клуб ну давай било пошла мясом их релиз сыр"
         ]
         let store = DictionaryStore(catalog: fixtures.keys.map(DictionaryEntry.local), directory: directory)
@@ -48,7 +48,7 @@ struct LayoutTests {
         order = [us.id, pl.id, uk.id, ruPC.id]
         layouts.refreshOrder()
         precondition(Array(layouts.inSystemOrder.prefix(4)).map(\.id) == order)
-        precondition(layouts.lastWordCycle(from: uk, selected: four) == [uk, ruPC, us, pl])
+        precondition(layouts.manualCycle(from: uk, selected: four) == [uk, ruPC, us, pl])
         let three: Set<String> = [us.id, uk.id, ru.id]
         let five: Set<String> = [us.id, es.id, de.id, uk.id, ru.id]
 
@@ -319,6 +319,15 @@ struct LayoutTests {
         // of the actual winning layout, including in unselected manual mode.
         layouts.observe(ruPC)
         layouts.observe(us)
+        // A Ukrainian download alone used to pull Russian свитчер away
+        // from the active keyboard and win even with Russian first in history.
+        expect("свитчер", ruPC, four, nil)
+        expect("«Свитчерами!»", ruPC, four, nil)
+        expect("світчер", uk, four, nil)
+        expect("cdbnxth", us, four, ruPC, "свитчер")
+        expect("Cdbnxth!", us, four, ruPC, "Свитчер!")
+        expect("cdbnxth", us, [us.id, uk.id], uk, "світчер")
+        expect("ghsdbn", us, four, uk, "привіт")
         expect("b", us, four, ruPC, "и")
         expect("ns", us, four, ruPC, "ты")
         expect("ns", us, four, ruPC, "ты", true)
@@ -332,6 +341,9 @@ struct LayoutTests {
         layouts.observe(uk)
         layouts.observe(us)
         expect("b", us, four, uk, "і")
+        expect("cdbnxth", us, four, uk, "світчер")
+        expect("свитчер", ruPC, four, nil)
+        expect("світчерами", uk, four, nil)
         expect("ns", us, four, uk, "ти")
         expect("njve", us, four, uk, "тому")
         expect("тому", uk, four, nil)
@@ -345,20 +357,20 @@ struct LayoutTests {
         precondition(layouts.selectionCycle(from: us, selected: [us.id, "absent"]).isEmpty)
 
         let priorHistory = defaults.stringArray(forKey: "recentInputSourceIDs")
-        precondition(layouts.lastWordCycle(from: us, selected: four) == [us, uk, ruPC, pl])
-        precondition(layouts.lastWordCycle(from: us, selected: four, previous: ruPC.id) == [us, ruPC, pl, uk])
+        precondition(layouts.manualCycle(from: us, selected: four) == [us, uk, ruPC, pl])
+        precondition(layouts.manualCycle(from: us, selected: four, previous: ruPC.id) == [us, ruPC, pl, uk])
         for ineligible in [us.id, es.id, "missing-layout"] {
-            precondition(layouts.lastWordCycle(from: us, selected: four, previous: ineligible) == [us, uk, ruPC, pl])
+            precondition(layouts.manualCycle(from: us, selected: four, previous: ineligible) == [us, uk, ruPC, pl])
         }
-        precondition(layouts.lastWordCycle(from: us, selected: [us.id, ruPC.id, pl.id]) == [us, ruPC, pl])
-        precondition(layouts.lastWordCycle(from: ruPC, selected: [us.id, ruPC.id]) == [ruPC, us])
-        precondition(layouts.lastWordCycle(from: ru, selected: four).isEmpty)
-        precondition(layouts.lastWordCycle(from: us, selected: [us.id, "absent"]).isEmpty)
+        precondition(layouts.manualCycle(from: us, selected: [us.id, ruPC.id, pl.id]) == [us, ruPC, pl])
+        precondition(layouts.manualCycle(from: ruPC, selected: [us.id, ruPC.id]) == [ruPC, us])
+        precondition(layouts.manualCycle(from: ru, selected: four).isEmpty)
+        precondition(layouts.manualCycle(from: us, selected: [us.id, "absent"]).isEmpty)
         precondition(defaults.stringArray(forKey: "recentInputSourceIDs") == priorHistory)
         // Old preference files may repeat a layout or include one that was removed.
         defaults.set(["absent", us.id, uk.id, uk.id, us.id], forKey: "recentInputSourceIDs")
         let repeats = NativeLayouts(includeDisabledForTesting: true, defaults: defaults, dictionaries: store, readOrder: { _ in order })
-        precondition(repeats.lastWordCycle(from: us, selected: four) == [us, uk, ruPC, pl])
+        precondition(repeats.manualCycle(from: us, selected: four) == [us, uk, ruPC, pl])
 
         func forced(_ word: String, _ source: InputLayout, _ target: InputLayout, _ text: String?) {
             let answer = layouts.convertSelection(word: word, in: [source, target], to: target)

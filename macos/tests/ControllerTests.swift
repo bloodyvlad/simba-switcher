@@ -21,7 +21,7 @@ final class NativeLayouts {
         guard valid.count == selected.count, let start = valid.firstIndex(of: source.id) else { return [] }
         return (Array(valid[start...]) + Array(valid[..<start])).map(InputLayout.init(id:))
     }
-    func lastWordCycle(from source: InputLayout, selected: Set<String>, previous: String? = nil) -> [InputLayout] {
+    func manualCycle(from source: InputLayout, selected: Set<String>, previous: String? = nil) -> [InputLayout] {
         let other = selectionCycle(from: source, selected: selected).dropFirst()
         let preferred = previous.flatMap { id in other.contains(where: { $0.id == id }) ? id : nil } ?? previousID
         guard let index = other.firstIndex(where: { $0.id == preferred }) else {
@@ -348,21 +348,21 @@ enum SublimeBridge {
         for automatic in [true, false] {
             let (control, layouts) = make(automatic)
             layouts.order = ["en", "pl", "uk", "ru"]
-            layouts.previousID = "ru" // Explicit selections follow system order, regardless of the last layout.
+            layouts.previousID = "ru" // The previous layout wins, then the rest follow system order.
             control.configure(selected: Set(layouts.order), automatic: automatic, enabled: true)
             control.isLearnedExclusion = { _ in true }
             let original = "b? 🙂 b"
             FocusedEditor.text = original
             FocusedEditor.selected = true
             FocusedEditor.collapseAfterWrite = true
-            for (expectedID, expected) in [("pl", original), ("uk", "і, 🙂 і"), ("ru", "и, 🙂 и"), ("en", original)] {
+            for (expectedID, expected) in [("ru", "и, 🙂 и"), ("pl", original), ("uk", "і, 🙂 і"), ("en", original)] {
                 precondition(control.toggleCurrentWord() && layouts.active == expectedID && FocusedEditor.text == expected)
                 // A menu reorder, including swaps caused by source recency, must not change an open cycle.
                 layouts.order = ["en", "uk", "ru", "pl"]
             }
             precondition(layouts.renderedFrom.allSatisfy { $0.0 == "en" && $0.1 == original })
-            precondition(FocusedEditor.writes == 3 && layouts.dictionaryCalls == 0 && !control.canKeepForcedWord)
-            precondition(control.undo() && layouts.active == "ru" && FocusedEditor.text == "и, 🙂 и")
+            precondition(FocusedEditor.writes == 4 && layouts.dictionaryCalls == 0 && !control.canKeepForcedWord)
+            precondition(control.undo() && layouts.active == "uk" && FocusedEditor.text == "і, 🙂 і")
             precondition(control.toggleCurrentWord() && layouts.active == "en" && FocusedEditor.text == original)
         }
 
@@ -382,7 +382,9 @@ enum SublimeBridge {
         strokes(control); FocusedEditor.trailing = " "; control.handle(.space)
         precondition(layouts.active == "ru" && FocusedEditor.text == "привет")
         FocusedEditor.trailing = ""; FocusedEditor.selected = true
+        precondition(control.toggleCurrentWord() && layouts.active == "en" && FocusedEditor.text == "ghbdtn")
         precondition(control.toggleCurrentWord() && layouts.active == "uk" && FocusedEditor.text == "прівет")
+        precondition(control.toggleCurrentWord() && layouts.active == "ru" && FocusedEditor.text == "привет")
 
         // Consecutive physical taps during one asynchronous edit all belong to the same span.
         (control, layouts) = make(true)

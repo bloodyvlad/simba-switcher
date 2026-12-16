@@ -27,8 +27,8 @@ class FormTests(unittest.TestCase):
         for code, words in forms.items():
             stored = (DATA / "forms" / (code + ".txt")).read_text(encoding="utf-8").splitlines()
             self.assertEqual(sorted(words), stored)
-        self.assertTrue({"тикетах", "деплоями", "багах", "вайбовый", "лайкнёшь"} <= forms["ru"])
-        self.assertTrue({"тікетах", "комітів", "вайбовий", "лайкнеш"} <= forms["uk"])
+        self.assertTrue({"свитчер", "свитчерами", "тикетах", "деплоями", "багах", "вайбовый", "лайкнёшь"} <= forms["ru"])
+        self.assertTrue({"світчер", "світчерами", "тікетах", "комітів", "вайбовий", "лайкнеш"} <= forms["uk"])
         self.assertFalse({"тікетах", "тикетых", "багы"} & forms["ru"])
         self.assertFalse({"тикетах", "тикетов", "коммитами"} & forms["uk"])
 

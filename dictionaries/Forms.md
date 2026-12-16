@@ -7,8 +7,8 @@ Simba generates two kinds of vocabulary before packaging. Typing only requires e
 
 | Language | Table spellings | Slang or informal | Technical or scientific | Reviewed family spellings | Combined unique spellings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Russian | 546,154 | 70,548 | 33,777 | 947 | 546,536 |
-| Ukrainian | 308,576 | 25,072 | 15,384 | 480 | 308,936 |
+| Russian | 546,154 | 70,548 | 33,777 | 957 | 546,546 |
+| Ukrainian | 308,576 | 25,072 | 15,384 | 491 | 308,947 |
 
 The two topic counts are overlapping subsets of the table spellings. They include inflections of words with at least one qualifying sense. Counts include overlap with other Simba dictionaries. Neither language has complete coverage of new slang, specialized terminology or every inflection.
 

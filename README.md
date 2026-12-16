@@ -1,12 +1,12 @@
 # Simba Switcher
 
-**[Download Simba Switcher 0.7.7 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.7/Simba-Switcher-0.7.7-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
+**[Download Simba Switcher 0.7.8 for Apple silicon](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.7.8/Simba-Switcher-0.7.8-macos-arm64.dmg)** · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
 
 Requires macOS 13 or later. Open the notarized DMG, drag Simba Switcher to Applications, then launch it and grant Accessibility access when prompted.
 
-**Already using 0.7.0?** Install 0.7.7 once to enable in-app updates. Simba checks GitHub Releases every four hours while running by default. Change automatic checks and opt into silent installation in **Settings → General**. **Check for Updates…** remains available in the menu bar.
+**Already using 0.7.0?** Install 0.7.8 once to enable in-app updates. Simba checks GitHub Releases every four hours while running by default. Change automatic checks and opt into silent installation in **Settings → General**. **Check for Updates…** remains available in the menu bar.
 
-Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears for Settings and available updates. By default, tap Right Option to cycle the last word or selected text through your enabled layouts. For the last word, the first tap uses the previous layout or restores an automatic correction. See the [macOS setup and test guide](macos/README.md).
+Simba Switcher corrects words using your selected macOS keyboard layouts. The menu-bar cat presses its key when the layout changes and curls up when automatic switching is filtered or switching is disabled. Settings contains the app and word lists, layout preferences and login option. The Dock icon appears for Settings and available updates. By default, tap Right Option to cycle the last word or selected text through your enabled layouts. The first tap tries the previous enabled layout, or restores an automatic correction on the last word. See the [macOS setup and test guide](macos/README.md).
 
 **Russian and Ukrainian word forms**. The app includes [offline inflections](dictionaries/Forms.md) for ordinary words, technical terms and slang. For example, `тикетах` stays Russian and `тікетах` stays Ukrainian. No dictionary download is required for these checks. In **Settings → Dictionaries → + Add dictionary**, search for Russian to add RusSpell, [Russian Wiktionary](dictionaries/Russian-Wiktionary.md), or both. Each installs separately and works offline.
 
