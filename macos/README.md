@@ -1,6 +1,6 @@
 # Simba Switcher for macOS
 
-Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.6 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
+Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.7.7 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
 
 ## First run
 
@@ -58,6 +58,8 @@ If you hide the icon, Simba keeps running. Open Simba Switcher from Applications
 When you enable a new language in **Settings → General**, Simba offers its downloadable dictionary if it is missing. **Not Now** keeps the language enabled. You can install the dictionary later.
 
 In **Settings → Dictionaries**, choose **+ Add dictionary**. Your selected languages appear first. Search for a language and press **Download**. Simba shows download progress, then **Preparing…** while it verifies the file and builds the index. **Ready** shows the number of unique spellings. You can cancel, retry or remove a pack. Removing a downloaded pack leaves the built-in vocabulary, your exclusions and your overrides intact.
+
+Russian and Ukrainian also include [pre-generated word forms](../dictionaries/Forms.md) for ordinary vocabulary, technical terms and slang. They work offline without additional downloads.
 
 For Russian, the main download is Danakt. RusSpell and [Russian Wiktionary](../dictionaries/Russian-Wiktionary.md) are optional supplements for words of at least four letters. You can install or remove either independently. They share the Russian layout and leave the built-in short-word rules in place.
 

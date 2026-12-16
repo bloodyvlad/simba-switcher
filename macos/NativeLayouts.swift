@@ -175,6 +175,7 @@ final class NativeLayouts {
     private var sources: [String: TISInputSource] = [:]
     private var tables: [String: KeyTable] = [:]
     private let dictionaries: DictionaryStore
+    private let sourceForms: [String: LocalDictionary]
     private let includeDisabled: Bool
     private let defaults: UserDefaults
     private var recent: [String]
@@ -182,8 +183,18 @@ final class NativeLayouts {
 
     init(includeDisabledForTesting: Bool = false, defaults: UserDefaults = .standard,
          dictionaries: DictionaryStore = .shared,
+         formsDirectory: URL? = Bundle.main.resourceURL,
          readOrder: @escaping ([InputLayout]) -> [String] = SystemInputOrder.read(installed:)) {
         self.dictionaries = dictionaries
+        // Verify each immutable index once, before the keyboard listener runs.
+        // Keep this separate from removable packs and their readiness state.
+        var forms: [String: LocalDictionary] = [:]
+        if let formsDirectory {
+            for language in ["ru", "uk"] {
+                forms[language] = LocalDictionary(formsDirectory.appendingPathComponent(language + ".fst"))
+            }
+        }
+        sourceForms = forms
         includeDisabled = includeDisabledForTesting
         self.defaults = defaults
         self.readOrder = readOrder
@@ -642,6 +653,9 @@ final class NativeLayouts {
         // case-aware core vocabulary. Downloaded lists often include initials.
         guard word.count > 1 || languageBits[language] == nil else { return false }
         if !dictionaries.contains(word, language: language) {
+            // A broad spelling table may veto an automatic change, but must
+            // never select another layout or validate a replacement itself.
+            if use == .source, sourceForms[language]?.contains(word) == true { return true }
             // Broad spelling lists include other languages, notably Ukrainian
             // forms such as будемо. Extra packs cannot veto a strong Ukrainian
             // reading or turn initials and foreign terms into Russian words.

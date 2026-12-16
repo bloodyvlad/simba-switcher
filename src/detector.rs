@@ -29,6 +29,14 @@ impl Detector {
                         .split_whitespace()
                         .map(str::to_owned),
                 );
+                // Only reviewed families can authorize a replacement. The much
+                // broader Wiktionary tables are source protection in the app.
+                let generated = if layout == Layout::Ru {
+                    include_str!("../dictionaries/forms/ru.txt")
+                } else {
+                    include_str!("../dictionaries/forms/uk.txt")
+                };
+                vocabulary.extend(generated.split_whitespace().map(str::to_owned));
             }
             if layout == Layout::Ru {
                 vocabulary.extend(
@@ -481,6 +489,24 @@ mod tests {
         assert_eq!(detector.decide(Ru, "UI"), None);
         assert_eq!(detector.decide(Ru, "UX"), None);
         assert_eq!(Detector::new(vec![Ru, Uk]).unwrap().decide(Ru, "UI"), None);
+    }
+
+    #[test]
+    fn generated_families_follow_their_own_keyboard() {
+        let detector = Detector::new(vec![En, Ru, Uk]).unwrap();
+        for (language, other, keys, expected) in [
+            (Ru, Uk, "nbrtnf[", "тикетах"),
+            (Uk, Ru, "nsrtnf[", "тікетах"),
+            (Ru, Uk, "rjvvbnfvb", "коммитами"),
+            (Uk, Ru, "rjvsnfvb", "комітами"),
+        ] {
+            assert_eq!(detector.decide_with_recent(language, keys, &[other]), None);
+            assert_eq!(
+                detector.decide_with_recent(En, keys, &[language]),
+                Some((language, expected.into()))
+            );
+        }
+        assert_eq!(detector.decide(En, "nbrtns["), None);
     }
 
     #[test]

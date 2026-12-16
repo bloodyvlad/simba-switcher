@@ -19,7 +19,7 @@ struct LayoutTests {
             "fr": "TGV bibliothèque",
             "pt": "CPF liquidificador",
             "pl": "ZUS robisz matka hello world hi",
-            "uk": "ГШ ЗСУ апдейт апдейтнуть апдейтнути апдейтнули чекнуть лайкнуть гуглить будемо робити цю било он купувати пішла м'ясо реліз сир",
+            "uk": "ГШ ЗСУ апдейт апдейтнуть апдейтнути апдейтнули чекнуть лайкнуть гуглить будемо робити цю било он купувати пішла м'ясо реліз сир тікетах",
             "ru": "ООН ОЙ сзг клуб ну давай било пошла мясом их релиз сыр"
         ]
         let store = DictionaryStore(catalog: fixtures.keys.map(DictionaryEntry.local), directory: directory)
@@ -34,7 +34,8 @@ struct LayoutTests {
         }
         precondition(fixtures.keys.allSatisfy(store.isReady))
         var order: [String] = []
-        let layouts = NativeLayouts(includeDisabledForTesting: true, defaults: defaults, dictionaries: store, readOrder: { _ in order })
+        let layouts = NativeLayouts(includeDisabledForTesting: true, defaults: defaults, dictionaries: store,
+                                    formsDirectory: URL(fileURLWithPath: "dictionaries/forms"), readOrder: { _ in order })
         func apple(_ name: String) -> InputLayout {
             guard let value = layouts.installed.first(where: { $0.id == "com.apple.keylayout." + name })
             else { fatalError("Missing standard macOS layout: \(name)") }
@@ -214,6 +215,23 @@ struct LayoutTests {
             expect(word, uk, four, nil)
         }
         expect("апдейтнул", uk, four, ruPC, "апдейтнул")
+        for word in ["тикетах", "«Тикетах!»", "тикетами", "коммитах", "кринжовый"] {
+            expect(word, ruPC, four, nil)
+        }
+        for word in ["тікетах", "Тікетами!", "комітах", "кринжовий"] {
+            expect(word, uk, four, nil)
+        }
+        expect("nbrtnf[", us, [us.id, ruPC.id], ruPC, "тикетах")
+        expect("nbrtnf[", us, [us.id, uk.id], uk, "тікетах")
+        expect("nsrtnf[", us, [us.id, ukPC.id], ukPC, "тікетах")
+        // Broad table entries never authorize changes on their own.
+        for (language, word) in [("ru", "компьютерами"), ("uk", "мікроскопами")] {
+            precondition(layouts.dictionaryAttests(word, language: language, as: .source))
+            precondition(!layouts.dictionaryAttests(word, language: language, as: .target))
+        }
+        precondition(!layouts.dictionaryAttests("мікроскопами", language: "ru", as: .source))
+        precondition(!layouts.dictionaryAttests("компьютерами", language: "uk", as: .source))
+        precondition(!layouts.dictionaryAttests("тикетых", language: "ru", as: .source))
         expect("fgltqnyenm", us, [us.id, ruPC.id], ruPC, "апдейтнуть")
         for word in ["апдейтнути", "будемо", "тестити", "робити", "цю", "ти", "«цю?!»", "Будемо"] {
             expect(word, ruPC, four, uk, word)

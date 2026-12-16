@@ -15,6 +15,8 @@ Each link below identifies a specific release or repository revision. The catalo
 
 ## Built-in technical vocabulary
 
+Russian and Ukrainian also include [pre-generated word forms](Forms.md) for ordinary vocabulary, technical terms and slang. They work offline without additional downloads.
+
 Simba adds [Russian technical terms](ru.tech.txt) and [spellings shared by Russian and Ukrainian](ru-uk.tech.txt) to the built-in vocabulary at startup. These are curated word forms. They can validate a correction from another keyboard and keep an already valid word on its current layout. The downloaded dictionaries and personal exclusions remain independent.
 
 ## Layouts awaiting a suitable source
