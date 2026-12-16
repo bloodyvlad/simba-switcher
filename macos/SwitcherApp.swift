@@ -33,7 +33,12 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var menuTracking = false
     private var feedback: String?
 
+    private var grant = EditorGrant.none
+    private var access = SwitcherAccess.disabled
+    private var guidingSetup = false
+
     private var currentEditor: Bool {
+        guard grant.allows(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) else { return false }
         guard let app = focusedApp, app.processIdentifier != getpid(), app.bundleIdentifier != nil else { return false }
         return FocusedEditor.keyboardApplication()?.processIdentifier == app.processIdentifier
     }
@@ -103,6 +108,9 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         center.addObserver(self, selector: #selector(sourcesChanged),
                            name: .init(kTISNotifyEnabledKeyboardInputSourcesChanged as String), object: nil)
         sync()
+        if access.needsSetup && !defaults.bool(forKey: "shownAccessSetup") {
+            DispatchQueue.main.async { [weak self] in self?.showAccessSetup() }
+        }
         permissionTimer = .scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
             self?.sync()
         }
@@ -111,7 +119,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showSettings()
+        if access.needsSetup { showAccessSetup() } else { showSettings() }
         return false
     }
 
@@ -143,8 +151,12 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func handle(_ action: KeyboardAction, pid: pid_t) {
         // The monitor has just verified this PID; activation can follow its first keystroke.
-        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-              let owner = FocusedEditor.keyboardApplication() else { return }
+        guard let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier == pid else { return }
+        if !grant.allows(front.bundleIdentifier) {
+            if focusedApp?.processIdentifier != pid { sync() }
+            guard grant.allows(front.bundleIdentifier) else { return }
+        }
+        guard let owner = FocusedEditor.keyboardApplication(), grant.allows(owner.bundleIdentifier) else { return }
         if focusedApp?.processIdentifier != owner.processIdentifier { sync() }
         guard activePolicy.manual, focusedApp?.processIdentifier == owner.processIdentifier else { return }
         controller.handle(action)
@@ -156,7 +168,8 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if item.isVisible != visible { item.isVisible = visible }
         mascot.setMenuStyle(preferences.menuBarIconStyle)
         let workspaceApp = NSWorkspace.shared.frontmostApplication
-        let accessibility = mode != .disabled && AXIsProcessTrusted()
+        grant = mode == .disabled ? .none : EditorGrant.current(for: workspaceApp?.bundleIdentifier)
+        let accessibility = grant.allows(workspaceApp?.bundleIdentifier)
         let frontmost = accessibility ? FocusedEditor.keyboardApplication() : workspaceApp
         let focusChanged = focusedApp?.processIdentifier != frontmost?.processIdentifier
         focusedApp = frontmost
@@ -176,27 +189,34 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             wordQueue.async { [wordList] in wordList.reload() }
         }
         let ids = mode == .disabled ? [] : selected
-        monitor.configure(hotkey: .current, manualEnabled: ids.count >= 2 && external != nil)
+        let hotkey = Hotkey.current
+        let permitted = accessibility && grant.allows(external?.bundleIdentifier)
+        monitor.configure(hotkey: hotkey, manualEnabled: permitted && ids.count >= 2 && external != nil)
         if accessibility {
             if !monitor.isRunning { _ = monitor.start() }
         } else if monitor.hasTap { monitor.stop() }
+        access = .resolve(disabled: mode == .disabled, grant: grant, running: monitor.isRunning,
+                          custom: hotkey.isCustom, canListen: CGPreflightListenEventAccess())
+        if guidingSetup && access != .editor && access != .limited {
+            guidingSetup = false
+            if access.shouldGuideToInput { SwitcherAccess.Pane.input.open() }
+        }
         controller.skipAfterLeftArrow = defaults.object(forKey: "skipAfterLeftArrow") as? Bool ?? true
         let policy = preferences.policy(for: external?.bundleIdentifier, selected: ids)
         if !focusChanged && policy != activePolicy { monitor.contextChanged() }
         activePolicy = policy
-        let enabled = accessibility && monitor.isRunning && policy.manual
+        let enabled = permitted && monitor.isRunning && policy.manual
         controller.configure(selected: ids, automatic: policy.automatic, enabled: enabled,
                              focusChanged: focusChanged || resetContext)
-        if focusChanged, let target = policy.focusLayout, accessibility, currentEditor,
+        if focusChanged, let target = policy.focusLayout, permitted, currentEditor,
            !IsSecureEventInputEnabled(), layouts.current()?.id != target { _ = layouts.select(target) }
         let state: String
         if mode == .disabled { state = L10n.text("Disabled") }
-        else if !accessibility { state = L10n.text("Allow Accessibility") }
-        else if !monitor.isRunning { state = L10n.text("Reconnect keyboard monitor") }
+        else if access.needsSetup { state = access.title }
         else if ids.count < 2 { state = L10n.text("Choose layouts") }
         else if mode == .automatic && !policy.automatic && external != nil { state = L10n.text("Manual in this app") }
         else { state = mode.title }
-        item.button?.title = mode != .disabled && (!accessibility || !monitor.isRunning) ? "!" : ""
+        item.button?.title = access.needsSetup ? "!" : ""
         item.button?.toolTip = L10n.format("Simba Switcher · %@", state)
         item.button?.setAccessibilityLabel(L10n.format("Simba Switcher, %@", state))
     }
@@ -207,27 +227,27 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         sync()
         menu.removeAllItems()
         let mode = preferences.mode
-        if mode != .disabled && !AXIsProcessTrusted() {
-            add(L10n.text("Allow Accessibility…"), #selector(accessibility), to: menu)
-            let help = submenu(L10n.text("Accessibility setup help"), in: menu)
-            add(L10n.text("If the previous version is already enabled,"), nil, to: help)
-            add(L10n.text("remove its entry with −, then choose Allow Accessibility… again."), nil, to: help)
-            help.addItem(.separator())
-            add(L10n.text("Open Accessibility Settings…"), #selector(accessibilitySettings), to: help)
+        if access.needsSetup {
+            if access == .reconnect {
+                add(L10n.text("Reconnect keyboard monitor"), #selector(reconnect), to: menu)
+            }
+            add(access == .reconnect ? L10n.text("Accessibility setup help") : access.title,
+                #selector(showAccessSetup), to: menu)
+            add(access.controlTitle, #selector(accessibilitySettings), to: menu)
+            if access.shouldGuideToInput {
+                add(L10n.text("Open Input Monitoring Settings…"), #selector(inputSettings), to: menu)
+            }
+            menu.addItem(.separator())
         }
-        if mode != .disabled && AXIsProcessTrusted() && !monitor.isRunning {
-            add(L10n.text("Reconnect keyboard monitor"), #selector(reconnect), to: menu)
-        }
-        if !menu.items.isEmpty { menu.addItem(.separator()) }
         if let feedback {
             add(L10n.text(feedback), nil, to: menu)
         }
-        if mode != .disabled {
+        if access == .ready {
             add(controller.manualStatus.map { L10n.format("Last action · %@", L10n.text($0)) }
                 ?? L10n.format("Waiting for %@", Hotkey.current.title), nil, to: menu)
         }
         let selectedIDs = selected
-        let enabled = monitor.isRunning && activePolicy.manual && currentEditor
+        let enabled = access == .ready && activePolicy.manual && currentEditor
         add(L10n.format("Cycle selection or last word    %@", Hotkey.current.title), #selector(performToggle), to: menu, enabled: enabled)
         add(L10n.text("Undo last replacement"), #selector(performUndo), to: menu, enabled: enabled && controller.canUndo)
         menu.addItem(.separator())
@@ -453,13 +473,31 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
     @objc private func reconnect() { sync() }
-    private func settings(_ url: String) { if let u = URL(string: url) { NSWorkspace.shared.open(u) } }
-    @objc private func accessibility() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+    @objc private func showAccessSetup() {
+        guard access.needsSetup, NSApp.modalWindow == nil else { return }
+        defaults.set(true, forKey: "shownAccessSetup")
+        let stage = access
+        let alert = NSAlert()
+        alert.messageText = stage.title
+        alert.informativeText = stage.instructions
+        alert.addButton(withTitle: stage.shouldGuideToInput
+            ? L10n.text("Open Input Monitoring Settings…") : stage.controlTitle)
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            if stage.shouldGuideToInput { inputSettings() } else { accessibilitySettings() }
+        default: break
+        }
     }
+
     @objc private func accessibilitySettings() {
-        settings("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        guidingSetup = access == .editor
+        SwitcherAccess.Pane.control.open()
+    }
+    @objc private func inputSettings() {
+        guidingSetup = false
+        SwitcherAccess.Pane.input.open()
     }
     @objc private func quit() { NSApp.terminate(nil) }
 }

@@ -6,6 +6,10 @@ checks="$PWD/target/macos/checks"
 mkdir -p "$checks"
 compile=(xcrun swiftc -swift-version 5 -warnings-as-errors -target "$(uname -m)-apple-macos13.0" macos/StrokeSelection.swift macos/Localization.swift)
 case "${1:-}" in
+    access)
+        "${compile[@]}" macos/SwitcherAccess.swift macos/tests/AccessTests.swift -o "$checks/access"
+        "$checks/access"
+        ;;
     updates)
         shift
         python3 macos/tests/check_updates.py "$@"
@@ -72,7 +76,7 @@ case "${1:-}" in
         "$checks/$1"
         ;;
     *)
-        echo "Usage: $0 editor|web|sublime|exclusions|hotkey|controls|modes|icon|settings|localization|layouts|dictionaries|updates" >&2
+        echo "Usage: $0 access|editor|web|sublime|exclusions|hotkey|controls|modes|icon|settings|localization|layouts|dictionaries|updates" >&2
         exit 2
         ;;
 esac

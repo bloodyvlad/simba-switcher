@@ -15,6 +15,7 @@
 "All except blacklist" = "All except blacklist";
 "Allow Accessibility" = "Allow Accessibility";
 "Allow Accessibility…" = "Allow Accessibility…";
+"Allow Input Monitoring" = "Allow Input Monitoring";
 "Approve in Login Items…" = "Approve in Login Items…";
 "Apps" = "Apps";
 "As typed" = "As typed";
@@ -50,6 +51,7 @@
 "Edit exclusion" = "Edit exclusion";
 "Edit override" = "Edit override";
 "Edit selected entry" = "Edit selected entry";
+"Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks." = "Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks.";
 "Enabled for" = "Enabled for";
 "Enter a single word of up to 96 characters in each word field." = "Enter a single word of up to 96 characters in each word field.";
 "Exclusions" = "Exclusions";
@@ -73,8 +75,11 @@
 "No entries" = "No entries";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Open Accessibility Settings…";
+"Open Device Control and Data Access…" = "Open Device Control and Data Access…";
+"Open Input Monitoring Settings…" = "Open Input Monitoring Settings…";
 "Open Keyboard Settings…" = "Open Keyboard Settings…";
 "Open Simba Switcher from Applications to return to Settings." = "Open Simba Switcher from Applications to return to Settings.";
+"Open System & App Protection Override…" = "Open System & App Protection Override…";
 "Original spelling" = "Original spelling";
 "Overrides" = "Overrides";
 "Paste" = "Paste";
@@ -93,6 +98,7 @@
 "Select All" = "Select All";
 "Select an enabled keyboard layout." = "Select an enabled keyboard layout.";
 "Selection changed during layout switching" = "Selection changed during layout switching";
+"Set up word replacement" = "Set up word replacement";
 "Settings could not be updated" = "Settings could not be updated";
 "Settings sections" = "Settings sections";
 "Settings…" = "Settings…";
@@ -101,6 +107,8 @@
 "Simba Switcher corrects words typed in the wrong keyboard layout." = "Simba Switcher corrects words typed in the wrong keyboard layout.";
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
+"Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications.";
+"Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data.";
 "Skip the word if Left Arrow was pressed before Space" = "Skip the word if Left Arrow was pressed before Space";
 "Spelling" = "Spelling";
 "Start at login" = "Start at login";
@@ -117,6 +125,7 @@
 "The editor did not confirm this word and Space" = "The editor did not confirm this word and Space";
 "The editor does not expose the required range or text setter" = "The editor does not expose the required range or text setter";
 "The focused field could not be verified as belonging to the foreground application" = "The focused field could not be verified as belonging to the foreground application";
+"The keyboard monitor could not start. Check the permissions below, then reconnect." = "The keyboard monitor could not start. Check the permissions below, then reconnect.";
 "The replacement is outside the supported text range" = "The replacement is outside the supported text range";
 "The requested input source could not be selected" = "The requested input source could not be selected";
 "The text could not be converted mechanically" = "The text could not be converted mechanically";
@@ -134,6 +143,7 @@
 "Waiting for the editor to deliver Space" = "Waiting for the editor to deliver Space";
 "Whitelist" = "Whitelist";
 "Whitelist only" = "Whitelist only";
+"Word replacement unavailable in this app" = "Word replacement unavailable in this app";
 "Word" = "Word";
 "Words" = "Words";
 "macOS could not prepare a complete Unicode text event" = "macOS could not prepare a complete Unicode text event";

@@ -15,6 +15,7 @@
 "All except blacklist" = "Tutte tranne quelle bloccate";
 "Allow Accessibility" = "Autorizza il controllo del Mac";
 "Allow Accessibility…" = "Autorizza il controllo del Mac…";
+"Allow Input Monitoring" = "Consenti monitoraggio input";
 "Approve in Login Items…" = "Autorizza in Elementi login…";
 "Apps" = "App";
 "As typed" = "Testo digitato";
@@ -50,6 +51,7 @@
 "Edit exclusion" = "Modifica esclusione";
 "Edit override" = "Modifica regola di sostituzione";
 "Edit selected entry" = "Modifica la voce selezionata";
+"Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks." = "Abilita Simba Switcher in Monitoraggio input per rilevare i tasti premuti. Se manca, aggiungilo con +. Riapri Simba se macOS lo richiede.";
 "Enabled for" = "Attiva per";
 "Enter a single word of up to 96 characters in each word field." = "Inserisci in ogni campo una sola parola di massimo 96 caratteri.";
 "Exclusions" = "Esclusioni";
@@ -73,8 +75,11 @@
 "No entries" = "Nessuna voce";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Apri impostazioni di Accessibilità…";
+"Open Device Control and Data Access…" = "Apri controllo dispositivo e accesso ai dati…";
+"Open Input Monitoring Settings…" = "Apri impostazioni monitoraggio input…";
 "Open Keyboard Settings…" = "Apri impostazioni tastiera…";
 "Open Simba Switcher from Applications to return to Settings." = "Per tornare alle impostazioni, apri Simba Switcher dalla cartella Applicazioni.";
+"Open System & App Protection Override…" = "Apri eccezioni alla protezione di sistema e app…";
 "Original spelling" = "Grafia originale";
 "Overrides" = "Regole di sostituzione";
 "Paste" = "Incolla";
@@ -93,6 +98,7 @@
 "Select All" = "Seleziona tutto";
 "Select an enabled keyboard layout." = "Seleziona un layout di tastiera attivo.";
 "Selection changed during layout switching" = "La selezione è cambiata durante il cambio di layout";
+"Set up word replacement" = "Configura sostituzione parole";
 "Settings could not be updated" = "Impossibile aggiornare le impostazioni";
 "Settings sections" = "Sezioni delle impostazioni";
 "Settings…" = "Impostazioni…";
@@ -101,6 +107,8 @@
 "Simba Switcher corrects words typed in the wrong keyboard layout." = "Simba Switcher corregge le parole digitate con il layout di tastiera sbagliato.";
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
+"Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba richiede il permesso di leggere e sostituire il testo nell’app attiva. Abilita Simba Switcher in Impostazioni di Sistema. Se manca, aggiungilo dalla cartella Applicazioni con +.";
+"Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba legge e sostituisce il testo nell’app attiva. Aggiungi Simba Switcher con +. Scegli le app e consenti sempre l’accesso. Ignorare le protezioni di sistema per tutte le app dà il controllo completo del Mac e l’accesso ai dati.";
 "Skip the word if Left Arrow was pressed before Space" = "Ignora la parola se prima di Spazio è stata premuta la freccia sinistra";
 "Spelling" = "Grafia";
 "Start at login" = "Avvia al login";
@@ -117,6 +125,7 @@
 "The editor did not confirm this word and Space" = "L’editor non ha confermato la parola e lo spazio successivo";
 "The editor does not expose the required range or text setter" = "L’editor non consente di accedere all’intervallo richiesto o di modificarne il testo";
 "The focused field could not be verified as belonging to the foreground application" = "Impossibile verificare che il campo attivo appartenga all’app in primo piano";
+"The keyboard monitor could not start. Check the permissions below, then reconnect." = "Impossibile avviare il monitoraggio della tastiera. Verifica i permessi e riprova.";
 "The replacement is outside the supported text range" = "La sostituzione supera l’intervallo di testo supportato";
 "The requested input source could not be selected" = "Impossibile selezionare la sorgente di input richiesta";
 "The text could not be converted mechanically" = "Impossibile convertire il testo in base alla posizione dei tasti";
@@ -134,6 +143,7 @@
 "Waiting for the editor to deliver Space" = "In attesa che l’editor inserisca lo spazio";
 "Whitelist" = "App consentite";
 "Whitelist only" = "Solo le app consentite";
+"Word replacement unavailable in this app" = "Sostituzione parole non disponibile in questa app";
 "Word" = "Parola";
 "Words" = "Parole";
 "macOS could not prepare a complete Unicode text event" = "macOS non è riuscito a preparare un evento di testo Unicode completo";
