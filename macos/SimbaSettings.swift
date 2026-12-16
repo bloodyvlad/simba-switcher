@@ -271,6 +271,12 @@ private struct GeneralSettings: View {
                     Button("Approve in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                         .controlSize(.small)
                 }
+                VStack(alignment: .leading, spacing: 5) {
+                    Button(SwitcherAccess.controlTitle) { SwitcherAccess.Pane.control.open() }
+                    Button("Open Automation Settings…") { SwitcherAccess.Pane.automation.open() }
+                }
+                .buttonStyle(.link)
+                .controlSize(.small)
             }
             Divider()
             UpdateSettings()

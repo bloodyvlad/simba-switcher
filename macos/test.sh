@@ -60,7 +60,7 @@ case "${1:-}" in
         sparkle="$(./macos/sparkle.sh)"
         "${compile[@]}" -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker "$sparkle" macos/AppUpdater.swift \
             -import-objc-header macos/NativeLexicon.h macos/{WordPunctuation,SystemInputOrder,DictionaryStore,NativeLayouts}.swift \
-            macos/{SwitchingPreferences,LayoutKeycap,MenuIconArtwork,WordOverrides,Hotkey,HotkeySettings,SimbaSettings,SettingsLists,DictionarySettings}.swift macos/tests/SettingsTests.swift \
+            macos/{SwitcherAccess,SwitchingPreferences,LayoutKeycap,MenuIconArtwork,WordOverrides,Hotkey,HotkeySettings,SimbaSettings,SettingsLists,DictionarySettings}.swift macos/tests/SettingsTests.swift \
             target/release/libotc_switcher.a -o "$checks/settings"
         "$checks/settings"
         ;;

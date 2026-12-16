@@ -45,6 +45,7 @@
 "Cycled the selected text" = "Zmieniono układ zaznaczonego tekstu";
 "Developed by Vladyslav Lishafai, OTC Soft." = "Autor: Vladyslav Lishafai, OTC Soft.";
 "Disabled" = "Wyłączony";
+"Don’t Ask Again" = "Nie pytaj ponownie";
 "Earlier correction confirmed" = "Potwierdzono poprzednią korektę";
 "Edit" = "Edycja";
 "Edit confirmed; newer input cleared Undo" = "Potwierdzono zmianę. Po dalszym wpisywaniu nie można już jej cofnąć w Simbie";
@@ -52,6 +53,7 @@
 "Edit override" = "Edytuj regułę zamiany";
 "Edit selected entry" = "Edytuj zaznaczoną pozycję";
 "Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks." = "Włącz Simba Switcher w ustawieniach monitorowania wprowadzania, aby wykrywać naciśnięcia klawiszy. Jeśli aplikacji brakuje, dodaj ją przyciskiem +. Uruchom ją ponownie, jeśli macOS o to poprosi.";
+"Enable word replacement in %@?" = "Włączyć zamianę słów w aplikacji %@?";
 "Enabled for" = "Włączony dla";
 "Enter a single word of up to 96 characters in each word field." = "W każdym polu wyrazu wpisz jedno słowo o długości do 96 znaków.";
 "Exclusions" = "Wyjątki";
@@ -75,6 +77,7 @@
 "No entries" = "Brak pozycji";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Otwórz ustawienia dostępności…";
+"Open Automation Settings…" = "Otwórz ustawienia automatyzacji…";
 "Open Device Control and Data Access…" = "Otwórz sterowanie urządzeniem i dostęp do danych…";
 "Open Input Monitoring Settings…" = "Otwórz ustawienia monitorowania wprowadzania…";
 "Open Keyboard Settings…" = "Otwórz ustawienia klawiatury…";
@@ -93,6 +96,7 @@
 "Replace with" = "Zastąp przez";
 "Replacement" = "Zamiennik";
 "Replay the menu bar press" = "Powtórz naciśnięcie na pasku menu";
+"Request Access…" = "Poproś o dostęp…";
 "Restored the original word" = "Przywrócono pierwotne słowo";
 "Save" = "Zachowaj";
 "Select All" = "Zaznacz wszystko";
@@ -108,6 +112,7 @@
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
 "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba potrzebuje zgody na odczyt i zamianę tekstu w aktywnej aplikacji. Włącz Simba Switcher w Ustawieniach systemowych. Jeśli aplikacji brakuje, dodaj ją z folderu Aplikacje przyciskiem +.";
+"Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app." = "Simba potrzebuje zgody na odczyt i zamianę tekstu w tej aplikacji. Jeśli macOS nie wyświetli prośby, otwórz Ustawienia systemowe i kliknij ⓘ obok Simba Switcher, aby dodać aplikację.";
 "Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba odczytuje i zastępuje tekst w aktywnej aplikacji. Dodaj Simba Switcher przyciskiem +. Wybierz aplikacje i zezwól na dostęp w dowolnym momencie. Pominięcie ochrony systemu dla wszystkich aplikacji daje pełną kontrolę nad Makiem i dostęp do danych.";
 "Skip the word if Left Arrow was pressed before Space" = "Pomijaj słowo, jeśli przed spacją naciśnięto strzałkę w lewo";
 "Spelling" = "Pisownia";

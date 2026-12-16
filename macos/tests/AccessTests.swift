@@ -25,6 +25,10 @@ struct AccessTests {
         let permitted = EditorGrant.resolve(bundle: mail, trusted: true, scoped: true) { $0 == mail }
         precondition(permitted.allows(mail) && !permitted.allows(chrome))
         let missing = EditorGrant.resolve(bundle: chrome, trusted: false, scoped: true) { _ in false }
+        let scopedOnly = EditorGrant.resolve(bundle: chrome, trusted: false, scoped: true, knownApp: mail) { $0 == mail }
+        precondition(scopedOnly == .restricted && !scopedOnly.allows(chrome))
+        let revoked = EditorGrant.resolve(bundle: chrome, trusted: false, scoped: true, knownApp: mail) { _ in false }
+        precondition(revoked == .none)
         func stage(_ grant: EditorGrant, running: Bool = false, custom: Bool = false,
                    listen: Bool = false, disabled: Bool = false) -> SwitcherAccess {
             SwitcherAccess.resolve(disabled: disabled, grant: grant, running: running,
@@ -32,6 +36,27 @@ struct AccessTests {
         }
         precondition(stage(missing) == .editor && stage(missing, listen: true) == .editor)
         precondition(stage(limited) == .limited && stage(limited, running: true) == .limited)
+        let suite = "SimbaAccessTests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let offers = AppAccessOffers(defaults: defaults)
+        precondition(!stage(limited).needsSetup && stage(missing).needsSetup)
+        for state: SwitcherAccess in [.ready, .disabled, .editor, .input, .reconnect] {
+            precondition(!offers.begin(chrome, access: state))
+        }
+        precondition(!offers.begin("com.apple.systempreferences", access: .limited))
+        precondition(!offers.begin("", access: .limited))
+        precondition(offers.shouldOffer(chrome, access: .limited))
+        precondition(offers.begin(chrome, access: .limited))
+        precondition(!offers.begin(chrome, access: .limited))
+        let reopened = AppAccessOffers(defaults: UserDefaults(suiteName: suite)!)
+        precondition(!reopened.begin(chrome, access: .limited))
+        precondition(reopened.begin(mail, access: .limited))
+        precondition(!reopened.shouldOffer(chrome, access: .limited))
+        let grantedLater = EditorGrant.resolve(bundle: chrome, trusted: true, scoped: true) { $0 == chrome }
+        precondition(stage(grantedLater, running: true) == .ready)
+        precondition(stage(grantedLater, listen: true).needsSetup)
+        precondition(stage(grantedLater).needsSetup)
         precondition(stage(full).shouldGuideToInput && stage(permitted).shouldGuideToInput)
         precondition(stage(full, custom: true) == .reconnect)
         precondition(stage(full, listen: true) == .reconnect)
@@ -43,6 +68,7 @@ struct AccessTests {
         precondition(!stage(missing, disabled: true).needsSetup)
         precondition(SwitcherAccess.Pane.input.url.query == "Privacy_ListenEvent")
         precondition(SwitcherAccess.Pane.control.url.query == "Privacy_Accessibility")
+        precondition(SwitcherAccess.Pane.automation.url.query == "Privacy_Automation")
         print("Verified first run, full and partial grants, listener recovery and disabled mode")
     }
 }

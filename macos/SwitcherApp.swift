@@ -36,6 +36,8 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var grant = EditorGrant.none
     private var access = SwitcherAccess.disabled
     private var guidingSetup = false
+    private lazy var accessOffers = AppAccessOffers(defaults: defaults)
+    private var pendingOffer: DispatchWorkItem?
 
     private var currentEditor: Bool {
         guard grant.allows(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) else { return false }
@@ -124,6 +126,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        pendingOffer?.cancel()
         permissionTimer?.invalidate()
         monitor.stop()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
@@ -179,7 +182,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let displayedApp = external?.bundleIdentifier ?? lastExternalApp?.bundleIdentifier
         if mode == .disabled {
             mascot.setRestingPose(.disabled)
-        } else if mode == .automatic, let displayedApp, !preferences.allowsAutomatic(in: displayedApp) {
+        } else if grant == .restricted || (mode == .automatic && displayedApp.map { !preferences.allowsAutomatic(in: $0) } == true) {
             mascot.setRestingPose(.filtered)
         } else {
             mascot.setRestingPose(.awake)
@@ -197,6 +200,11 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         } else if monitor.hasTap { monitor.stop() }
         access = .resolve(disabled: mode == .disabled, grant: grant, running: monitor.isRunning,
                           custom: hotkey.isCustom, canListen: CGPreflightListenEventAccess())
+        if focusChanged || access != .limited {
+            pendingOffer?.cancel()
+            pendingOffer = nil
+        }
+        if access == .limited, let external { scheduleAccessOffer(for: external) }
         if guidingSetup && access != .editor && access != .limited {
             guidingSetup = false
             if access.shouldGuideToInput { SwitcherAccess.Pane.input.open() }
@@ -212,7 +220,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
            !IsSecureEventInputEnabled(), layouts.current()?.id != target { _ = layouts.select(target) }
         let state: String
         if mode == .disabled { state = L10n.text("Disabled") }
-        else if access.needsSetup { state = access.title }
+        else if access.needsSetup || access == .limited { state = access.title }
         else if ids.count < 2 { state = L10n.text("Choose layouts") }
         else if mode == .automatic && !policy.automatic && external != nil { state = L10n.text("Manual in this app") }
         else { state = mode.title }
@@ -233,7 +241,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             }
             add(access == .reconnect ? L10n.text("Accessibility setup help") : access.title,
                 #selector(showAccessSetup), to: menu)
-            add(access.controlTitle, #selector(accessibilitySettings), to: menu)
+            add(SwitcherAccess.controlTitle, #selector(accessibilitySettings), to: menu)
             if access.shouldGuideToInput {
                 add(L10n.text("Open Input Monitoring Settings…"), #selector(inputSettings), to: menu)
             }
@@ -473,6 +481,44 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
     @objc private func reconnect() { sync() }
+    private func scheduleAccessOffer(for app: NSRunningApplication) {
+        guard pendingOffer == nil, app.activationPolicy == .regular,
+              let id = app.bundleIdentifier, accessOffers.shouldOffer(id, access: access) else { return }
+        // Let rapid app switches settle. Do not mark an app as prompted if
+        // it was only briefly active or is already authorized by this point.
+        let offer = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pendingOffer = nil
+            guard !self.menuTracking, NSApp.modalWindow == nil, !IsSecureEventInputEnabled(),
+                  !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier,
+                  EditorGrant.current(for: id) == .restricted,
+                  self.accessOffers.begin(id, access: self.access) else { return }
+            self.offerAccess(to: app, id: id)
+        }
+        pendingOffer = offer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: offer)
+    }
+
+    private func offerAccess(to app: NSRunningApplication, id: String) {
+        let alert = NSAlert()
+        alert.messageText = L10n.format("Enable word replacement in %@?", app.localizedName ?? id)
+        alert.informativeText = L10n.text("Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app.")
+        alert.addButton(withTitle: L10n.text("Request Access…"))
+        alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: SwitcherAccess.controlTitle)
+        NSApp.activate(ignoringOtherApps: true)
+        let response = alert.runModal()
+        if response == .alertThirdButtonReturn {
+            SwitcherAccess.Pane.control.open()
+            return
+        }
+        guard !app.isTerminated else { return }
+        if NSApp.isActive { app.activate(options: []) }
+        if response == .alertFirstButtonReturn && preferences.mode != .disabled {
+            EditorGrant.requestAccess(to: id)
+        }
+    }
+
     @objc private func showAccessSetup() {
         guard access.needsSetup, NSApp.modalWindow == nil else { return }
         defaults.set(true, forKey: "shownAccessSetup")
@@ -481,7 +527,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         alert.messageText = stage.title
         alert.informativeText = stage.instructions
         alert.addButton(withTitle: stage.shouldGuideToInput
-            ? L10n.text("Open Input Monitoring Settings…") : stage.controlTitle)
+            ? L10n.text("Open Input Monitoring Settings…") : SwitcherAccess.controlTitle)
         alert.addButton(withTitle: L10n.text("Cancel"))
         NSApp.activate(ignoringOtherApps: true)
         switch alert.runModal() {
