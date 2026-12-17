@@ -13,6 +13,12 @@ private final class ObservedTextView: NSTextView {
     var selectedTextAnswer: String?
 
     @available(macOS, deprecated: 10.10)
+    override func accessibilityIsAttributeSettable(_ attribute: NSAccessibility.Attribute) -> Bool {
+        if denySelectedTextSetter && attribute.rawValue == kAXSelectedTextAttribute { return false }
+        return super.accessibilityIsAttributeSettable(attribute)
+    }
+
+    @available(macOS, deprecated: 10.10)
     override func accessibilityParameterizedAttributeNames() -> [NSAccessibility.ParameterizedAttribute] {
         let names = super.accessibilityParameterizedAttributeNames()
         guard rangeSupport == .valueOnly else { return names }
@@ -271,7 +277,29 @@ enum EditorTests {
         check(window.makeFirstResponder(other), "move focus outside Telegram fixture")
         check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .telegramDesktop), "reject inactive Telegram composer")
         check(window.makeFirstResponder(editor), "restore Telegram fixture focus")
+        let qtPath = "Application.MainWindow.toolBar.QWidget.LineEdit"
+        editor.setAccessibilityIdentifier(qtPath)
+        check(FocusedEditor.isQtRangeEditor(nativeField, in: root), "editable Qt field supports exact range writes")
+        check(FocusedEditor.applicationEditor(under: nativeWindow, in: root).map { CFEqual($0, nativeField) } == true,
+              "Qt editor can be recovered from a focused window")
+        editor.setAccessibilityIdentifier("Application.MainWindow.passwordEdit")
+        check(FocusedEditor.focusIdentity(in: root) == nil, "password widget blocked before a text read")
+        editor.setAccessibilityIdentifier("Unrelated.LineEdit")
+        check(!FocusedEditor.isQtRangeEditor(nativeField, in: root), "no general range fallback for unrelated editors")
+        editor.setAccessibilityIdentifier(qtPath)
+        editor.isEditable = false
+        check(!FocusedEditor.isQtRangeEditor(nativeField, in: root), "read-only view cannot accept a Qt edit")
+        editor.isEditable = true
         editor.denySelectedTextSetter = false
+        check(!FocusedEditor.isQtRangeEditor(nativeField, in: root), "keep the normal setter when available")
+        let entry = "Application.MainWindow.EditEntryWidgetMain.qt_scrollarea_viewport.container."
+        check(FocusedEditor.allowsKeePassXCField("Application.MainWindow.toolBar.SearchWidget.searchEdit")
+              && FocusedEditor.allowsKeePassXCField(entry + "titleEdit")
+              && FocusedEditor.allowsKeePassXCField(entry + "notesEdit"), "known KeePassXC non-credential fields")
+        for id in [nil, entry + "passwordEdit.passwordEdit", entry + "usernameComboBox.QLineEdit",
+                   entry + "unknown", "Application.UnlockDialog.QLineEdit"] {
+            check(!FocusedEditor.allowsKeePassXCField(id), "reject credentials and unknown KeePassXC fields")
+        }
         editor.setAccessibilityIdentifier(nil)
         let rendered = "ghbdtn\nnext line"
         let flattened = "ghbdtnnext line" as NSString

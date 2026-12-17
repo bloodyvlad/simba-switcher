@@ -100,6 +100,7 @@ enum FocusedEditor {
     private static var preparedPID: pid_t?
     private static var accessibilityRecovery: AccessibilityRecovery?
     private static var preparedChromium = false
+    private static var preparedKeePassXC = false
     private static var geckoApplication: AXUIElement?
     enum RangeEditorHost: String {
         case word = "com.microsoft.Word"
@@ -167,6 +168,7 @@ enum FocusedEditor {
         guard !IsSecureEventInputEnabled(), let app = keyboardApplication(),
               preparedPID != app.processIdentifier, let bundle = app.bundleURL else { return }
         preparedPID = app.processIdentifier
+        preparedKeePassXC = app.bundleIdentifier == "org.keepassxc.keepassxc"
         spotlightApplication = isSpotlight(app) ? AXUIElementCreateApplication(app.processIdentifier) : nil
         let files = FileManager.default
         let frameworks = bundle.appendingPathComponent("Contents/Frameworks")
@@ -211,8 +213,18 @@ enum FocusedEditor {
 
     private enum FocusKind { case editor, container, textLeaf, blocked, unavailable }
 
+    // KeePassXC 2.8 exposes even its password editor as an ordinary Qt text
+    // field. Only recognize known non-credential controls, before reading text.
+    static func allowsKeePassXCField(_ identifier: String?) -> Bool {
+        guard let identifier else { return false }
+        return identifier == "Application.MainWindow.toolBar.SearchWidget.searchEdit"
+            || identifier.hasSuffix(".EditEntryWidgetMain.qt_scrollarea_viewport.container.titleEdit")
+            || identifier.hasSuffix(".EditEntryWidgetMain.qt_scrollarea_viewport.container.notesEdit")
+    }
+
     private static func focusKind(_ element: AXUIElement) -> FocusKind {
-        let names = [kAXRoleAttribute, kAXSubroleAttribute, NSAccessibility.Attribute.containsProtectedContent.rawValue]
+        let names = [kAXRoleAttribute, kAXSubroleAttribute, NSAccessibility.Attribute.containsProtectedContent.rawValue,
+                     kAXIdentifierAttribute]
         guard let values = attributes(element, names), let role = values[0] as? String else { return .unavailable }
         if let subrole = values[1] as? String {
             guard subrole != kAXSecureTextFieldSubrole else { return .blocked }
@@ -222,7 +234,12 @@ enum FocusedEditor {
         } else if !unavailableAttribute(values[2]) { return .blocked }
 
         switch role {
-        case kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole: return .editor
+        case kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole:
+            let identifier = values[3] as? String
+            if preparedKeePassXC && !allowsKeePassXCField(identifier) { return .blocked }
+            if let identifier, identifier.hasPrefix("Application."),
+               identifier.localizedCaseInsensitiveContains("password") { return .blocked }
+            return .editor
         case "AXWebArea":
             // A document can be selectable even when it is read-only. WebKit
             // advertises a writable value only on an editable document root.
@@ -293,7 +310,8 @@ enum FocusedEditor {
         case .blocked: return .ineligible
         }
         let writesSelectedText = settable(field, kAXSelectedTextAttribute)
-        let directRange = !writesSelectedText && isRangeEditor(field, in: application)
+        let directRange = !writesSelectedText && (isRangeEditor(field, in: application)
+            || isQtRangeEditor(field, in: application))
         // Excel's temporary cell editor is app focused but omits both AXParent
         // and AXWindow. Never extend this exception to a cell or the sheet grid.
         var cellWindow: CFTypeRef?
@@ -651,6 +669,34 @@ enum FocusedEditor {
         return container.contains("monaco-editor")
     }
 
+    private static func supportsRangeReplacement(_ field: AXUIElement) -> Bool {
+        var names: CFArray?
+        return AXUIElementCopyParameterizedAttributeNames(field, &names) == .success
+            && (names as? [String])?.contains("AXReplaceRangeWithText") == true
+    }
+
+    // Both statically and dynamically linked Qt apps expose widget paths.
+    // A read-only view can also advertise AXReplaceRangeWithText, so require
+    // an editable value as well. Never assign AXValue to replace a word.
+    static func isQtRangeEditor(_ field: AXUIElement, in application: AXUIElement) -> Bool {
+        var writable: DarwinBoolean = false
+        guard rangeHost == nil, !preparedChromium, geckoApplication == nil, spotlightApplication == nil,
+              AXUIElementIsAttributeSettable(field, kAXSelectedTextAttribute as CFString, &writable) == .success,
+              !writable.boolValue, focusKind(field) == .editor,
+              let info = attributes(field, [kAXRoleAttribute, kAXIdentifierAttribute, kAXEnabledAttribute, kAXFocusedAttribute]),
+              let role = info[0] as? String, role == kAXTextFieldRole || role == kAXTextAreaRole,
+              (info[1] as? String)?.hasPrefix("Application.") == true,
+              info[2] as? Bool == true, info[3] as? Bool == true,
+              settable(field, kAXValueAttribute), settable(field, kAXSelectedTextRangeAttribute),
+              supportsRangeReplacement(field),
+              let focus = relatedElement(application, kAXFocusedUIElementAttribute), CFEqual(focus, field),
+              let window = relatedElement(application, kAXFocusedWindowAttribute),
+              let owner = relatedElement(field, kAXWindowAttribute), CFEqual(window, owner) else { return false }
+        var pid: pid_t = 0, fieldPID: pid_t = 0
+        return AXUIElementGetPid(application, &pid) == .success && pid > 0
+            && AXUIElementGetPid(field, &fieldPID) == .success && fieldPID == pid
+    }
+
     private static func isRangeEditor(_ field: AXUIElement, in application: AXUIElement) -> Bool {
         guard let host = rangeHost, CFEqual(application, host.application) else { return false }
         var fieldPID: pid_t = 0
@@ -737,17 +783,21 @@ enum FocusedEditor {
                 // Telegram Desktop exposes a writable selection range but
                 // read-only selected text. Like Word and Excel it supports
                 // replacing a precise range without rewriting the whole field.
+                let qtRange = isQtRangeEditor(snapshot.field, in: AXUIElementCreateApplication(pid))
                 let nativeRange = nativeEditor == .word || nativeEditor == .excel || nativeEditor == .telegramDesktop
                 if snapshot.paragraphStart == nil, preparedPID == pid,
-                   nativeRange || (preparedChromium && snapshot.touchesLineBreak) {
+                   qtRange || nativeRange || (preparedChromium && snapshot.touchesLineBreak) {
                     // A key event in a rich-text composer can run its editing
                     // handlers at a Shift+Return boundary. Address the UTF-16
                     // range directly and leave the existing break in the document.
-                    var names: CFArray?
-                    guard AXUIElementCopyParameterizedAttributeNames(snapshot.field, &names) == .success,
-                          (names as? [String])?.contains("AXReplaceRangeWithText") == true,
-                          (nativeRange ? selectionWriter(snapshot.field) != nil : settable(snapshot.field, kAXSelectedTextAttribute)) else {
-                        completion(.failure(.notWritable)); return
+                    if !qtRange {
+                        guard supportsRangeReplacement(snapshot.field),
+                              (nativeRange ? selectionWriter(snapshot.field) != nil : settable(snapshot.field, kAXSelectedTextAttribute))
+                        else { completion(.failure(.notWritable)); return }
+                    } else {
+                        guard let original = rangeString(snapshot.field, snapshot.editRange),
+                              original.utf16.elementsEqual((snapshot.text + snapshot.trailing).utf16)
+                        else { completion(.failure(.selectionText)); return }
                     }
                     let cellOwner = nativeRange && rangeHost?.kind == .excel ? rangeHost?.application : nil
                     let cellWindow = cellOwner.flatMap { relatedElement($0, kAXFocusedWindowAttribute) }

@@ -1,6 +1,6 @@
 # Simba Switcher for macOS
 
-Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.8.4 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
+Simba Switcher is a local menu-bar app with a Rust word checker, an AppKit menu, and the standard macOS input source selector. Version 0.8.5 supports two to five active layouts. English, Polish, Ukrainian, Russian, French, Brazilian Portuguese, German and Spanish have a small built-in vocabulary. Add a dictionary for broader coverage or to enable automatic checks in an additional language. You can select one enabled macOS input source per language. Automatic mode can switch the system input source for an already-correct word while leaving the text and caret in place.
 
 ## First run
 
@@ -32,6 +32,8 @@ Choose **Custom** or **Record shortcut…** and press a function key or a combin
 The editor manages ordinary ⌘Z. In a native text view one ordinary undo restored the text. Use Simba’s undo to restore the keyboard layout too.
 
 **Telegram Desktop** supports automatic word correction, selected text conversion, and undo in the message composer. If you grant access per app, add Telegram Desktop separately from Telegram for Mac and choose **Always**.
+
+**Qt apps** can use automatic correction, manual conversion, and undo when their text fields support exact range edits. Tested in the torrent filter in qBittorrent 5.2.3 and in KeePassXC 2.8.0. In KeePassXC, Simba only works in search, entry titles, and notes. It skips passwords, usernames, and unrecognized fields.
 
 **Firefox** exposes web inputs through its application accessibility tree. Simba verifies the selection before typing the correction. After Space, it inserts the corrected word and its trailing space together so the next word starts in the right place. Simba verifies the resulting text and caret before switching the layout.
 
