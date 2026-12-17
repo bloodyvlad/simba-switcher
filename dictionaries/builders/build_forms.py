@@ -15,7 +15,7 @@ try:  # Optional for the multi-gigabyte upstream file.
 except ImportError:
     pass
 
-DATA = Path(__file__).resolve().parents[1] / "dictionaries"
+DATA = Path(__file__).resolve().parents[1]
 SHA256 = "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291"
 LETTERS = {"ru": "[а-яё]", "uk": "[а-щьюяіїєґ]"}
 TOKEN = {code: re.compile(f"{abc}+(?:[-']{abc}+)*") for code, abc in LETTERS.items()}

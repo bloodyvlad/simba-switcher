@@ -38,7 +38,7 @@ In the **Microsoft Word for Mac** document body, Simba verifies the intended wor
 
 ## Updates
 
-Simba uses [Sparkle](https://sparkle-project.org/) to check the latest stable GitHub release. In **Settings → General**, **Automatically check for updates** schedules a check every four hours while Simba is running and the Mac is awake. Checks default to on. Versions before 0.7.1 need one manual upgrade. Choose **Check for Updates…** in the menu bar or in **Settings → About** to check immediately, even if scheduled checks are off.
+Simba uses [Sparkle](https://sparkle-project.org/) to check the latest stable GitHub release. In **Settings → General**, **Automatically check for updates** schedules a check every four hours while Simba is running and the Mac is awake. Checks default to on. Choose **Check for Updates…** in the menu bar or in **Settings → About** to check immediately, even if scheduled checks are off.
 
 By default you choose when to install. Sparkle downloads the update, verifies it and offers to relaunch Simba. With automatic checks on, you can select **Automatically install updates in silent mode** in General. Sparkle downloads verified updates in the background and normally applies them when Simba quits. macOS may still ask for permission. Turning automatic checks off clears silent installation. The installer replaces the app bundle and leaves your settings, exclusions and downloaded dictionaries in your user Library.
 
@@ -52,7 +52,7 @@ Update checks request the signed feed from GitHub and follow redirects to GitHub
 
 **Automatic in apps** selects the filter. In the tray, open the current app’s name to add it to either list or choose **Preferred layout**. **Keep current** removes the app’s preferred layout. Under **Settings… → Apps**, use the two lists to add or remove apps, and select a preferred-layout entry to edit its layout.
 
-In **Settings… → General**, enable **Show in menu bar** and choose an **Icon style**. The preview shows the resting icon beside the press. Click it to replay. The default, **Big button paw (realistic)**, shows the current layout code (US, PL, РУ or УК, for example). When Simba switches layouts, a cutout of Simba’s photographed paw presses the key and lifts to reveal the new code. **Big button paw (drawn)** and **Big button paw (monochrome)** use illustrated paws. **Long button with paw (monochrome)** restores the wider key from version 0.6.10. The key dims to 70% opacity in Disabled mode and in apps filtered out of Automatic. **Cat tapping the button** shows the original cat, which curls up when disabled or filtered and taps the key when switching.
+In **Settings… → General**, enable **Show in menu bar** and choose an **Icon style**. The preview shows the resting icon beside the press. Click it to replay. The default, **Big button paw (realistic)**, shows the current layout code (US, PL, РУ or УК, for example). When Simba switches layouts, a cutout of Simba’s photographed paw presses the key and lifts to reveal the new code. **Big button paw (drawn)** and **Big button paw (monochrome)** use illustrated paws. **Long button with paw (monochrome)** shows a wider key. The key dims to 70% opacity in Disabled mode and in apps filtered out of Automatic. **Cat tapping the button** shows the original cat, which curls up when disabled or filtered and taps the key when switching.
 
 If you hide the icon, Simba keeps running. Open Simba Switcher from Applications to return to Settings. Each new Settings window starts on **General** and shows Simba in the Dock until the window closes. An available update can also appear in the Dock until dismissed. **Start at login** controls the macOS login item.
 
@@ -101,7 +101,6 @@ With **Automatically add manually fixed words to Exclusions** enabled, use Right
 - Automatic mode checks as soon as it sees the first Space after a newly typed word. Clicking into an empty field or starting a fresh word at whitespace is supported. If the editor is still delivering the Space, the controller rechecks at approximately 6, 18, 42 and 90 ms. The first matching observation can complete immediately. A new key or focus change cancels pending work. Native input events, text edits and layout switches are separate operations.
 - A local WKWebView integration test verifies multiline replacement, exact switch-back and post-Space editing against the resulting DOM text and caret. It covers ordinary spaces and the nonbreaking space a web composer can use at the end of a line. Web controls that expose the required operations can use a single range replacement and leave the existing delimiter in place.
 - AppKit, controller, and Sublime tests cover focus or revision changes, immediate switch-back, chord discrimination, native selection, and protected fields or views. A real host can implement different Accessibility operations. Use the Simba menu’s last-action result to distinguish an unrecognized shortcut, an unreadable selection, a dictionary decision and an unconfirmed edit.
-- End-to-end visible latency and next-key accuracy under rapid continuous typing still need measurement. Compare Simba, AURA and Switcher3way on the same Mac, in the same TextEdit and browser fields, counting missed corrections as well as successful ones.
 
 ## Build
 
@@ -114,7 +113,7 @@ open 'target/macos/Simba Switcher.app'
 
 The first build downloads the pinned Sparkle distribution, verifies its SHA-256 digest and caches it under `target/sparkle/`. The script builds for the current Mac’s architecture, targets macOS 13 or later, and emits the app and a ZIP in `target/macos/`. For local updates the script uses the single valid Apple Development identity in your keychain. With multiple development identities, set `CODE_SIGN_IDENTITY` explicitly to choose the same signer on each build. With none available, the script warns and builds ad hoc. Each changed ad hoc build can require a fresh grant. Keep the installed app in the same location. Moving from an ad hoc version to a development-signed build can require removing the old Accessibility entry once. [Apple’s guide to code identity across updates](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)
 
-To repeat an individual check after building, run `./macos/test.sh` with one of `hotkey`, `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries`, `updates` or `layouts` in a logged-in desktop session.
+To repeat an individual check after building, run `./macos/test.sh` with one of `access`, `hotkey`, `editor`, `web`, `sublime`, `exclusions`, `controls`, `modes`, `settings`, `localization`, `icon`, `dictionaries`, `updates` or `layouts` in a logged-in desktop session.
 
 ## Publishing an update
 

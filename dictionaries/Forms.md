@@ -28,7 +28,7 @@ Run from the repository root with Python 3.11 or newer and Rust. The optional or
 
 ```sh
 cargo rustc --locked --release --lib --features native --crate-type cdylib
-python3 tools/build_forms.py raw-wiktextract-data.jsonl.gz target/release/libotc_switcher.dylib target/new-forms
+python3 dictionaries/builders/build_forms.py raw-wiktextract-data.jsonl.gz target/release/libotc_switcher.dylib target/new-forms
 ```
 
 Review the counts and generated lists before replacing the four files in dictionaries/forms. Rebuild the app and run the focused layout checks.

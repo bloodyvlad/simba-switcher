@@ -23,7 +23,7 @@ case "${1:-}" in
         "$checks/web"
         ;;
     sublime)
-        python3 -B -m unittest discover -s integrations/sublime/tests
+        python3 -B macos/tests/test_sublime_bridge.py
         ;;
     exclusions)
         "${compile[@]}" macos/WordOverrides.swift macos/WordExclusions.swift macos/tests/WordExclusionTests.swift -o "$checks/exclusions"

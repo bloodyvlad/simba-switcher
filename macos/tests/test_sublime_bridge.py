@@ -57,7 +57,7 @@ class SublimeTests(unittest.TestCase):
         api = types.SimpleNamespace(Region=Region, active_window=lambda: self.window,
                                     set_timeout=lambda fn, delay: fn() if delay == 0 else None)
         classes = types.SimpleNamespace(TextCommand=object, EventListener=object)
-        path = Path(__file__).resolve().parents[1] / "OTCSwitcher.py"
+        path = Path(__file__).resolve().parents[1] / "Resources" / "OTCSwitcher.py"
         spec = importlib.util.spec_from_file_location("test_otc_sublime", path)
         self.plugin = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules, {"sublime": api, "sublime_plugin": classes}):

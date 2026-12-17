@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local OTC Switcher --protect file from pinned public vocabularies."""
+"""Build Simba’s bundled word protection list from pinned public vocabularies."""
 
 import argparse
 from datetime import date
@@ -179,7 +179,7 @@ def check_versions(revision, go_release, tls):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--output", type=Path, help="generated --protect file to write")
+    mode.add_argument("--output", type=Path, help="output path for the word protection list")
     mode.add_argument("--check", action="store_true", help="compare selected and published versions without writing a file")
     parser.add_argument("--revision", default=CSPELL_REVISION, help="full CSpell commit SHA")
     parser.add_argument("--go-release", default=GO_RELEASE, help="published GO release date (YYYY-MM-DD)")

@@ -14,10 +14,10 @@ Simba extracts Russian headwords and inflections, filters out entries tagged as 
 
 The [extraction log](https://kaikki.org/dictionary/downloads/ru/ru-extract.log) for this release identified the October 1, 2026 Russian Wiktionary dump, `ruwiktionary-20261001-pages-articles.xml.bz2`, processed October 29. The [compressed JSONL input](https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz) and log are rolling URLs. Check the input digest before reproducing this snapshot. A newer dump requires new coverage checks, attribution dates and catalog metadata.
 
-Run the [builder](../tools/build_russian_wiktionary.py) with Python 3 from the repository root. The release used Python 3.13.4 and zlib 1.2.12. The output path must be new.
+Run the [builder](builders/build_russian_wiktionary.py) with Python 3 from the repository root. The release used Python 3.13.4 and zlib 1.2.12. The output path must be new.
 
 ```sh
-python3 tools/build_russian_wiktionary.py ru-extract.jsonl.gz Simba-Russian-Wiktionary.txt.gz
+python3 dictionaries/builders/build_russian_wiktionary.py ru-extract.jsonl.gz Simba-Russian-Wiktionary.txt.gz
 ```
 
 | File | SHA-256 |

@@ -52,7 +52,7 @@ cp -R macos/Resources/*.lproj "$app/Contents/Resources/"
 for icon in Simba.icns SimbaIdle.png SimbaPressed.png SimbaMenuIdle.png SimbaMenuPressed.png SimbaMenuSleeping.png SimbaPawPhoto.png; do
     cp "macos/Resources/$icon" "$app/Contents/Resources/$icon"
 done
-cp integrations/sublime/OTCSwitcher.py "$app/Contents/Resources/OTCSwitcher.py"
+cp macos/Resources/OTCSwitcher.py "$app/Contents/Resources/"
 awk '/^#/ {print} !/^#/ {exit}' dictionaries/specialty.protect.txt > "$app/Contents/Resources/Dictionary-Notices.txt"
 arch="$(uname -m)"
 xcrun swiftc -swift-version 5 -Osize -whole-module-optimization \
