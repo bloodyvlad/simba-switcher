@@ -556,24 +556,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
               access == .limited, missingTarget?.id == target.id,
               !EditorGrant.hasTargetAccess(target.id),
               !automatic || accessOffers.begin(target.id, access: access) else { return }
-        let alert = NSAlert()
-        alert.messageText = L10n.format("Enable word replacement in %@?", target.name)
-        var steps = [SwitcherAccess.selectedApps]
-        if let url = target.helperURL {
-            steps.append(L10n.text("Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path."))
-            let path = NSTextField(wrappingLabelWithString: url.path)
-            path.isSelectable = true
-            path.preferredMaxLayoutWidth = 340
-            path.frame.size = NSSize(width: 340, height: path.intrinsicContentSize.height)
-            alert.accessoryView = path
-        }
-        steps.append(L10n.text("Temporary access works only for apps already listed as Ask First."))
-        steps.append(SwitcherAccess.allApps)
-        steps.append(SwitcherAccess.privacy)
-        alert.informativeText = steps.joined(separator: "\n\n")
-        alert.addButton(withTitle: SwitcherAccess.controlTitle)
-        alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
-        alert.addButton(withTitle: L10n.text("Request Temporary Access…"))
+        let alert = target.makeAccessAlert()
         NSApp.activate(ignoringOtherApps: true)
         let response = alert.runModal()
         if response == .alertFirstButtonReturn {
@@ -583,9 +566,6 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if response == .alertSecondButtonReturn { accessOffers.dismiss(target.id) }
         guard !app.isTerminated else { return }
         if NSApp.isActive { app.activate(options: []) }
-        if response == .alertThirdButtonReturn && preferences.mode != .disabled {
-            EditorGrant.requestAccess(to: target.id)
-        }
     }
 
     @objc private func showAccessSetup() {

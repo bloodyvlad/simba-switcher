@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 @main
 struct AccessTests {
@@ -6,7 +6,17 @@ struct AccessTests {
         preconditionFailure("A functioning keyboard listener needs no separate grant")
     }
 
-    static func main() {
+    @MainActor static func main() {
+        _ = NSApplication.shared
+        let helper = URL(fileURLWithPath: "/Applications/Teams.app/Contents/Helpers/Microsoft Teams WebView.app")
+        for target in [AccessTarget(id: "org.mozilla.firefox", name: "Firefox", helperURL: nil),
+                       AccessTarget(id: "test.helper", name: "Microsoft Teams WebView", helperURL: helper)] {
+            let alert = target.makeAccessAlert()
+            precondition(alert.buttons.map { $0.title } == [SwitcherAccess.controlTitle, L10n.text("Don’t Ask Again")])
+            precondition(alert.informativeText.contains(target.name) && alert.informativeText.contains("Ask First to Always"))
+            precondition((alert.accessoryView as? NSTextField)?.stringValue == target.helperURL?.path)
+        }
+        print("Verified two-button app access instructions and Teams helper path")
         let chrome = "com.google.Chrome"
         let mail = "com.apple.mail"
         for trusted in [true, false] {

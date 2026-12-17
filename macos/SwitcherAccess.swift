@@ -43,15 +43,15 @@ enum EditorGrant: Equatable {
     private static let targetKey = axConstant("kAXTrustedCheckOptionTargetBundleIdentifier")
     private static let allTargets = axConstant("kAXTrustedCheckTargetAllApplications")
 
-    private static func check(_ target: String?, prompt: Bool) -> Bool {
+    private static func check(_ target: String?) -> Bool {
         guard let key = targetKey, let value = target ?? allTargets else { return false }
         let option = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        return AXIsProcessTrustedWithOptions([key: value, option: prompt] as CFDictionary)
+        return AXIsProcessTrustedWithOptions([key: value, option: false] as CFDictionary)
     }
 
     static func hasTargetAccess(_ bundle: String?) -> Bool {
         guard scoped, let bundle, !bundle.isEmpty else { return false }
-        return check(bundle, prompt: false)
+        return check(bundle)
     }
 
     static func current(for bundle: String?) -> Self {
@@ -60,7 +60,7 @@ enum EditorGrant: Equatable {
         let key = "knownScopedEditor"
         let known = UserDefaults.standard.string(forKey: key)
         let result = resolve(bundle: bundle, trusted: trusted, scoped: true, knownApp: known) {
-            check($0, prompt: false)
+            check($0)
         }
         if case .application(let id) = result, known == nil, id != Bundle.main.bundleIdentifier {
             UserDefaults.standard.set(id, forKey: key)
@@ -68,13 +68,6 @@ enum EditorGrant: Equatable {
             UserDefaults.standard.removeObject(forKey: key)
         }
         return result
-    }
-
-    // macOS answers asynchronously. Only a subsequent silent check can
-    // enable editing. Never substitute a system-wide request here.
-    static func requestAccess(to bundle: String) {
-        guard scoped, !bundle.isEmpty else { return }
-        _ = check(bundle, prompt: true)
     }
 }
 
@@ -96,6 +89,26 @@ struct AccessTarget {
               let helper = Bundle(url: url), let helperID = helper.bundleIdentifier,
               !EditorGrant.hasTargetAccess(helperID) else { return nil }
         return Self(id: helperID, name: url.deletingPathExtension().lastPathComponent, helperURL: url)
+    }
+
+    func makeAccessAlert() -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = L10n.format("Enable word replacement in %@?", name)
+        var steps = [L10n.format("1. Click ⓘ next to Simba Switcher.\n2. If %@ isn’t listed, click +, select it, and click Add.\n3. Next to the app, change Ask First to Always, then click Done.\n\nEnable Input Monitoring for Simba Switcher.", name)]
+        if let url = helperURL {
+            steps.append(L10n.text("Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path."))
+            let path = NSTextField(wrappingLabelWithString: url.path)
+            path.isSelectable = true
+            path.preferredMaxLayoutWidth = 340
+            path.frame.size = NSSize(width: 340, height: path.intrinsicContentSize.height)
+            alert.accessoryView = path
+        }
+        steps.append(SwitcherAccess.allApps)
+        steps.append(SwitcherAccess.privacy)
+        alert.informativeText = steps.joined(separator: "\n\n")
+        alert.addButton(withTitle: SwitcherAccess.controlTitle)
+        alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
+        return alert
     }
 }
 

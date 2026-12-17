@@ -210,7 +210,6 @@
 "For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "Para todos os apps, escolha “Ignorar Proteções do Sistema” em vez de “Adicionar Apps”. Isso dá ao Simba controle total do Mac.";
 "Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "O Simba nunca envia o que você digita para fora deste Mac. As correções dispensam acesso a fotos e arquivos pessoais. O aviso do macOS descreve o alcance da permissão. O Simba usa a internet para atualizações e downloads de dicionários.";
 "Set up access for %@…" = "Configurar acesso a %@…";
-"Temporary access works only for apps already listed as Ask First." = "O acesso temporário só funciona com os apps já definidos como “Perguntar Primeiro”.";
-"Request Temporary Access…" = "Solicitar Acesso Temporário…";
+"1. Click ⓘ next to Simba Switcher.\n2. If %@ isn’t listed, click +, select it, and click Add.\n3. Next to the app, change Ask First to Always, then click Done.\n\nEnable Input Monitoring for Simba Switcher." = "1. Clique em ⓘ ao lado do Simba Switcher.\n2. Se %@ não estiver na lista, clique em +, selecione o app e clique em “Adicionar”.\n3. Ao lado do app, mude “Perguntar Primeiro” para “Sempre” e clique em “OK”.\n\nAtive o Monitoramento de Entrada para o Simba Switcher.";
 "Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "O Teams também precisa do WebView. Na janela de adição, pressione ⇧⌘G e cole este caminho.";
 "Set Editor Accessibility Support to On…" = "Ativar suporte à acessibilidade do editor…";
