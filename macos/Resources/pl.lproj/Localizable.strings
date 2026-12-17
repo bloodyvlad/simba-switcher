@@ -196,7 +196,10 @@
 "That shortcut is unavailable. Try another." = "Ten skrót jest niedostępny. Wypróbuj inny.";
 "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Naciśnij ⌃ lub ⌘ razem z literą lub cyfrą albo użyj klawisza funkcyjnego. Naciśnij Esc, aby anulować.";
 "Download the dictionary for %@?" = "Pobrać słownik dla języka „%@”?";
-"Recognize more words offline. You can also download this later in Dictionaries." = "Simba rozpozna więcej słów bez dostępu do sieci. Słownik możesz też pobrać później w sekcji Słowniki.";
+"Choose your languages" = "Wybierz języki";
+"Download dictionaries…" = "Pobierz słowniki…";
+"Download dictionaries to recognize more words and abbreviations offline." = "Pobierz słowniki, aby rozpoznawać więcej słów i skrótów bez dostępu do sieci.";
+"Recognize more words and abbreviations offline. You can also download this later in Dictionaries." = "Simba rozpozna więcej słów i skrótów bez dostępu do sieci. Słownik możesz też pobrać później w sekcji Słowniki.";
 "Not Now" = "Nie teraz";
 "Reimport your word list to recognize abbreviations." = "Aby rozpoznawać skróty, ponownie zaimportuj listę słów.";
 "Download again to recognize abbreviations (%@)." = "Aby rozpoznawać skróty, pobierz słownik ponownie (%@).";

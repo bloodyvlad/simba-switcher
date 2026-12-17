@@ -42,6 +42,25 @@ struct AppSwitchingPolicy: Equatable {
 struct SwitchingPreferences {
     let defaults: UserDefaults
 
+    // Older versions used an absent selection to mean "follow installed layouts".
+    // Check for an existing profile before NativeLayouts populates its history.
+    func prepareLayoutSetup() {
+        guard defaults.stringArray(forKey: "selectedLayouts") == nil,
+              ["recentInputSourceIDs", "shownAccessSetup", "SUHasLaunchedBefore", "switchingMode",
+               "automatic", "paused", "NSWindow Frame SimbaSettingsWindow"].allSatisfy({
+                  defaults.object(forKey: $0) == nil
+              }) else { return }
+        defaults.set([String](), forKey: "selectedLayouts")
+        defaults.set(true, forKey: "choosingFirstLayouts")
+    }
+
+    var choosingFirstLayouts: Bool { defaults.bool(forKey: "choosingFirstLayouts") }
+
+    func saveLayouts(_ ids: Set<String>) {
+        defaults.set(ids.sorted(), forKey: "selectedLayouts")
+        if ids.count >= 2 { defaults.removeObject(forKey: "choosingFirstLayouts") }
+    }
+
     var showInMenuBar: Bool {
         get { defaults.object(forKey: "showInMenuBar") as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: "showInMenuBar") }

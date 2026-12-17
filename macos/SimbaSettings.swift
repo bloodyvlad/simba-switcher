@@ -85,18 +85,19 @@ final class SettingsModel: ObservableObject {
     // The selection stands whether or not the user accepts the download.
     func setLayout(_ layout: InputLayout, enabled: Bool,
                    catalog: [DictionaryEntry] = DictionaryStore.shared.catalog,
-                   states: [String: DictionaryStatus] = DictionaryStore.shared.states) -> DictionaryEntry? {
+                   states: [String: DictionaryStatus] = DictionaryStore.shared.states,
+                   needsAbbreviationUpdate: (String) -> Bool = DictionaryStore.shared.needsAbbreviationUpdate) -> DictionaryEntry? {
         guard enabled != state.selected.contains(layout.id) else { return nil }
         let alreadyActive = state.enabledLayouts.contains { $0.language == layout.language }
         toggleLayout(layout.id)
         refresh()
         guard enabled, !alreadyActive, state.selected.contains(layout.id) else { return nil }
         switch states[layout.language] {
-        case nil, .failed:
-            return catalog.first { $0.id == layout.language && !$0.isLocalOnly }
-        case .ready, .downloading, .preparing:
-            return nil
+        case nil, .failed: break
+        case .ready where needsAbbreviationUpdate(layout.language): break
+        case .ready, .downloading, .preparing: return nil
         }
+        return catalog.first { $0.id == layout.language && !$0.isLocalOnly }
     }
 
     func setLogin(_ enabled: Bool) {
@@ -166,6 +167,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 }
 
 struct SimbaSettingsView: View {
+    static let defaultSize = NSSize(width: 880, height: 628)
     @ObservedObject var model: SettingsModel
     @State private var section: SettingsSection = .general
 
@@ -199,7 +201,7 @@ struct SimbaSettingsView: View {
             Divider()
             SettingsDetail(section: section, model: model)
         }
-        .frame(minWidth: 640, idealWidth: 672, minHeight: 440, idealHeight: 568)
+        .frame(minWidth: 640, idealWidth: Self.defaultSize.width, minHeight: 440, idealHeight: Self.defaultSize.height)
         .alert("Settings could not be updated", isPresented: Binding(
             get: { model.problem != nil }, set: { if !$0 { model.problem = nil } }
         )) { Button("OK") { model.problem = nil } } message: { Text(model.problem ?? "") }
@@ -235,6 +237,7 @@ struct SettingsDetail: View {
 private struct GeneralSettings: View {
     @ObservedObject var model: SettingsModel
     @State private var dictionaryOffer: DictionaryEntry?
+    @State private var showingDictionaries = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
@@ -242,6 +245,46 @@ private struct GeneralSettings: View {
                 Text("Simba Switcher corrects words typed in the wrong keyboard layout.")
                 Text(L10n.format("Press %@ to cycle the last word through your layouts. The first tap restores an automatic correction or uses your previous layout. Select text to cycle it in macOS order.", Hotkey.current.title))
                     .font(.callout).foregroundStyle(.secondary)
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(model.state.selected.count < 2 ? LocalizedStringKey("Choose your languages") : "Keyboard layouts")
+                        .font(.headline)
+                    Spacer()
+                    Text(verbatim: L10n.format("%d of 5 active", Int32(model.state.selected.count)))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                if model.state.selected.count >= 5 {
+                    Text("Turn off a layout to select another.")
+                        .font(.callout).foregroundStyle(.secondary)
+                } else {
+                    Text("Choose two to five languages from your macOS input sources.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Group {
+                    if model.state.available.isEmpty {
+                        Text("Add a supported input source in Keyboard Settings.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    } else if model.state.available.count > 10 {
+                        ScrollView { layoutGrid }
+                            .frame(height: 5 * 27 + 4 * 3)
+                    } else {
+                        layoutGrid
+                    }
+                }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: .controlBackgroundColor)))
+                HStack(spacing: 10) {
+                    Button("Download dictionaries…") { showingDictionaries = true }
+                        .buttonStyle(.borderedProminent)
+                    Button("Open Keyboard Settings…") {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }.controlSize(.small)
+                Text("Download dictionaries to recognize more words and abbreviations offline.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Divider()
             VStack(alignment: .leading, spacing: 7) {
@@ -296,48 +339,21 @@ private struct GeneralSettings: View {
             }
             Divider()
             UpdateSettings()
-            Divider()
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Keyboard layouts").font(.headline)
-                    Spacer()
-                    Text(verbatim: L10n.format("%d of 5 active", Int32(model.state.selected.count)))
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-                if model.state.selected.count >= 5 {
-                    Text("Turn off a layout to select another.")
-                        .font(.callout).foregroundStyle(.secondary)
-                } else {
-                    Text("Choose two to five languages from your macOS input sources.")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-                Group {
-                    if model.state.available.isEmpty {
-                        Text("Add a supported input source in Keyboard Settings.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    } else if model.state.available.count > 10 {
-                        ScrollView { layoutGrid }
-                            .frame(height: 5 * 27 + 4 * 3)
-                    } else {
-                        layoutGrid
-                    }
-                }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: .controlBackgroundColor)))
-                Button("Open Keyboard Settings…") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }.controlSize(.small)
-            }
+        }
+        .sheet(isPresented: $showingDictionaries) {
+            DictionaryCatalog(store: .shared, selectedLanguages: Set(model.state.enabledLayouts.map(\.language)))
         }
         .alert(L10n.format("Download the dictionary for %@?", dictionaryOffer?.name ?? ""),
                isPresented: Binding(get: { dictionaryOffer != nil }, set: { if !$0 { dictionaryOffer = nil } }),
                presenting: dictionaryOffer) { entry in
-            Button("Download") { DictionaryStore.shared.install(entry) }
+            Button("Download") {
+                let store = DictionaryStore.shared
+                store.install(entry, replacingLegacy: store.needsAbbreviationUpdate(entry.id))
+            }
             Button("Not Now", role: .cancel) {}
         } message: { entry in
             let size = Int64(entry.size).formatted(.byteCount(style: .file))
-            let explanation = L10n.text("Recognize more words offline. You can also download this later in Dictionaries.")
+            let explanation = L10n.text("Recognize more words and abbreviations offline. You can also download this later in Dictionaries.")
             Text(verbatim: "\(explanation)\n\n\(entry.source) · \(size)\n\(entry.license)")
         }
     }

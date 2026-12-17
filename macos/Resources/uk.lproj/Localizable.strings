@@ -196,7 +196,10 @@
 "That shortcut is unavailable. Try another." = "Це сполучення недоступне. Спробуйте інше.";
 "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Натисніть ⌃ або ⌘ разом із літерою чи цифрою або скористайтеся функціональною клавішею. Щоб скасувати, натисніть Esc.";
 "Download the dictionary for %@?" = "Завантажити словник для мови «%@»?";
-"Recognize more words offline. You can also download this later in Dictionaries." = "Simba розпізнаватиме більше слів без інтернету. Словник також можна завантажити пізніше в розділі «Словники».";
+"Choose your languages" = "Виберіть мови";
+"Download dictionaries…" = "Завантажити словники…";
+"Download dictionaries to recognize more words and abbreviations offline." = "Завантажте словники, щоб розпізнавати більше слів і скорочень без інтернету.";
+"Recognize more words and abbreviations offline. You can also download this later in Dictionaries." = "Simba розпізнаватиме більше слів і скорочень без інтернету. Словник також можна завантажити пізніше в розділі «Словники».";
 "Not Now" = "Не зараз";
 "Reimport your word list to recognize abbreviations." = "Щоб розпізнавати абревіатури, імпортуйте список слів ще раз.";
 "Download again to recognize abbreviations (%@)." = "Щоб розпізнавати абревіатури, завантажте словник ще раз (%@).";

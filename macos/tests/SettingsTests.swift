@@ -47,7 +47,11 @@ private final class TestLoginService: SettingsLoginService {
             precondition(select(uk, enabled: false) == nil)
         }
         precondition(select(uk, status: .failed("Offline")) == "uk")
-        print("Verified dictionary offers on new language selection and retry only.")
+        precondition(select(uk, enabled: false) == nil)
+        let upgrade = model.setLayout(uk, enabled: true, catalog: catalog, states: ["uk": .ready(10)],
+                                      needsAbbreviationUpdate: { $0 == "uk" })
+        precondition(upgrade?.id == "uk")
+        print("Verified dictionary offers for new layouts, retries and abbreviation upgrades.")
     }
 
     static func main() throws {
@@ -55,6 +59,25 @@ private final class TestLoginService: SettingsLoginService {
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = SwitchingPreferences(defaults: defaults), login = TestLoginService()
+        prefs.prepareLayoutSetup()
+        precondition(prefs.choosingFirstLayouts && defaults.stringArray(forKey: "selectedLayouts") == [])
+        prefs.saveLayouts(["en"])
+        prefs.prepareLayoutSetup()
+        precondition(prefs.choosingFirstLayouts && defaults.stringArray(forKey: "selectedLayouts") == ["en"])
+        prefs.saveLayouts(["en", "uk"])
+        prefs.prepareLayoutSetup()
+        precondition(!prefs.choosingFirstLayouts && defaults.stringArray(forKey: "selectedLayouts") == ["en", "uk"])
+        for key in ["recentInputSourceIDs", "shownAccessSetup", "SUHasLaunchedBefore", "switchingMode"] {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(true, forKey: key)
+            prefs.prepareLayoutSetup()
+            precondition(!prefs.choosingFirstLayouts && defaults.object(forKey: "selectedLayouts") == nil)
+        }
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(["ru", "uk"], forKey: "selectedLayouts")
+        prefs.prepareLayoutSetup()
+        precondition(!prefs.choosingFirstLayouts && defaults.stringArray(forKey: "selectedLayouts") == ["ru", "uk"])
+        print("Verified fresh, interrupted, completed and upgraded layout setup.")
         try checkDictionaryOffers(prefs)
         let model = SettingsModel(preferences: prefs, readLayouts: { ([], []) }, toggleLayout: { _ in },
                                   readWords: { ([], []) }, editWords: { _ in }, didChange: {}, loginService: login)

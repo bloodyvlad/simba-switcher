@@ -6,7 +6,7 @@ import SwiftUI
 final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     private let defaults = UserDefaults.standard
     private let preferences = SwitchingPreferences(defaults: .standard)
-    private let layouts = NativeLayouts()
+    private lazy var layouts = NativeLayouts()
     private let mascot = SimbaIconAnimator()
     private static let supportDirectory = FileManager.default.urls(for: .applicationSupportDirectory,
         in: .userDomainMask)[0].appendingPathComponent("OTC Switcher", isDirectory: true)
@@ -66,12 +66,13 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let ids = Set(availableByLanguage.prefix(5).map(\.id))
         if availableByLanguage.count > 5 {
             // Keep the chosen five when the user visits the sixth system layout.
-            defaults.set(ids.sorted(), forKey: "selectedLayouts")
+            preferences.saveLayouts(ids)
         }
         return ids
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        preferences.prepareLayoutSetup()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         mascot.setMenuStyle(preferences.menuBarIconStyle)
         mascot.attach(to: item.button)
@@ -111,8 +112,10 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         center.addObserver(self, selector: #selector(sourcesChanged),
                            name: .init(kTISNotifyEnabledKeyboardInputSourcesChanged as String), object: nil)
         sync()
-        if access.needsSetup && !defaults.bool(forKey: "shownAccessSetup") {
-            DispatchQueue.main.async { [weak self] in self?.showAccessSetup() }
+        if preferences.choosingFirstLayouts {
+            showSettings()
+        } else {
+            offerInitialAccessSetup()
         }
         permissionTimer = .scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
             self?.sync()
@@ -121,8 +124,19 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         AppUpdater.shared.start { [weak self] in self?.settingsWindow != nil }
     }
 
+    // Let people choose languages and finish dictionary prompts before opening System Settings.
+    private func offerInitialAccessSetup() {
+        guard access.needsSetup, !defaults.bool(forKey: "shownAccessSetup") else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.settingsWindow == nil else { return }
+            self.showAccessSetup()
+        }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if access.needsSetup { showAccessSetup() } else { showSettings() }
+        if access.needsSetup && settingsWindow == nil && !preferences.choosingFirstLayouts {
+            showAccessSetup()
+        } else { showSettings() }
         return false
     }
 
@@ -360,7 +374,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             guard ids.count < 5 else { return }
             ids.insert(id)
         }
-        defaults.set(ids.sorted(), forKey: "selectedLayouts")
+        preferences.saveLayouts(ids)
         sync()
     }
     @objc private func bind(_ sender: NSMenuItem) {
@@ -438,7 +452,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func showSettings() {
         if settingsWindow == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 672, height: 568),
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: SimbaSettingsView.defaultSize),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable],
                                   backing: .buffered, defer: false)
             window.title = L10n.text("Simba Switcher Settings")
@@ -465,6 +479,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow, window === settingsWindow else { return }
         settingsWindow = nil
+        if !preferences.choosingFirstLayouts { offerInitialAccessSetup() }
         guard !AppUpdater.shared.showingUpdate else { return }
         let restore = NSApp.isActive ? lastExternalApp : nil
         NSApp.setActivationPolicy(.accessory)

@@ -6,7 +6,7 @@
 
 Typed `ghbdtn` when you meant `привет`? Press **Space**. In Automatic mode, Simba fixes the word, keeps the space, and switches your keyboard to Russian so you can keep typing. Watch the menu bar and you’ll see Simba switch layouts for you with his paw. 🐾
 
-**[Download Simba Switcher 0.8.0](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.8.0/Simba-Switcher-0.8.0-macos-arm64.dmg)** · Apple silicon · macOS 13 or later · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
+**[Download Simba Switcher 0.8.1](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.8.1/Simba-Switcher-0.8.1-macos-arm64.dmg)** · Apple silicon · macOS 13 or later · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
 
 ## How Simba helps
 
@@ -24,14 +24,15 @@ Typed `ghbdtn` when you meant `привет`? Press **Space**. In Automatic mode
 ## Get started
 
 1. Open the notarized DMG, drag **Simba Switcher** to **Applications**, and launch it.
-2. Follow the [permission prompts](macos/README.md#first-run). In **Settings → General**, select your keyboard layouts and add any dictionaries Simba offers.
-3. Simba starts in **Manual** mode. Try **Right Option** after a word, or choose **Automatic** from the menu bar to let Simba switch as you type. You can change the shortcut in **Settings → Hotkey**.
+2. On first launch, **Settings → General** opens with no languages selected. Choose two to five keyboard layouts.
+3. Accept the dictionary offers for more words and abbreviations, or choose **Download dictionaries…** to see all your languages together. Close Settings and follow the [permission prompts](macos/README.md#first-run).
+4. Simba starts in **Manual** mode. Try **Right Option** after a word, or choose **Automatic** from the menu bar to let Simba switch as you type. You can change the shortcut in **Settings → Hotkey**.
 
 Already using Simba? Choose **Check for Updates…** from the menu bar or leave automatic checks enabled.
 
-## Privacy and app access in 0.8.0
+## Privacy and app access
 
-Simba 0.8.0 supports the new **System & App Protection Override** controls in **Privacy & Security** on **macOS 27.3 and 27.4**. You can choose how much access to grant.
+Simba supports the new **System & App Protection Override** controls in **Privacy & Security** on **macOS 27.3 and 27.4**. You can choose how much access to grant.
 
 - **Selected apps only.** Choose **Add Apps**, select the apps you want, and set each to **Always**. Enable **Input Monitoring** for Simba. When you open a new app, Simba can walk you through adding it.
 - **All apps.** Choose **Override System Protections** if you want Simba to work in every supported app. This grants full control of your Mac. [Apple explains what this permission allows](https://support.apple.com/en-us/149699).
@@ -39,7 +40,7 @@ Simba 0.8.0 supports the new **System & App Protection Override** controls in **
 **Your typing stays on your Mac.** Simba checks words locally and skips secure fields. It doesn’t need your photos or personal files to correct text. It uses the internet for app updates and dictionary downloads.
 
 <p align="center">
-  <img src="macos/screenshots/general.png" width="670" alt="General settings showing the paw animation preview, privacy controls, update options and three active keyboard layouts">
+  <img src="macos/screenshots/general.png" width="670" alt="First launch with three layouts to choose from and the Download dictionaries button">
 </p>
 
 [Setup and app-specific tips](macos/README.md#first-run) · [Keyboard shortcuts](macos/README.md#hotkey) · [Build from source](macos/README.md#build)

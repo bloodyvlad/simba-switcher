@@ -196,7 +196,10 @@
 "That shortcut is unavailable. Try another." = "Este atajo no está disponible. Prueba otro.";
 "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Usa ⌃ o ⌘ con una letra o un número, o usa una tecla de función. Pulsa Esc para cancelar.";
 "Download the dictionary for %@?" = "¿Descargar el diccionario de %@?";
-"Recognize more words offline. You can also download this later in Dictionaries." = "Simba reconocerá más palabras sin conexión. También puedes descargar el diccionario más tarde en Diccionarios.";
+"Choose your languages" = "Elige tus idiomas";
+"Download dictionaries…" = "Descargar diccionarios…";
+"Download dictionaries to recognize more words and abbreviations offline." = "Descarga diccionarios para reconocer más palabras y abreviaturas sin conexión.";
+"Recognize more words and abbreviations offline. You can also download this later in Dictionaries." = "Simba reconocerá más palabras y abreviaturas sin conexión. También puedes descargar el diccionario más tarde en Diccionarios.";
 "Not Now" = "Ahora no";
 "Reimport your word list to recognize abbreviations." = "Vuelve a importar tu lista de palabras para reconocer abreviaturas.";
 "Download again to recognize abbreviations (%@)." = "Vuelve a descargar el diccionario para reconocer abreviaturas (%@).";

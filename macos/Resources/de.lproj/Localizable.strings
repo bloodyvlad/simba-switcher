@@ -196,7 +196,10 @@
 "That shortcut is unavailable. Try another." = "Dieser Kurzbefehl ist nicht verfügbar. Versuche einen anderen.";
 "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Drücke ⌃ oder ⌘ zusammen mit einem Buchstaben oder einer Ziffer oder verwende eine Funktionstaste. Mit Esc brichst du ab.";
 "Download the dictionary for %@?" = "Wörterbuch für „%@“ laden?";
-"Recognize more words offline. You can also download this later in Dictionaries." = "Simba erkennt dann offline mehr Wörter. Du kannst das Wörterbuch auch später unter „Wörterbücher“ laden.";
+"Choose your languages" = "Sprachen auswählen";
+"Download dictionaries…" = "Wörterbücher laden…";
+"Download dictionaries to recognize more words and abbreviations offline." = "Lade Wörterbücher, um offline mehr Wörter und Abkürzungen zu erkennen.";
+"Recognize more words and abbreviations offline. You can also download this later in Dictionaries." = "Simba erkennt dann offline mehr Wörter und Abkürzungen. Du kannst das Wörterbuch auch später unter „Wörterbücher“ laden.";
 "Not Now" = "Nicht jetzt";
 "Reimport your word list to recognize abbreviations." = "Importiere deine Wortliste erneut, um Abkürzungen zu erkennen.";
 "Download again to recognize abbreviations (%@)." = "Lade das Wörterbuch erneut, um Abkürzungen zu erkennen (%@).";

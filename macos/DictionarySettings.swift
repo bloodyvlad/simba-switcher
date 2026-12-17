@@ -40,7 +40,7 @@ struct DictionarySettings: View {
     }
 }
 
-private struct DictionaryCatalog: View {
+struct DictionaryCatalog: View {
     @ObservedObject var store: DictionaryStore
     let selectedLanguages: Set<String>
     @Environment(\.dismiss) private var dismiss
@@ -53,7 +53,9 @@ private struct DictionaryCatalog: View {
             search.isEmpty || entry.name.localizedStandardContains(search)
                 || entry.id.localizedStandardContains(search) || entry.source.localizedStandardContains(search)
         }
-        let selected = matches.filter { selectedLanguages.contains($0.language) }
+        // Keep the main packs together, ahead of optional supplements.
+        let chosen = matches.filter { selectedLanguages.contains($0.language) }
+        let selected = chosen.filter { $0.supplementFor == nil } + chosen.filter { $0.supplementFor != nil }
         let others = matches.filter { !selectedLanguages.contains($0.language) }
 
         VStack(alignment: .leading, spacing: 12) {

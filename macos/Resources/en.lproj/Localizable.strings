@@ -196,7 +196,10 @@
 "That shortcut is unavailable. Try another." = "That shortcut is unavailable. Try another.";
 "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel." = "Use ⌃ or ⌘ with a letter or number, or use a function key. Press Esc to cancel.";
 "Download the dictionary for %@?" = "Download the dictionary for %@?";
-"Recognize more words offline. You can also download this later in Dictionaries." = "Recognize more words offline. You can also download this later in Dictionaries.";
+"Choose your languages" = "Choose your languages";
+"Download dictionaries…" = "Download dictionaries…";
+"Download dictionaries to recognize more words and abbreviations offline." = "Download dictionaries to recognize more words and abbreviations offline.";
+"Recognize more words and abbreviations offline. You can also download this later in Dictionaries." = "Recognize more words and abbreviations offline. You can also download this later in Dictionaries.";
 "Not Now" = "Not Now";
 "Reimport your word list to recognize abbreviations." = "Reimport your word list to recognize abbreviations.";
 "Download again to recognize abbreviations (%@)." = "Download again to recognize abbreviations (%@).";
