@@ -15,11 +15,11 @@ case "${1:-}" in
         python3 macos/tests/check_updates.py "$@"
         ;;
     editor)
-        "${compile[@]}" -D OTC_EDITOR_TESTS macos/FocusedEditor.swift macos/tests/EditorTests.swift -o "$checks/editor"
+        "${compile[@]}" -D OTC_EDITOR_TESTS macos/SwitcherAccess.swift macos/FocusedEditor.swift macos/tests/EditorTests.swift -o "$checks/editor"
         "$checks/editor"
         ;;
     web)
-        "${compile[@]}" macos/FocusedEditor.swift macos/tests/WebEditorTests.swift -o "$checks/web"
+        "${compile[@]}" macos/SwitcherAccess.swift macos/FocusedEditor.swift macos/tests/WebEditorTests.swift -o "$checks/web"
         "$checks/web"
         ;;
     sublime)

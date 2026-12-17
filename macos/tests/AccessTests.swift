@@ -50,7 +50,10 @@ struct AccessTests {
         precondition(offers.begin(chrome, access: .limited))
         precondition(!offers.begin(chrome, access: .limited))
         let reopened = AppAccessOffers(defaults: UserDefaults(suiteName: suite)!)
-        precondition(!reopened.begin(chrome, access: .limited))
+        precondition(reopened.begin(chrome, access: .limited))
+        reopened.dismiss(chrome)
+        let afterDismissal = AppAccessOffers(defaults: defaults)
+        precondition(!afterDismissal.shouldOffer(chrome, access: .limited))
         precondition(reopened.begin(mail, access: .limited))
         precondition(!reopened.shouldOffer(chrome, access: .limited))
         let grantedLater = EditorGrant.resolve(bundle: chrome, trusted: true, scoped: true) { $0 == chrome }
@@ -60,6 +63,9 @@ struct AccessTests {
         precondition(stage(full).shouldGuideToInput && stage(permitted).shouldGuideToInput)
         precondition(stage(full, custom: true) == .reconnect)
         precondition(stage(full, listen: true) == .reconnect)
+        precondition(stage(permitted, listen: true) == .input)
+        precondition(stage(permitted, custom: true) == .reconnect)
+        precondition(!EditorGrant.hasTargetAccess(nil) && !EditorGrant.hasTargetAccess(""))
         let working = SwitcherAccess.resolve(disabled: false, grant: full, running: true,
                                               custom: false, canListen: unexpectedPreflight())
         precondition(working == .ready && !working.shouldGuideToInput)
@@ -68,7 +74,6 @@ struct AccessTests {
         precondition(!stage(missing, disabled: true).needsSetup)
         precondition(SwitcherAccess.Pane.input.url.query == "Privacy_ListenEvent")
         precondition(SwitcherAccess.Pane.control.url.query == "Privacy_Accessibility")
-        precondition(SwitcherAccess.Pane.automation.url.query == "Privacy_Automation")
         print("Verified first run, full and partial grants, listener recovery and disabled mode")
     }
 }

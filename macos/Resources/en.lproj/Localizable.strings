@@ -77,7 +77,6 @@
 "No entries" = "No entries";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Open Accessibility Settings…";
-"Open Automation Settings…" = "Open Automation Settings…";
 "Open Device Control and Data Access…" = "Open Device Control and Data Access…";
 "Open Input Monitoring Settings…" = "Open Input Monitoring Settings…";
 "Open Keyboard Settings…" = "Open Keyboard Settings…";
@@ -96,7 +95,6 @@
 "Replace with" = "Replace with";
 "Replacement" = "Replacement";
 "Replay the menu bar press" = "Replay the menu bar press";
-"Request Access…" = "Request Access…";
 "Restored the original word" = "Restored the original word";
 "Save" = "Save";
 "Select All" = "Select All";
@@ -112,8 +110,6 @@
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
 "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications.";
-"Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app." = "Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app.";
-"Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data.";
 "Skip the word if Left Arrow was pressed before Space" = "Skip the word if Left Arrow was pressed before Space";
 "Spelling" = "Spelling";
 "Start at login" = "Start at login";
@@ -204,3 +200,14 @@
 "Not Now" = "Not Now";
 "Reimport your word list to recognize abbreviations." = "Reimport your word list to recognize abbreviations.";
 "Download again to recognize abbreviations (%@)." = "Download again to recognize abbreviations (%@).";
+"Permissions" = "Permissions";
+"Setup and privacy" = "Setup and privacy";
+"Click + to add Simba Switcher from Applications." = "Click + to add Simba Switcher from Applications.";
+"Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher." = "Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher.";
+"For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac.";
+"Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads.";
+"Set up access for %@…" = "Set up access for %@…";
+"Temporary access works only for apps already listed as Ask First." = "Temporary access works only for apps already listed as Ask First.";
+"Request Temporary Access…" = "Request Temporary Access…";
+"Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path.";
+"Set Editor Accessibility Support to On…" = "Set Editor Accessibility Support to On…";

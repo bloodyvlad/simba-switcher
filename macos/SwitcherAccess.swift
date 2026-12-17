@@ -49,6 +49,11 @@ enum EditorGrant: Equatable {
         return AXIsProcessTrustedWithOptions([key: value, option: prompt] as CFDictionary)
     }
 
+    static func hasTargetAccess(_ bundle: String?) -> Bool {
+        guard scoped, let bundle, !bundle.isEmpty else { return false }
+        return check(bundle, prompt: false)
+    }
+
     static func current(for bundle: String?) -> Self {
         let trusted = AXIsProcessTrusted()
         guard scoped else { return trusted ? .all : .none }
@@ -73,24 +78,53 @@ enum EditorGrant: Equatable {
     }
 }
 
-struct AppAccessOffers {
+// Teams hosts its composer in a separately authorized WebView. macOS can
+// report the parent as allowed even while the renderer denies every read.
+struct AccessTarget {
+    let id: String
+    let name: String
+    let helperURL: URL?
+
+    static func missing(in app: NSRunningApplication, grant: EditorGrant) -> Self? {
+        guard let id = app.bundleIdentifier, app.activationPolicy == .regular,
+              id != Bundle.main.bundleIdentifier, id != "com.apple.systempreferences" else { return nil }
+        if grant == .restricted {
+            return Self(id: id, name: app.localizedName ?? id, helperURL: nil)
+        }
+        guard id == "com.microsoft.teams2", grant == .application(id),
+              let url = app.bundleURL?.appendingPathComponent("Contents/Helpers/Microsoft Teams WebView.app"),
+              let helper = Bundle(url: url), let helperID = helper.bundleIdentifier,
+              !EditorGrant.hasTargetAccess(helperID) else { return nil }
+        return Self(id: helperID, name: url.deletingPathExtension().lastPathComponent, helperURL: url)
+    }
+}
+
+final class AppAccessOffers {
     let defaults: UserDefaults
     private let key = "appAccessOffersShown"
+    private var presented = Set<String>()
+
+    init(defaults: UserDefaults) { self.defaults = defaults }
 
     func shouldOffer(_ bundle: String, access: SwitcherAccess) -> Bool {
         access == .limited && !bundle.isEmpty && bundle != Bundle.main.bundleIdentifier
             && bundle != "com.apple.systempreferences"
+            && !presented.contains(bundle)
             && !(defaults.stringArray(forKey: key) ?? []).contains(bundle)
     }
 
-    /// Record the offer before the modal run loop can re-enter the focus
-    /// handler. Declining either the Simba or system dialog stays quiet.
+    // Prevent re-entry during a modal alert. Only an explicit opt-out
+    // persists across launches. The menu can retry even legacy offers.
     func begin(_ bundle: String, access: SwitcherAccess) -> Bool {
         guard shouldOffer(bundle, access: access) else { return false }
+        return presented.insert(bundle).inserted
+    }
+
+    func dismiss(_ bundle: String) {
         var shown = defaults.stringArray(forKey: key) ?? []
+        guard !shown.contains(bundle) else { return }
         shown.append(bundle)
         defaults.set(shown, forKey: key)
-        return true
     }
 }
 
@@ -105,7 +139,10 @@ enum SwitcherAccess: Equatable {
         if !running {
             // Custom shortcuts use a modifying tap. Input Monitoring cannot
             // authorize that tap, and a working tap needs no second grant.
-            return !custom && !canListen() ? .input : .reconnect
+            if custom { return .reconnect }
+            // Preflight can retain the previous full grant until a relaunch.
+            if case .application = grant { return .input }
+            return canListen() ? .reconnect : .input
         }
         return .ready
     }
@@ -128,7 +165,6 @@ enum SwitcherAccess: Equatable {
     enum Pane: String {
         case control = "Privacy_Accessibility"
         case input = "Privacy_ListenEvent"
-        case automation = "Privacy_Automation"
 
         var url: URL {
             URL(string: "x-apple.systempreferences:com.apple.preference.security?" + rawValue)!
@@ -147,6 +183,18 @@ enum SwitcherAccess: Equatable {
         return L10n.text("Open Accessibility Settings…")
     }
 
+    static var selectedApps: String {
+        L10n.text("Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher.")
+    }
+
+    static var allApps: String {
+        L10n.text("For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac.")
+    }
+
+    static var privacy: String {
+        L10n.text("Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads.")
+    }
+
     var instructions: String {
         if self == .input {
             return L10n.text("Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks.")
@@ -155,7 +203,8 @@ enum SwitcherAccess: Equatable {
             return L10n.text("The keyboard monitor could not start. Check the permissions below, then reconnect.")
         }
         if EditorGrant.scoped {
-            return L10n.text("Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data.")
+            return [L10n.text("Click + to add Simba Switcher from Applications."), Self.allApps,
+                    Self.selectedApps, Self.privacy].joined(separator: "\n\n")
         }
         return L10n.text("Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications.")
     }

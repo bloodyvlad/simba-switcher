@@ -624,12 +624,30 @@ enum FocusedEditor {
         case webMarker
         case selectedText
         case replacementRange
-        case input(CGEvent, (CGEvent) -> Void)
+        case input(CGEvent, trailing: String, (CGEvent) -> Void)
+
+        static func commit(_ word: EditorWord, text: String, monaco: Bool,
+                           post: @escaping (CGEvent) -> Void) -> Self? {
+            // Monaco can reset an AX caret move after committing the word.
+            // Include the verified Space so the editor itself advances past it.
+            let trailing = monaco && !word.fromSelection && word.trailing == " " ? " " : ""
+            guard let event = textEvent(text + trailing) else { return nil }
+            return .input(event, trailing: trailing, post)
+        }
 
         var requiresSelection: Bool {
             if case .replacementRange = self { return false }
             return true
         }
+    }
+
+    private static func isMonacoEditor(_ field: AXUIElement) -> Bool {
+        guard let classes = attribute(field, "AXDOMClassList") as? [String],
+              classes.contains("native-edit-context") || classes.contains("inputarea"),
+              let parent = relatedElement(field, kAXParentAttribute),
+              let editor = relatedElement(parent, kAXParentAttribute),
+              let container = attribute(editor, "AXDOMClassList") as? [String] else { return false }
+        return container.contains("monaco-editor")
     }
 
     private static func isRangeEditor(_ field: AXUIElement, in application: AXUIElement) -> Bool {
@@ -741,7 +759,9 @@ enum FocusedEditor {
                     return
                 }
                 if preparedPID == pid, preparedChromium || nativeEditor == .messages || nativeEditor?.isIWork == true,
-                   let event = textEvent(replacement) {
+                   let write = RangeWrite.commit(snapshot, text: replacement,
+                                                 monaco: preparedChromium && snapshot.trailing == " " && isMonacoEditor(snapshot.field),
+                                                 post: { $0.postToPid(pid) }) {
                     let owner = AXUIElementCreateApplication(pid)
                     func ownsFocus() -> Bool {
                         guard !app.isTerminated, keyboardApplication()?.processIdentifier == pid,
@@ -755,8 +775,12 @@ enum FocusedEditor {
                         return CFEqual(current, snapshot.field)
                     }
                     guard ownsFocus() else { completion(.failure(.process)); return }
-                    guard CGPreflightPostEventAccess() else { completion(.failure(.postPermission)); return }
-                    replaceVerified(snapshot, with: replacement, write: .input(event, { $0.postToPid(pid) }),
+                    // Global event posting can be denied while macOS permits
+                    // postToPid for this specific, verified foreground editor.
+                    guard CGPreflightPostEventAccess() || EditorGrant.hasTargetAccess(app.bundleIdentifier) else {
+                        completion(.failure(.postPermission)); return
+                    }
+                    replaceVerified(snapshot, with: replacement, write: write,
                                     ownsFocus: ownsFocus, isCurrent: isCurrent, completion: completion)
                     return
                 }
@@ -864,10 +888,13 @@ enum FocusedEditor {
         guard valid(text, for: original) else { completion(.failure(.invalidReplacement)); return }
         guard isCurrent(), ownsFocus(), stillMatches(original) else { completion(.failure(.stale)); return }
         let field = original.field
-        // Leave the live DOM delimiter in place. Chromium normalizes trailing
-        // ASCII spaces when they are inserted as part of a replacement.
-        var replacement = text[...]
-        var originalLength = original.text.utf16.count
+        // Keep DOM delimiters in place except when a plain editor commits a
+        // verified Space. The undo receipt always tracks the word separately.
+        let included: String
+        if case .input(_, let trailing, _) = write { included = trailing } else { included = "" }
+        let expectedText = original.text + included
+        var replacement = (text + included)[...]
+        var originalLength = expectedText.utf16.count
         if case .replacementRange = write, original.fromSelection, original.text.last?.isNewline == true {
             // A selection can end just after a paragraph boundary. Converting
             // the letters must not delete and recreate those existing breaks.
@@ -976,7 +1003,7 @@ enum FocusedEditor {
             let error = AXUIElementCopyAttributeValue(field, kAXSelectedTextAttribute as CFString, &raw)
             if error == .success {
                 guard let selected = raw as? String else { return false }
-                if !selected.isEmpty { return selected.utf16.elementsEqual(original.text.utf16) }
+                if !selected.isEmpty { return selected.utf16.elementsEqual(expectedText.utf16) }
             } else if !unsupportedTextAttribute(error) && error != .noValue { return false }
 
             // Some editors publish a real selection but leave AXSelectedText empty.
@@ -990,12 +1017,12 @@ enum FocusedEditor {
                                                                       marker, &spelling)
                 if read == .success {
                     guard let value = spelling as? String else { return false }
-                    if !value.isEmpty { return value.utf16.elementsEqual(original.text.utf16) }
+                    if !value.isEmpty { return value.utf16.elementsEqual(expectedText.utf16) }
                 } else if !unsupportedTextAttribute(read) && read != .noValue { return false }
             } else if !unsupportedTextAttribute(markerError) && markerError != .noValue { return false }
             return selection(field) == oldRange
                 && string(field, oldRange, documentLength: original.documentLength, alignedThrough: NSMaxRange(oldRange))?
-                    .utf16.elementsEqual(original.text.utf16) == true
+                    .utf16.elementsEqual(expectedText.utf16) == true
         }
         func sendWhenReady(_ round: Int) {
             guard isCurrent(), ownsFocus(), sameContent(original) else { completion(.failure(.stale)); return }
@@ -1007,7 +1034,7 @@ enum FocusedEditor {
                         completion(.failure(.stale)); return
                     }
                     switch write {
-                    case .input(let event, let post):
+                    case .input(let event, _, let post):
                         post(event)
                     case .selectedText:
                         _ = AXUIElementSetAttributeValue(field, kAXSelectedTextAttribute as CFString, text as CFString)
@@ -1086,11 +1113,13 @@ enum FocusedEditor {
 
     // Local fixture only. The test receives the event object and edits its own
     // view. Production posts only to the verified foreground editor's PID.
-    static func testTextInput(_ snapshot: EditorWord, with text: String, isCurrent: @escaping () -> Bool = { true },
+    static func testTextInput(_ snapshot: EditorWord, with text: String, monaco: Bool = false,
+                              isCurrent: @escaping () -> Bool = { true },
                               post: @escaping (CGEvent) -> Void,
                               completion: @escaping (Result<EditorWord, EditorEditFailure>) -> Void) {
-        guard valid(text, for: snapshot), let event = textEvent(text) else { completion(.failure(.invalidReplacement)); return }
-        replaceVerified(snapshot, with: text, write: .input(event, post), ownsFocus: { focused(snapshot) },
+        guard valid(text, for: snapshot), let write = RangeWrite.commit(snapshot, text: text, monaco: monaco, post: post)
+        else { completion(.failure(.invalidReplacement)); return }
+        replaceVerified(snapshot, with: text, write: write, ownsFocus: { focused(snapshot) },
                         isCurrent: isCurrent, completion: completion)
     }
     #endif

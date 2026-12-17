@@ -77,7 +77,6 @@
 "No entries" = "Aucune entrée";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Ouvrir les réglages d’accessibilité…";
-"Open Automation Settings…" = "Ouvrir les réglages d’automatisation…";
 "Open Device Control and Data Access…" = "Ouvrir le contrôle de l’appareil et l’accès aux données…";
 "Open Input Monitoring Settings…" = "Ouvrir les réglages de surveillance de la saisie…";
 "Open Keyboard Settings…" = "Ouvrir les réglages du clavier…";
@@ -96,7 +95,6 @@
 "Replace with" = "Remplacer par";
 "Replacement" = "Remplacement";
 "Replay the menu bar press" = "Rejouer l’animation de la barre des menus";
-"Request Access…" = "Demander l’accès…";
 "Restored the original word" = "Mot d’origine rétabli";
 "Save" = "Enregistrer";
 "Select All" = "Tout sélectionner";
@@ -112,8 +110,6 @@
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
 "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba doit pouvoir lire et remplacer le texte dans l’app active. Activez Simba Switcher dans Réglages Système. Au besoin, ajoutez-le depuis le dossier Applications avec +.";
-"Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app." = "Simba a besoin de votre autorisation pour lire et remplacer le texte dans cette app. Si macOS ne vous la demande pas, ouvrez Réglages Système et cliquez sur ⓘ à côté de Simba Switcher pour ajouter l’app.";
-"Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba lit et remplace le texte dans l’app active. Ajoutez Simba Switcher avec +. Choisissez les apps et autorisez l’accès à tout moment. Contourner les protections du système pour toutes les apps donne le contrôle total de votre Mac et l’accès à vos données.";
 "Skip the word if Left Arrow was pressed before Space" = "Ignorer le mot si la flèche gauche a été utilisée avant Espace";
 "Spelling" = "Orthographe";
 "Start at login" = "Ouvrir à l’ouverture de session";
@@ -204,3 +200,14 @@
 "Not Now" = "Plus tard";
 "Reimport your word list to recognize abbreviations." = "Réimportez votre liste de mots pour reconnaître les abréviations.";
 "Download again to recognize abbreviations (%@)." = "Téléchargez à nouveau le dictionnaire pour reconnaître les abréviations (%@).";
+"Permissions" = "Autorisations";
+"Setup and privacy" = "Configuration et confidentialité";
+"Click + to add Simba Switcher from Applications." = "Cliquez sur + et ajoutez Simba Switcher depuis le dossier Applications.";
+"Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher." = "Cliquez sur ⓘ à côté de Simba Switcher, puis sur + pour ajouter des apps. Pour chaque app, remplacez « Demander d’abord » par « Toujours ». Activez la surveillance de l’entrée pour Simba Switcher.";
+"For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "Pour toutes les apps, choisissez « Contourner les protections du système » au lieu de « Ajouter des apps ». Simba aura le contrôle total de votre Mac.";
+"Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "Simba ne transmet jamais votre saisie hors de ce Mac. Les corrections ne nécessitent aucun accès à vos photos ou fichiers personnels. L’avertissement de macOS décrit la portée de l’autorisation. Simba utilise Internet pour les mises à jour et les téléchargements de dictionnaires.";
+"Set up access for %@…" = "Configurer l’accès à %@…";
+"Temporary access works only for apps already listed as Ask First." = "L’accès temporaire fonctionne uniquement pour les apps déjà réglées sur « Demander d’abord ».";
+"Request Temporary Access…" = "Demander un accès temporaire…";
+"Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "Teams a également besoin de WebView. Dans la fenêtre d’ajout, appuyez sur ⇧⌘G et collez ce chemin.";
+"Set Editor Accessibility Support to On…" = "Activer la prise en charge de l’accessibilité de l’éditeur…";

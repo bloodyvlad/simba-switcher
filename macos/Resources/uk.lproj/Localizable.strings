@@ -77,7 +77,6 @@
 "No entries" = "Немає записів";
 "OK" = "OK";
 "Open Accessibility Settings…" = "Відкрити параметри універсального доступу…";
-"Open Automation Settings…" = "Відкрити параметри автоматизації…";
 "Open Device Control and Data Access…" = "Відкрити керування пристроєм і доступ до даних…";
 "Open Input Monitoring Settings…" = "Відкрити параметри моніторингу вводу…";
 "Open Keyboard Settings…" = "Відкрити параметри клавіатури…";
@@ -96,7 +95,6 @@
 "Replace with" = "Замінити на";
 "Replacement" = "Заміна";
 "Replay the menu bar press" = "Повторити натискання в смузі меню";
-"Request Access…" = "Запитати доступ…";
 "Restored the original word" = "Відновлено початкове слово";
 "Save" = "Зберегти";
 "Select All" = "Вибрати все";
@@ -112,8 +110,6 @@
 "Simba Switcher · %@" = "Simba Switcher · %@";
 "Simba Switcher, %@" = "Simba Switcher, %@";
 "Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications." = "Simba потребує дозволу читати та замінювати текст в активній програмі. Увімкніть Simba Switcher у системних параметрах. Якщо програми немає, додайте її з папки «Програми» кнопкою +.";
-"Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app." = "Simba потребує дозволу читати й замінювати текст у цій програмі. Якщо macOS не покаже запит, відкрийте системні параметри й натисніть ⓘ біля Simba Switcher, щоб додати програму.";
-"Simba reads and replaces text in the active app. Add Simba Switcher with +. Choose Apps and At Any Time for selected apps, or Bypass System Protections for all apps. The latter grants full control of your Mac and access to your data." = "Simba читає та замінює текст в активній програмі. Додайте Simba Switcher кнопкою +. Виберіть окремі програми й дозвольте доступ будь-коли. Обхід системного захисту для всіх програм надає повний контроль над Mac і доступ до ваших даних.";
 "Skip the word if Left Arrow was pressed before Space" = "Пропускати слово, якщо перед пробілом натиснуто стрілку вліво";
 "Spelling" = "Написання";
 "Start at login" = "Запускати при вході";
@@ -204,3 +200,14 @@
 "Not Now" = "Не зараз";
 "Reimport your word list to recognize abbreviations." = "Щоб розпізнавати абревіатури, імпортуйте список слів ще раз.";
 "Download again to recognize abbreviations (%@)." = "Щоб розпізнавати абревіатури, завантажте словник ще раз (%@).";
+"Permissions" = "Дозволи";
+"Setup and privacy" = "Налаштування й приватність";
+"Click + to add Simba Switcher from Applications." = "Натисніть + і додайте Simba Switcher із папки «Програми».";
+"Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher." = "Натисніть ⓘ поруч із Simba Switcher, потім +, щоб додати програми. Для кожної змініть «Спочатку запитувати» на «Завжди». Увімкніть моніторинг вводу для Simba Switcher.";
+"For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "Для всіх програм виберіть «Обійти захист системи» замість «Додати програми». Це надасть Simba повний контроль над вашим Mac.";
+"Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "Simba ніколи не передає введений текст за межі цього Mac. Для виправлень не потрібен доступ до фото чи особистих файлів. Попередження macOS описує можливості дозволу. Simba використовує інтернет для оновлень і завантаження словників.";
+"Set up access for %@…" = "Налаштувати доступ до %@…";
+"Temporary access works only for apps already listed as Ask First." = "Тимчасовий доступ працює лише для програм, для яких уже вибрано «Спочатку запитувати».";
+"Request Temporary Access…" = "Запросити тимчасовий доступ…";
+"Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "Для Teams також потрібен WebView. У вікні додавання натисніть ⇧⌘G і вставте цей шлях.";
+"Set Editor Accessibility Support to On…" = "Увімкнути підтримку доступності редактора…";

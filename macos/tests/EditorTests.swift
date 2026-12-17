@@ -574,6 +574,21 @@ enum EditorTests {
                 exit(0)
             }
         }
+        func monacoSpace() {
+            let word = prepare("ghbdtn ", range: NSRange(location: 7, length: 0))
+            FocusedEditor.testTextInput(word, with: "привет", monaco: true, post: { event in
+                check(editor.selectedRange() == NSRange(location: 0, length: 7), "Monaco selects the verified space")
+                deliver(event, "привет ")
+            }) { result in
+                guard case let .success(receipt) = result, receipt.text == "привет", receipt.trailing == " ",
+                      editor.selectedRange() == NSRange(location: 7, length: 0) else { fail("Monaco caret after Space") }
+                FocusedEditor.testTextInput(receipt, with: "ghbdtn", monaco: true, post: { deliver($0, "ghbdtn ") }) { result in
+                    guard case .success = result, editor.string == "ghbdtn ", editor.selectedRange().location == 7
+                    else { fail("Monaco undo preserves the delimiter and caret") }
+                    timedOut()
+                }
+            }
+        }
         func deniedParagraph() {
             let source = "alpha\tbeta\n🙂 delta"
             let block = prepare(source, range: NSRange(location: 0, length: source.utf16.count))
@@ -585,7 +600,7 @@ enum EditorTests {
                 }
                 check(editor.axTextWrites.count <= 1 && editor.string == source, "denied selection untouched without retry")
                 editor.denySelectedTextSetter = false
-                timedOut()
+                monacoSpace()
             }
         }
         func selectedLineEnd() {

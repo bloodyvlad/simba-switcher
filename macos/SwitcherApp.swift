@@ -38,6 +38,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var guidingSetup = false
     private lazy var accessOffers = AppAccessOffers(defaults: defaults)
     private var pendingOffer: DispatchWorkItem?
+    private var missingTarget: AccessTarget?
 
     private var currentEditor: Bool {
         guard grant.allows(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) else { return false }
@@ -171,7 +172,13 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if item.isVisible != visible { item.isVisible = visible }
         mascot.setMenuStyle(preferences.menuBarIconStyle)
         let workspaceApp = NSWorkspace.shared.frontmostApplication
-        grant = mode == .disabled ? .none : EditorGrant.current(for: workspaceApp?.bundleIdentifier)
+        let currentGrant = mode == .disabled ? EditorGrant.none : EditorGrant.current(for: workspaceApp?.bundleIdentifier)
+        // A live tap can lose its keyboard events when full access is revoked.
+        // Recreate it once so the startup mask check runs under the new grant.
+        if grant == .all && currentGrant != .all { monitor.stop() }
+        let previousTarget = missingTarget?.id
+        missingTarget = workspaceApp.flatMap { AccessTarget.missing(in: $0, grant: currentGrant) }
+        grant = missingTarget == nil ? currentGrant : .restricted
         let accessibility = grant.allows(workspaceApp?.bundleIdentifier)
         let frontmost = accessibility ? FocusedEditor.keyboardApplication() : workspaceApp
         let focusChanged = focusedApp?.processIdentifier != frontmost?.processIdentifier
@@ -200,11 +207,11 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         } else if monitor.hasTap { monitor.stop() }
         access = .resolve(disabled: mode == .disabled, grant: grant, running: monitor.isRunning,
                           custom: hotkey.isCustom, canListen: CGPreflightListenEventAccess())
-        if focusChanged || access != .limited {
+        if focusChanged || access != .limited || previousTarget != missingTarget?.id {
             pendingOffer?.cancel()
             pendingOffer = nil
         }
-        if access == .limited, let external { scheduleAccessOffer(for: external) }
+        if let target = missingTarget, let external { scheduleAccessOffer(for: external, target: target) }
         if guidingSetup && access != .editor && access != .limited {
             guidingSetup = false
             if access.shouldGuideToInput { SwitcherAccess.Pane.input.open() }
@@ -235,6 +242,10 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         sync()
         menu.removeAllItems()
         let mode = preferences.mode
+        if let target = missingTarget {
+            add(L10n.format("Set up access for %@…", target.name), #selector(retryAccess), to: menu)
+            menu.addItem(.separator())
+        }
         if access.needsSetup {
             if access == .reconnect {
                 add(L10n.text("Reconnect keyboard monitor"), #selector(reconnect), to: menu)
@@ -284,6 +295,11 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             if id == "com.sublimetext.4" {
                 rules.addItem(.separator())
                 add(L10n.text("Install or update Sublime Text support"), #selector(installSublime), to: rules)
+            }
+            if Self.editorSettingsURL(for: id) != nil {
+                rules.addItem(.separator())
+                add(L10n.text("Set Editor Accessibility Support to On…"), #selector(openEditorSettings(_:)),
+                    to: rules, value: app)
             }
         }
         menu.addItem(.separator())
@@ -365,6 +381,24 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
     @objc private func performToggle() { act(false) }
     @objc private func performUndo() { act(true) }
+
+    private static func editorSettingsURL(for id: String) -> URL? {
+        let scheme: String
+        switch id {
+        case "com.microsoft.VSCode": scheme = "vscode"
+        case "com.todesktop.230313mzl4w4u92": scheme = "cursor"
+        default: return nil
+        }
+        return URL(string: "\(scheme)://settings/editor.accessibilitySupport")
+    }
+
+    @objc private func openEditorSettings(_ sender: NSMenuItem) {
+        guard let app = sender.representedObject as? NSRunningApplication,
+              let bundle = app.bundleURL, let id = app.bundleIdentifier,
+              let url = Self.editorSettingsURL(for: id) else { return }
+        NSWorkspace.shared.open([url], withApplicationAt: bundle, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     private func remember(_ word: String) {
         wordQueue.async { [weak self] in
             guard let self else { return }
@@ -481,41 +515,61 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
     @objc private func reconnect() { sync() }
-    private func scheduleAccessOffer(for app: NSRunningApplication) {
-        guard pendingOffer == nil, app.activationPolicy == .regular,
-              let id = app.bundleIdentifier, accessOffers.shouldOffer(id, access: access) else { return }
+    @objc private func retryAccess() {
+        guard let app = focusedApp, let target = missingTarget else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.offerAccess(to: app, target: target, automatic: false)
+        }
+    }
+
+    private func scheduleAccessOffer(for app: NSRunningApplication, target: AccessTarget) {
+        guard pendingOffer == nil, accessOffers.shouldOffer(target.id, access: access) else { return }
         // Let rapid app switches settle. Do not mark an app as prompted if
         // it was only briefly active or is already authorized by this point.
         let offer = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingOffer = nil
-            guard !self.menuTracking, NSApp.modalWindow == nil, !IsSecureEventInputEnabled(),
-                  !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier,
-                  EditorGrant.current(for: id) == .restricted,
-                  self.accessOffers.begin(id, access: self.access) else { return }
-            self.offerAccess(to: app, id: id)
+            self.offerAccess(to: app, target: target, automatic: true)
         }
         pendingOffer = offer
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: offer)
     }
 
-    private func offerAccess(to app: NSRunningApplication, id: String) {
+    private func offerAccess(to app: NSRunningApplication, target: AccessTarget, automatic: Bool) {
+        guard !menuTracking, NSApp.modalWindow == nil, !IsSecureEventInputEnabled(),
+              !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier,
+              access == .limited, missingTarget?.id == target.id,
+              !EditorGrant.hasTargetAccess(target.id),
+              !automatic || accessOffers.begin(target.id, access: access) else { return }
         let alert = NSAlert()
-        alert.messageText = L10n.format("Enable word replacement in %@?", app.localizedName ?? id)
-        alert.informativeText = L10n.text("Simba needs permission to read and replace text in this app. If macOS doesn’t ask, open System Settings and click ⓘ next to Simba Switcher to add the app.")
-        alert.addButton(withTitle: L10n.text("Request Access…"))
-        alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
+        alert.messageText = L10n.format("Enable word replacement in %@?", target.name)
+        var steps = [SwitcherAccess.selectedApps]
+        if let url = target.helperURL {
+            steps.append(L10n.text("Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path."))
+            let path = NSTextField(wrappingLabelWithString: url.path)
+            path.isSelectable = true
+            path.preferredMaxLayoutWidth = 340
+            path.frame.size = NSSize(width: 340, height: path.intrinsicContentSize.height)
+            alert.accessoryView = path
+        }
+        steps.append(L10n.text("Temporary access works only for apps already listed as Ask First."))
+        steps.append(SwitcherAccess.allApps)
+        steps.append(SwitcherAccess.privacy)
+        alert.informativeText = steps.joined(separator: "\n\n")
         alert.addButton(withTitle: SwitcherAccess.controlTitle)
+        alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: L10n.text("Request Temporary Access…"))
         NSApp.activate(ignoringOtherApps: true)
         let response = alert.runModal()
-        if response == .alertThirdButtonReturn {
+        if response == .alertFirstButtonReturn {
             SwitcherAccess.Pane.control.open()
             return
         }
+        if response == .alertSecondButtonReturn { accessOffers.dismiss(target.id) }
         guard !app.isTerminated else { return }
         if NSApp.isActive { app.activate(options: []) }
-        if response == .alertFirstButtonReturn && preferences.mode != .disabled {
-            EditorGrant.requestAccess(to: id)
+        if response == .alertThirdButtonReturn && preferences.mode != .disabled {
+            EditorGrant.requestAccess(to: target.id)
         }
     }
 

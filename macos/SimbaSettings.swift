@@ -271,12 +271,28 @@ private struct GeneralSettings: View {
                     Button("Approve in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                         .controlSize(.small)
                 }
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Permissions").font(.headline)
                 VStack(alignment: .leading, spacing: 5) {
                     Button(SwitcherAccess.controlTitle) { SwitcherAccess.Pane.control.open() }
-                    Button("Open Automation Settings…") { SwitcherAccess.Pane.automation.open() }
+                    Button("Open Input Monitoring Settings…") { SwitcherAccess.Pane.input.open() }
+                }.buttonStyle(.link)
+                DisclosureGroup("Setup and privacy") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if EditorGrant.scoped {
+                            Text(SwitcherAccess.allApps)
+                            Text(SwitcherAccess.selectedApps)
+                        }
+                        Text(SwitcherAccess.privacy)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .buttonStyle(.link)
-                .controlSize(.small)
             }
             Divider()
             UpdateSettings()
