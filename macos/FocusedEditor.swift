@@ -626,11 +626,11 @@ enum FocusedEditor {
         case replacementRange
         case input(CGEvent, trailing: String, (CGEvent) -> Void)
 
-        static func commit(_ word: EditorWord, text: String, monaco: Bool,
+        static func commit(_ word: EditorWord, text: String, includeSpace: Bool,
                            post: @escaping (CGEvent) -> Void) -> Self? {
-            // Monaco can reset an AX caret move after committing the word.
+            // Firefox and Monaco can reset an AX caret move after committing the word.
             // Include the verified Space so the editor itself advances past it.
-            let trailing = monaco && !word.fromSelection && word.trailing == " " ? " " : ""
+            let trailing = includeSpace && !word.fromSelection && word.trailing == " " ? " " : ""
             guard let event = textEvent(text + trailing) else { return nil }
             return .input(event, trailing: trailing, post)
         }
@@ -734,7 +734,7 @@ enum FocusedEditor {
                 // expose setters which can leave the actual document untouched.
                 let nativeRange = nativeEditor == .word || nativeEditor == .excel
                 if snapshot.paragraphStart == nil, preparedPID == pid,
-                   nativeRange || geckoApplication != nil || (preparedChromium && snapshot.touchesLineBreak) {
+                   nativeRange || (preparedChromium && snapshot.touchesLineBreak) {
                     // A key event in a rich-text composer can run its editing
                     // handlers at a Shift+Return boundary. Address the UTF-16
                     // range directly and leave the existing break in the document.
@@ -758,9 +758,13 @@ enum FocusedEditor {
                                     ownsFocus: ownsFocus, isCurrent: isCurrent, completion: completion)
                     return
                 }
-                if preparedPID == pid, preparedChromium || nativeEditor == .messages || nativeEditor?.isIWork == true,
+                // In Firefox contenteditable fields AXReplaceRangeWithText can
+                // start a character early, and AXSelectedText can overwrite the
+                // entire field. Commit only to a verified selection in Gecko.
+                let gecko = preparedPID == pid && geckoApplication != nil
+                if preparedPID == pid, gecko || preparedChromium || nativeEditor == .messages || nativeEditor?.isIWork == true,
                    let write = RangeWrite.commit(snapshot, text: replacement,
-                                                 monaco: preparedChromium && snapshot.trailing == " " && isMonacoEditor(snapshot.field),
+                                                 includeSpace: gecko || (preparedChromium && snapshot.trailing == " " && isMonacoEditor(snapshot.field)),
                                                  post: { $0.postToPid(pid) }) {
                     let owner = AXUIElementCreateApplication(pid)
                     func ownsFocus() -> Bool {
@@ -770,7 +774,7 @@ enum FocusedEditor {
                         guard AXUIElementGetPid(snapshot.field, &fieldPID) == .success, fieldPID > 0 else { return false }
                         if fieldPID == pid { return true }
                         // Remote web fields can belong to a renderer process.
-                        guard preparedChromium, let current = attribute(owner, kAXFocusedUIElementAttribute),
+                        guard preparedChromium || gecko, let current = attribute(owner, kAXFocusedUIElementAttribute),
                               CFGetTypeID(current) == AXUIElementGetTypeID() else { return false }
                         return CFEqual(current, snapshot.field)
                     }
@@ -784,6 +788,9 @@ enum FocusedEditor {
                                     ownsFocus: ownsFocus, isCurrent: isCurrent, completion: completion)
                     return
                 }
+                // Never fall back to a destructive AX setter if the whole
+                // replacement cannot be represented in a single input event.
+                if gecko { completion(.failure(.invalidReplacement)); return }
             }
         }
         // A raw AXReplaceRangeWithText can interpret the same numeric range
@@ -888,7 +895,7 @@ enum FocusedEditor {
         guard valid(text, for: original) else { completion(.failure(.invalidReplacement)); return }
         guard isCurrent(), ownsFocus(), stillMatches(original) else { completion(.failure(.stale)); return }
         let field = original.field
-        // Keep DOM delimiters in place except when a plain editor commits a
+        // Keep DOM delimiters in place except when the editor commits a
         // verified Space. The undo receipt always tracks the word separately.
         let included: String
         if case .input(_, let trailing, _) = write { included = trailing } else { included = "" }
@@ -1113,11 +1120,11 @@ enum FocusedEditor {
 
     // Local fixture only. The test receives the event object and edits its own
     // view. Production posts only to the verified foreground editor's PID.
-    static func testTextInput(_ snapshot: EditorWord, with text: String, monaco: Bool = false,
+    static func testTextInput(_ snapshot: EditorWord, with text: String, includeSpace: Bool = false,
                               isCurrent: @escaping () -> Bool = { true },
                               post: @escaping (CGEvent) -> Void,
                               completion: @escaping (Result<EditorWord, EditorEditFailure>) -> Void) {
-        guard valid(text, for: snapshot), let write = RangeWrite.commit(snapshot, text: text, monaco: monaco, post: post)
+        guard valid(text, for: snapshot), let write = RangeWrite.commit(snapshot, text: text, includeSpace: includeSpace, post: post)
         else { completion(.failure(.invalidReplacement)); return }
         replaceVerified(snapshot, with: text, write: write, ownsFocus: { focused(snapshot) },
                         isCurrent: isCurrent, completion: completion)

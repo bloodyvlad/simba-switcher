@@ -576,13 +576,13 @@ enum EditorTests {
         }
         func monacoSpace() {
             let word = prepare("ghbdtn ", range: NSRange(location: 7, length: 0))
-            FocusedEditor.testTextInput(word, with: "привет", monaco: true, post: { event in
+            FocusedEditor.testTextInput(word, with: "привет", includeSpace: true, post: { event in
                 check(editor.selectedRange() == NSRange(location: 0, length: 7), "Monaco selects the verified space")
                 deliver(event, "привет ")
             }) { result in
                 guard case let .success(receipt) = result, receipt.text == "привет", receipt.trailing == " ",
                       editor.selectedRange() == NSRange(location: 7, length: 0) else { fail("Monaco caret after Space") }
-                FocusedEditor.testTextInput(receipt, with: "ghbdtn", monaco: true, post: { deliver($0, "ghbdtn ") }) { result in
+                FocusedEditor.testTextInput(receipt, with: "ghbdtn", includeSpace: true, post: { deliver($0, "ghbdtn ") }) { result in
                     guard case .success = result, editor.string == "ghbdtn ", editor.selectedRange().location == 7
                     else { fail("Monaco undo preserves the delimiter and caret") }
                     timedOut()
@@ -684,6 +684,26 @@ enum EditorTests {
                 delayedParagraph()
             }
         }
+        func firefoxComposer() {
+            let original = "тест ьщтун "
+            let caret = NSRange(location: original.utf16.count, length: 0)
+            let word = prepare(original, range: caret)
+            editor.rangeEdits.removeAll()
+            editor.axTextWrites.removeAll()
+            FocusedEditor.testTextInput(word, with: "money", includeSpace: true, post: { event in
+                check(editor.selectedRange() == NSRange(location: 5, length: 6),
+                      "Firefox includes the trailing space and leaves the preceding space intact")
+                deliver(event, "money ")
+            }) { result in
+                guard case let .success(receipt) = result, editor.string == "тест money ",
+                      editor.selectedRange() == caret else { fail("Firefox word and caret after Space") }
+                FocusedEditor.testTextInput(receipt, with: "ьщтун", includeSpace: true, post: { deliver($0, "ьщтун ") }) { undo in
+                    guard case .success = undo, editor.string == original, editor.selectedRange() == caret,
+                          editor.rangeEdits.isEmpty, editor.axTextWrites.isEmpty else { fail("Firefox inverse input") }
+                    cancelled()
+                }
+            }
+        }
         func afterSpace() {
             let word = prepare("before ghbdtn  suffix", range: NSRange(location: 15, length: 0))
             editor.deferNextSelection = true
@@ -696,7 +716,7 @@ enum EditorTests {
                 guard case let .success(receipt) = outcome else { fail("delayed input after Space: \(outcome)") }
                 check(attempts == 1 && editor.string == "before привітик  suffix" && FocusedEditor.stillMatches(receipt),
                       "delimiters, suffix and caret survived delayed input")
-                cancelled()
+                firefoxComposer()
             }
             check(attempts == 0, "held text input until the remote selection acknowledged")
         }

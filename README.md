@@ -6,7 +6,7 @@
 
 Typed `ghbdtn` when you meant `привет`? Press **Space**. In Automatic mode, Simba fixes the word, keeps the space, and switches your keyboard to Russian so you can keep typing. Watch the menu bar and you’ll see Simba switch layouts for you with his paw. 🐾
 
-**[Download Simba Switcher 0.8.1](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.8.1/Simba-Switcher-0.8.1-macos-arm64.dmg)** · Apple silicon · macOS 13 or later · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
+**[Download Simba Switcher 0.8.2](https://github.com/bloodyvlad/simba-switcher/releases/download/v0.8.2/Simba-Switcher-0.8.2-macos-arm64.dmg)** · Apple silicon · macOS 13 or later · [All releases](https://github.com/bloodyvlad/simba-switcher/releases)
 
 ## How Simba helps
 
