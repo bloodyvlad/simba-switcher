@@ -258,6 +258,20 @@ enum EditorTests {
         check(window.makeFirstResponder(editor), "restore fixture cell focus")
         editor.setAccessibilityIdentifier("XLGrid")
         check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .excel), "reject worksheet grid identity")
+        check(FocusedEditor.RangeEditorHost(rawValue: "com.tdesktop.Telegram") == .telegramDesktop
+              && FocusedEditor.RangeEditorHost(rawValue: "ru.keepcoder.Telegram") == nil,
+              "only Telegram Desktop uses the Qt editor")
+        let telegramPath = "10MainWindow.N11HistoryView10ChatWidgetE.N2Ui10InputFieldE"
+        editor.setAccessibilityIdentifier(telegramPath)
+        check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .telegramDesktop), "reject outer Telegram field")
+        editor.setAccessibilityIdentifier(telegramPath + ".N2Ui10InputField5InnerE")
+        editor.denySelectedTextSetter = true
+        check(FocusedEditor.isNamedRangeEditor(nativeField, host: .telegramDesktop),
+              "recognize Telegram Desktop's inner editor with read-only selected text")
+        check(window.makeFirstResponder(other), "move focus outside Telegram fixture")
+        check(!FocusedEditor.isNamedRangeEditor(nativeField, host: .telegramDesktop), "reject inactive Telegram composer")
+        check(window.makeFirstResponder(editor), "restore Telegram fixture focus")
+        editor.denySelectedTextSetter = false
         editor.setAccessibilityIdentifier(nil)
         let rendered = "ghbdtn\nnext line"
         let flattened = "ghbdtnnext line" as NSString

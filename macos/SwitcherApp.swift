@@ -35,7 +35,6 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private var grant = EditorGrant.none
     private var access = SwitcherAccess.disabled
-    private var guidingSetup = false
     private lazy var accessOffers = AppAccessOffers(defaults: defaults)
     private var pendingOffer: DispatchWorkItem?
     private var missingTarget: AccessTarget?
@@ -114,7 +113,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         sync()
         if preferences.choosingFirstLayouts {
             showSettings()
-        } else {
+        } else if access != .input {
             offerInitialAccessSetup()
         }
         permissionTimer = .scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
@@ -126,9 +125,17 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     // Let people choose languages and finish dictionary prompts before opening System Settings.
     private func offerInitialAccessSetup() {
-        guard access.needsSetup, !defaults.bool(forKey: "shownAccessSetup") else { return }
+        let stage = access
+        guard accessOffers.shouldOfferSetup(stage), !preferences.choosingFirstLayouts else { return }
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.settingsWindow == nil else { return }
+            guard let self, self.access == stage, self.accessOffers.shouldOfferSetup(stage),
+                  !self.menuTracking, !IsSecureEventInputEnabled() else { return }
+            // Wait for the user to leave System Settings and finish choosing layouts.
+            if stage == .input {
+                guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier != "com.apple.systempreferences",
+                      self.settingsWindow?.attachedSheet == nil,
+                      self.settingsWindow == nil || !NSApp.isActive else { return }
+            } else if self.settingsWindow != nil { return }
             self.showAccessSetup()
         }
     }
@@ -226,10 +233,8 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             pendingOffer = nil
         }
         if let target = missingTarget, let external { scheduleAccessOffer(for: external, target: target) }
-        if guidingSetup && access != .editor && access != .limited {
-            guidingSetup = false
-            if access.shouldGuideToInput { SwitcherAccess.Pane.input.open() }
-        }
+        if access == .ready { accessOffers.listenerStarted() }
+        if access == .input { offerInitialAccessSetup() }
         controller.skipAfterLeftArrow = defaults.object(forKey: "skipAfterLeftArrow") as? Bool ?? true
         let policy = preferences.policy(for: external?.bundleIdentifier, selected: ids)
         if !focusChanged && policy != activePolicy { monitor.contextChanged() }
@@ -245,7 +250,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         else if ids.count < 2 { state = L10n.text("Choose layouts") }
         else if mode == .automatic && !policy.automatic && external != nil { state = L10n.text("Manual in this app") }
         else { state = mode.title }
-        item.button?.title = access.needsSetup ? "!" : ""
+        item.button?.title = access.menuBarWarning
         item.button?.toolTip = L10n.format("Simba Switcher · %@", state)
         item.button?.setAccessibilityLabel(L10n.format("Simba Switcher, %@", state))
     }
@@ -256,7 +261,7 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         sync()
         menu.removeAllItems()
         let mode = preferences.mode
-        if let target = missingTarget {
+        if access == .limited, let target = missingTarget {
             add(L10n.format("Set up access for %@…", target.name), #selector(retryAccess), to: menu)
             menu.addItem(.separator())
         }
@@ -570,14 +575,9 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func showAccessSetup() {
         guard access.needsSetup, NSApp.modalWindow == nil else { return }
-        defaults.set(true, forKey: "shownAccessSetup")
         let stage = access
-        let alert = NSAlert()
-        alert.messageText = stage.title
-        alert.informativeText = stage.instructions
-        alert.addButton(withTitle: stage.shouldGuideToInput
-            ? L10n.text("Open Input Monitoring Settings…") : SwitcherAccess.controlTitle)
-        alert.addButton(withTitle: L10n.text("Cancel"))
+        accessOffers.didOfferSetup(stage)
+        let alert = stage.makeSetupAlert()
         NSApp.activate(ignoringOtherApps: true)
         switch alert.runModal() {
         case .alertFirstButtonReturn:
@@ -587,11 +587,10 @@ final class SwitcherApp: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func accessibilitySettings() {
-        guidingSetup = access == .editor
         SwitcherAccess.Pane.control.open()
     }
     @objc private func inputSettings() {
-        guidingSetup = false
+        accessOffers.didOfferSetup(.input)
         SwitcherAccess.Pane.input.open()
     }
     @objc private func quit() { NSApp.terminate(nil) }

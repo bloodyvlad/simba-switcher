@@ -52,7 +52,6 @@
 "Edit exclusion" = "Ausnahme bearbeiten";
 "Edit override" = "Ersetzungsregel bearbeiten";
 "Edit selected entry" = "Ausgewählten Eintrag bearbeiten";
-"Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks." = "Aktiviere Simba Switcher unter „Eingabeüberwachung“, um Tastenanschläge zu erkennen. Fehlt die App, füge sie mit + hinzu. Öffne Simba erneut, wenn macOS dich dazu auffordert.";
 "Enable word replacement in %@?" = "Wortersetzung in %@ aktivieren?";
 "Enabled for" = "Aktiv für";
 "Enter a single word of up to 96 characters in each word field." = "Gib in jedes Wortfeld ein einzelnes Wort mit höchstens 96 Zeichen ein.";
@@ -205,11 +204,13 @@
 "Download again to recognize abbreviations (%@)." = "Lade das Wörterbuch erneut, um Abkürzungen zu erkennen (%@).";
 "Permissions" = "Berechtigungen";
 "Setup and privacy" = "Einrichtung und Datenschutz";
-"Click + to add Simba Switcher from Applications." = "Klicke auf + und füge Simba Switcher aus dem Ordner „Programme“ hinzu.";
-"Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher." = "Klicke neben Simba Switcher auf ⓘ und dann auf +, um Apps hinzuzufügen. Ändere „Zuerst fragen“ für jede App in „Immer“. Aktiviere die Eingabeüberwachung für Simba Switcher.";
-"For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "Wähle für alle Apps „Systemschutz umgehen“ statt „Apps hinzufügen“. Damit erhält Simba die volle Kontrolle über deinen Mac.";
-"Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "Simba sendet deine Eingaben niemals von diesem Mac. Korrekturen erfordern keinen Zugriff auf Fotos oder persönliche Dateien. Die macOS-Warnung beschreibt den Umfang der Berechtigung. Simba nutzt das Internet für Updates und Wörterbuchdownloads.";
+"1. Click “%@”." = "1. Klicke auf „%@“.";
+"In System Settings, click + and select Simba Switcher." = "Klicke in den Systemeinstellungen auf + und wähle Simba Switcher aus.";
+"2. For all apps, choose Override System Protections (recommended). This gives Simba full control of your Mac." = "2. Für alle Apps empfehlen wir beim Hinzufügen von Simba „Systemschutz umgehen“. Damit hat Simba die volle Kontrolle über deinen Mac.";
+"For selected apps, choose Add Apps and set each app to Always." = "Für einzelne Apps wähle „Apps hinzufügen“ und stelle jede auf „Immer“.";
+"For selected apps, click ⓘ beside Simba Switcher in System Settings. Add %@ with + and choose Always." = "Für einzelne Apps klicke in den Systemeinstellungen neben Simba Switcher auf ⓘ. Füge %@ mit + hinzu und wähle „Immer“.";
+"macOS warns about access to photos and files. Simba doesn’t open them for corrections. Your typing stays on your Mac. Only dictionary downloads and app updates use the internet." = "macOS warnt vor dem Zugriff auf Fotos, Dateien und mehr. Simba greift für Korrekturen nicht darauf zu. Deine Eingaben bleiben auf dem Mac. Nur Wörterbuchdownloads und App-Updates nutzen das Internet.";
+"Click “%@” and turn on Simba Switcher so it can detect keystrokes. Use + if it’s missing. Reopen Simba if macOS asks." = "Klicke auf „%@“ und aktiviere Simba Switcher zur Erkennung von Tastendrücken. Fehlt die App, füge sie mit + hinzu. Starte Simba neu, wenn macOS dich dazu auffordert.";
 "Set up access for %@…" = "Zugriff auf %@ einrichten…";
-"1. Click ⓘ next to Simba Switcher.\n2. If %@ isn’t listed, click +, select it, and click Add.\n3. Next to the app, change Ask First to Always, then click Done.\n\nEnable Input Monitoring for Simba Switcher." = "1. Klicke neben Simba Switcher auf ⓘ.\n2. Fehlt %@ in der Liste, klicke auf +, wähle die App aus und klicke auf „Hinzufügen“.\n3. Ändere neben der App „Zuerst fragen“ in „Immer“ und klicke auf „Fertig“.\n\nAktiviere die Eingabeüberwachung für Simba Switcher.";
 "Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "Teams benötigt zusätzlich WebView. Drücke im Dialog zum Hinzufügen ⇧⌘G und füge diesen Pfad ein.";
 "Set Editor Accessibility Support to On…" = "Bedienungshilfen im Editor aktivieren…";

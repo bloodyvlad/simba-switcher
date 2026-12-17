@@ -105,6 +105,7 @@ enum FocusedEditor {
         case word = "com.microsoft.Word"
         case excel = "com.microsoft.Excel"
         case messages = "com.apple.MobileSMS"
+        case telegramDesktop = "com.tdesktop.Telegram"
         case pages = "com.apple.Pages"
         case numbers = "com.apple.Numbers"
 
@@ -694,17 +695,20 @@ enum FocusedEditor {
     }
 
     static func isNamedRangeEditor(_ field: AXUIElement, host: RangeEditorHost) -> Bool {
-        let role: String, identifier: String
+        guard focusKind(field) == .editor,
+              let info = attributes(field, [kAXRoleAttribute, kAXIdentifierAttribute, kAXEnabledAttribute, kAXFocusedAttribute]),
+              let role = info[0] as? String, let identifier = info[1] as? String,
+              info[2] as? Bool == true, info[3] as? Bool == true
+        else { return false }
         switch host {
-        case .excel: (role, identifier) = (kAXTextAreaRole, "XLIncellEditor")
-        case .messages: (role, identifier) = (kAXTextFieldRole, "messageBodyField")
+        case .excel: return role == kAXTextAreaRole && identifier == "XLIncellEditor"
+        case .messages: return role == kAXTextFieldRole && identifier == "messageBodyField"
+        case .telegramDesktop:
+            // Qt exposes a widget path ending in Ui::InputField::Inner. The
+            // outer field and message history are not the writable text area.
+            return role == kAXTextAreaRole && identifier.hasSuffix(".N2Ui10InputField5InnerE")
         case .word, .pages, .numbers: return false
         }
-        guard focusKind(field) == .editor,
-              let info = attributes(field, [kAXRoleAttribute, kAXIdentifierAttribute, kAXEnabledAttribute, kAXFocusedAttribute])
-        else { return false }
-        return info[0] as? String == role && info[1] as? String == identifier
-            && (info[2] as? NSNumber)?.boolValue == true && (info[3] as? NSNumber)?.boolValue == true
     }
 
     /// Production entry point. A posted event can outlive this call, so the
@@ -730,9 +734,10 @@ enum FocusedEditor {
                 let nativeEditor = rangeHost.flatMap { host in
                     isRangeEditor(snapshot.field, in: host.application) ? host.kind : nil
                 }
-                // Word and Excel implement exact range edits. iWork and Messages
-                // expose setters which can leave the actual document untouched.
-                let nativeRange = nativeEditor == .word || nativeEditor == .excel
+                // Telegram Desktop exposes a writable selection range but
+                // read-only selected text. Like Word and Excel it supports
+                // replacing a precise range without rewriting the whole field.
+                let nativeRange = nativeEditor == .word || nativeEditor == .excel || nativeEditor == .telegramDesktop
                 if snapshot.paragraphStart == nil, preparedPID == pid,
                    nativeRange || (preparedChromium && snapshot.touchesLineBreak) {
                     // A key event in a rich-text composer can run its editing

@@ -94,18 +94,13 @@ struct AccessTarget {
     func makeAccessAlert() -> NSAlert {
         let alert = NSAlert()
         alert.messageText = L10n.format("Enable word replacement in %@?", name)
-        var steps = [L10n.format("1. Click ⓘ next to Simba Switcher.\n2. If %@ isn’t listed, click +, select it, and click Add.\n3. Next to the app, change Ask First to Always, then click Done.\n\nEnable Input Monitoring for Simba Switcher.", name)]
-        if let url = helperURL {
+        var steps = [SwitcherAccess.openControl, SwitcherAccess.allApps,
+                     L10n.format("For selected apps, click ⓘ beside Simba Switcher in System Settings. Add %@ with + and choose Always.", name)]
+        if helperURL != nil {
             steps.append(L10n.text("Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path."))
-            let path = NSTextField(wrappingLabelWithString: url.path)
-            path.isSelectable = true
-            path.preferredMaxLayoutWidth = 340
-            path.frame.size = NSSize(width: 340, height: path.intrinsicContentSize.height)
-            alert.accessoryView = path
         }
-        steps.append(SwitcherAccess.allApps)
-        steps.append(SwitcherAccess.privacy)
         alert.informativeText = steps.joined(separator: "\n\n")
+        alert.accessoryView = SwitcherAccess.privacyNote(helperURL: helperURL)
         alert.addButton(withTitle: SwitcherAccess.controlTitle)
         alert.addButton(withTitle: L10n.text("Don’t Ask Again")).keyEquivalent = "\u{1b}"
         return alert
@@ -116,6 +111,21 @@ final class AppAccessOffers {
     let defaults: UserDefaults
     private let key = "appAccessOffersShown"
     private var presented = Set<String>()
+    private var offeredInput = false
+
+    // Editor access and keyboard access can be granted on different launches.
+    // Avoid nagging on each timer tick or when focus moves to an unlisted app.
+    func shouldOfferSetup(_ stage: SwitcherAccess) -> Bool {
+        if stage == .input { return !offeredInput }
+        return stage.needsSetup && !defaults.bool(forKey: "shownAccessSetup")
+    }
+
+    func didOfferSetup(_ stage: SwitcherAccess) {
+        if stage == .input { offeredInput = true }
+        else { defaults.set(true, forKey: "shownAccessSetup") }
+    }
+
+    func listenerStarted() { offeredInput = false }
 
     init(defaults: UserDefaults) { self.defaults = defaults }
 
@@ -148,7 +158,11 @@ enum SwitcherAccess: Equatable {
                         custom: Bool, canListen: @autoclosure () -> Bool) -> Self {
         if disabled { return .disabled }
         if grant == .none { return .editor }
-        if grant == .restricted { return .limited }
+        if grant == .restricted {
+            // The listener is intentionally stopped over unapproved apps.
+            // A missing global listening permission still needs attention.
+            return !running && !custom && !canListen() ? .input : .limited
+        }
         if !running {
             // Custom shortcuts use a modifying tap. Input Monitoring cannot
             // authorize that tap, and a working tap needs no second grant.
@@ -159,6 +173,8 @@ enum SwitcherAccess: Equatable {
         }
         return .ready
     }
+
+    var menuBarWarning: String { needsSetup ? "!" : "" }
 
     var shouldGuideToInput: Bool { self == .input }
 
@@ -196,28 +212,70 @@ enum SwitcherAccess: Equatable {
         return L10n.text("Open Accessibility Settings…")
     }
 
+    static var openControl: String {
+        L10n.format("1. Click “%@”.", controlTitle)
+    }
+
     static var selectedApps: String {
-        L10n.text("Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher.")
+        L10n.text("For selected apps, choose Add Apps and set each app to Always.")
     }
 
     static var allApps: String {
-        L10n.text("For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac.")
+        L10n.text("2. For all apps, choose Override System Protections (recommended). This gives Simba full control of your Mac.")
     }
 
     static var privacy: String {
-        L10n.text("Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads.")
+        L10n.text("macOS warns about access to photos and files. Simba doesn’t open them for corrections. Your typing stays on your Mac. Only dictionary downloads and app updates use the internet.")
+    }
+
+    // Keep the steps prominent and the warning visible without another button.
+    static func privacyNote(helperURL: URL? = nil) -> NSView {
+        let width: CGFloat = 390
+        func label(_ text: String, font: NSFont) -> NSTextField {
+            let field = NSTextField(wrappingLabelWithString: text)
+            field.font = font
+            field.preferredMaxLayoutWidth = width
+            field.frame.size = NSSize(width: width, height: field.intrinsicContentSize.height)
+            return field
+        }
+        let note = label(privacy, font: .systemFont(ofSize: NSFont.smallSystemFontSize))
+        note.textColor = .secondaryLabelColor
+        guard let helperURL else { return note }
+
+        // Keep the path independently selectable so Select All copies only the path.
+        let path = label(helperURL.path, font: .monospacedSystemFont(ofSize: 11, weight: .regular))
+        path.isSelectable = true
+        path.frame.origin.y = note.frame.maxY + 12
+        let group = NSView(frame: NSRect(x: 0, y: 0, width: width, height: path.frame.maxY))
+        group.addSubview(path)
+        group.addSubview(note)
+        return group
+    }
+
+    func makeSetupAlert() -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = instructions
+        if self == .editor && EditorGrant.scoped { alert.accessoryView = Self.privacyNote() }
+        alert.addButton(withTitle: setupButton)
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        return alert
+    }
+
+    var setupButton: String {
+        shouldGuideToInput ? L10n.text("Open Input Monitoring Settings…") : Self.controlTitle
     }
 
     var instructions: String {
         if self == .input {
-            return L10n.text("Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks.")
+            return L10n.format("Click “%@” and turn on Simba Switcher so it can detect keystrokes. Use + if it’s missing. Reopen Simba if macOS asks.", setupButton)
         }
         if self == .reconnect {
             return L10n.text("The keyboard monitor could not start. Check the permissions below, then reconnect.")
         }
         if EditorGrant.scoped {
-            return [L10n.text("Click + to add Simba Switcher from Applications."), Self.allApps,
-                    Self.selectedApps, Self.privacy].joined(separator: "\n\n")
+            return [Self.openControl + " " + L10n.text("In System Settings, click + and select Simba Switcher."), Self.allApps,
+                    Self.selectedApps].joined(separator: "\n\n")
         }
         return L10n.text("Simba needs permission to read and replace text in the active app. Enable Simba Switcher in System Settings. If missing, use + to add it from Applications.")
     }

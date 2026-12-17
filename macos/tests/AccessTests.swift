@@ -13,8 +13,17 @@ struct AccessTests {
                        AccessTarget(id: "test.helper", name: "Microsoft Teams WebView", helperURL: helper)] {
             let alert = target.makeAccessAlert()
             precondition(alert.buttons.map { $0.title } == [SwitcherAccess.controlTitle, L10n.text("Don’t Ask Again")])
-            precondition(alert.informativeText.contains(target.name) && alert.informativeText.contains("Ask First to Always"))
-            precondition((alert.accessoryView as? NSTextField)?.stringValue == target.helperURL?.path)
+            precondition(alert.informativeText.hasPrefix(SwitcherAccess.openControl + "\n\n" + SwitcherAccess.allApps))
+            precondition(alert.informativeText.contains(target.name) && alert.informativeText.contains("Always"))
+            precondition(alert.informativeText.contains("System Settings") && !alert.informativeText.contains("Input Monitoring"))
+            let note = alert.accessoryView!
+            if let url = target.helperURL {
+                let labels = note.subviews.compactMap { $0 as? NSTextField }
+                precondition(labels.contains { $0.isSelectable && $0.stringValue == url.path })
+                precondition(labels.contains { $0.stringValue == SwitcherAccess.privacy })
+            } else {
+                precondition((note as? NSTextField)?.stringValue == SwitcherAccess.privacy)
+            }
         }
         print("Verified two-button app access instructions and Teams helper path")
         let chrome = "com.google.Chrome"
@@ -45,12 +54,33 @@ struct AccessTests {
                                    custom: custom, canListen: listen)
         }
         precondition(stage(missing) == .editor && stage(missing, listen: true) == .editor)
-        precondition(stage(limited) == .limited && stage(limited, running: true) == .limited)
+        precondition(stage(limited) == .input && stage(limited).menuBarWarning == "!")
+        precondition(stage(limited, listen: true) == .limited && stage(limited, running: true) == .limited)
+        precondition(stage(limited, custom: true) == .limited)
+        precondition(stage(permitted).menuBarWarning == "!" && stage(permitted, running: true).menuBarWarning.isEmpty)
+        precondition(stage(full, running: true).menuBarWarning.isEmpty && stage(limited, disabled: true).menuBarWarning.isEmpty)
+        precondition(SwitcherAccess.input.instructions.contains(SwitcherAccess.input.setupButton))
+        if EditorGrant.scoped {
+            precondition(SwitcherAccess.editor.instructions.hasPrefix(SwitcherAccess.openControl))
+            let initial = SwitcherAccess.editor.makeSetupAlert()
+            precondition(initial.informativeText.contains("Add Apps"))
+            precondition((initial.accessoryView as? NSTextField)?.stringValue == SwitcherAccess.privacy)
+            let input = SwitcherAccess.input.makeSetupAlert()
+            precondition(input.accessoryView == nil && input.buttons.first?.title == SwitcherAccess.input.setupButton)
+        }
         let suite = "SimbaAccessTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let offers = AppAccessOffers(defaults: defaults)
-        precondition(!stage(limited).needsSetup && stage(missing).needsSetup)
+        precondition(!stage(limited, listen: true).needsSetup && stage(missing).needsSetup)
+        precondition(offers.shouldOfferSetup(.editor))
+        offers.didOfferSetup(.editor)
+        precondition(!offers.shouldOfferSetup(.editor) && offers.shouldOfferSetup(stage(permitted)))
+        offers.didOfferSetup(.input)
+        precondition(!offers.shouldOfferSetup(stage(limited)) && !offers.shouldOfferSetup(stage(permitted)))
+        precondition(AppAccessOffers(defaults: defaults).shouldOfferSetup(.input))
+        offers.listenerStarted()
+        precondition(!offers.shouldOfferSetup(.ready) && offers.shouldOfferSetup(.input))
         for state: SwitcherAccess in [.ready, .disabled, .editor, .input, .reconnect] {
             precondition(!offers.begin(chrome, access: state))
         }
@@ -79,7 +109,7 @@ struct AccessTests {
         let working = SwitcherAccess.resolve(disabled: false, grant: full, running: true,
                                               custom: false, canListen: unexpectedPreflight())
         precondition(working == .ready && !working.shouldGuideToInput)
-        precondition(!stage(missing).shouldGuideToInput && !stage(limited).shouldGuideToInput)
+        precondition(!stage(missing).shouldGuideToInput && !stage(limited, listen: true).shouldGuideToInput)
         precondition(!stage(permitted, running: true).needsSetup)
         precondition(!stage(missing, disabled: true).needsSetup)
         precondition(SwitcherAccess.Pane.input.url.query == "Privacy_ListenEvent")

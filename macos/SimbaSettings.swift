@@ -325,8 +325,7 @@ private struct GeneralSettings: View {
                 DisclosureGroup("Setup and privacy") {
                     VStack(alignment: .leading, spacing: 8) {
                         if EditorGrant.scoped {
-                            Text(SwitcherAccess.allApps)
-                            Text(SwitcherAccess.selectedApps)
+                            Text(SwitcherAccess.editor.instructions)
                         }
                         Text(SwitcherAccess.privacy)
                     }

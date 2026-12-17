@@ -52,7 +52,6 @@
 "Edit exclusion" = "Изменить исключение";
 "Edit override" = "Изменить правило замены";
 "Edit selected entry" = "Изменить выбранную запись";
-"Enable Simba Switcher in Input Monitoring to detect keystrokes. If missing, use + to add it. Reopen Simba if macOS asks." = "Включите Simba Switcher в разделе «Мониторинг ввода» для распознавания нажатий клавиш. Если приложения нет, добавьте его кнопкой +. Если macOS попросит, перезапустите Simba.";
 "Enable word replacement in %@?" = "Включить замену слов в приложении %@?";
 "Enabled for" = "Включено для";
 "Enter a single word of up to 96 characters in each word field." = "В каждом поле введите одно слово длиной до 96 символов.";
@@ -205,11 +204,13 @@
 "Download again to recognize abbreviations (%@)." = "Чтобы распознавать аббревиатуры, скачайте словарь ещё раз (%@).";
 "Permissions" = "Разрешения";
 "Setup and privacy" = "Настройка и конфиденциальность";
-"Click + to add Simba Switcher from Applications." = "Нажмите + и добавьте Simba Switcher из папки «Программы».";
-"Click ⓘ next to Simba Switcher, then + to add apps. Change Ask First to Always for each app. Enable Input Monitoring for Simba Switcher." = "Нажмите ⓘ рядом с Simba Switcher, затем +, чтобы добавить приложения. Для каждого измените «Сначала спрашивать» на «Всегда». Включите мониторинг ввода для Simba Switcher.";
-"For all apps, choose Override System Protections instead of Add Apps. This gives Simba full control of your Mac." = "Для всех приложений выберите «Обойти защиту системы» вместо «Добавить приложения». Это даст Simba полный контроль над вашим Mac.";
-"Simba never sends your typing off this Mac. Corrections need no access to your photos or personal files. The macOS warning describes what the permission allows. Simba uses the internet for updates and dictionary downloads." = "Simba никогда не передаёт введённый текст за пределы этого Mac. Для исправлений не нужен доступ к фотографиям или личным файлам. Предупреждение macOS описывает возможности разрешения. Simba использует интернет для обновлений и загрузки словарей.";
+"1. Click “%@”." = "1. Нажмите «%@».";
+"In System Settings, click + and select Simba Switcher." = "В Системных настройках нажмите + и выберите Simba Switcher.";
+"2. For all apps, choose Override System Protections (recommended). This gives Simba full control of your Mac." = "2. Для работы во всех приложениях рекомендуем при добавлении Simba выбрать «Обойти защиту системы». Это даст Simba полный контроль над Mac.";
+"For selected apps, choose Add Apps and set each app to Always." = "Для отдельных приложений выберите «Добавить приложения» и установите «Всегда» для каждого.";
+"For selected apps, click ⓘ beside Simba Switcher in System Settings. Add %@ with + and choose Always." = "Для отдельных приложений в Системных настройках нажмите ⓘ рядом с Simba Switcher. Через + добавьте %@ и выберите «Всегда».";
+"macOS warns about access to photos and files. Simba doesn’t open them for corrections. Your typing stays on your Mac. Only dictionary downloads and app updates use the internet." = "macOS предупредит о доступе к фото, файлам и другим данным. Simba не обращается к ним для исправлений. Вводимый текст остаётся на Mac. Интернет нужен только для загрузки словарей и обновлений.";
+"Click “%@” and turn on Simba Switcher so it can detect keystrokes. Use + if it’s missing. Reopen Simba if macOS asks." = "Нажмите «%@» и включите Simba Switcher для отслеживания нажатий клавиш. Если приложения нет в списке, добавьте его через +. Перезапустите Simba по запросу macOS.";
 "Set up access for %@…" = "Настроить доступ к %@…";
-"1. Click ⓘ next to Simba Switcher.\n2. If %@ isn’t listed, click +, select it, and click Add.\n3. Next to the app, change Ask First to Always, then click Done.\n\nEnable Input Monitoring for Simba Switcher." = "1. Нажмите ⓘ рядом с Simba Switcher.\n2. Если в списке нет %@, нажмите +, выберите приложение и нажмите «Добавить».\n3. Рядом с приложением измените «Сначала спрашивать» на «Всегда» и нажмите «Готово».\n\nВключите мониторинг ввода для Simba Switcher.";
 "Teams also needs its WebView. In the Add dialog, press ⇧⌘G and paste this path." = "Для Teams также нужен WebView. В окне добавления нажмите ⇧⌘G и вставьте этот путь.";
 "Set Editor Accessibility Support to On…" = "Включить поддержку универсального доступа в редакторе…";
